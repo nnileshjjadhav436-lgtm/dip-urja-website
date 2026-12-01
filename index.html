@@ -49,7 +49,6 @@
       overflow: hidden;
     }
 
-    /* Subtle decorative glow circles */
     .brand-hero::before {
       content: "";
       position: absolute;
@@ -107,8 +106,8 @@
     }
 
     .emblem-ring {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       margin: 0 auto 8px;
       border-radius: 50%;
       background: linear-gradient(145deg, #0ea5e9, #0369a1);
@@ -122,14 +121,13 @@
     }
 
     .brand-title {
-      font-size: 1.42rem;
+      font-size: 1.4rem;
       font-weight: 900;
       letter-spacing: 0.8px;
       text-transform: uppercase;
       background: linear-gradient(to right, #ffffff 15%, #fde047 55%, #fb923c 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
       line-height: 1.2;
       position: relative;
       z-index: 2;
@@ -144,10 +142,10 @@
     }
 
     .brand-tagline {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: #e2e8f0;
       font-weight: 600;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       position: relative;
       z-index: 2;
     }
@@ -256,7 +254,7 @@
     }
 
     .card-title {
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 800;
       color: var(--primary);
       margin-bottom: 12px;
@@ -265,6 +263,80 @@
       align-items: center;
       border-bottom: 1.5px solid #f1f5f9;
       padding-bottom: 8px;
+    }
+
+    /* Panel Brand Selector Grid */
+    .panel-brand-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .brand-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .brand-card.active {
+      border-color: var(--accent);
+      background: #fff7ed;
+      box-shadow: 0 3px 8px rgba(247, 127, 0, 0.2);
+    }
+
+    .brand-card .b-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .brand-card .b-tech {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #0284c7;
+      margin: 2px 0;
+    }
+
+    .brand-card .b-wp {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #c2410c;
+      background: #ffedd5;
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-top: 3px;
+    }
+
+    .wp-select-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 8px;
+      gap: 10px;
+    }
+
+    .wp-select-row label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .wp-select-row select {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1.5px solid var(--primary);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: #ffffff;
     }
 
     /* Bill Input Box */
@@ -420,11 +492,23 @@
     }
 
     .big-kw {
-      font-size: 2.6rem;
+      font-size: 2.5rem;
       font-weight: 900;
       color: var(--accent);
       line-height: 1.1;
       margin-top: 4px;
+    }
+
+    .actual-dc-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
     }
 
     .metrics-grid {
@@ -516,7 +600,7 @@
     </div>
 
     <div class="emblem-ring">
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="#fde047"></polygon>
       </svg>
     </div>
@@ -548,8 +632,8 @@
           <input type="number" id="paramGen" step="0.01" value="4.17" />
         </div>
         <div class="field-group">
-          <label>Panel Wattage (Watts)</label>
-          <input type="number" id="paramWatt" value="550" />
+          <label>Selected Panel (Wp)</label>
+          <input type="number" id="paramWatt" value="585" />
         </div>
         <div class="field-group">
           <label>Roof Area / kW (Sq. Ft.)</label>
@@ -588,18 +672,51 @@
       </div>
     </div>
 
+    <!-- SOLAR PANEL BRAND & TECHNOLOGY SELECTOR -->
+    <div class="card">
+      <div class="card-title">
+        <span>Select Solar Panel Brand &amp; Wp</span>
+      </div>
+
+      <div class="panel-brand-grid">
+        <div class="brand-card" id="brandRegular" data-brand="regular">
+          <div class="b-name">Regular</div>
+          <div class="b-tech">Mono PERC</div>
+          <div class="b-wp">530–540 Wp</div>
+        </div>
+
+        <div class="brand-card active" id="brandWaaree" data-brand="waaree">
+          <div class="b-name">Waaree</div>
+          <div class="b-tech">N-Type TOPCon</div>
+          <div class="b-wp">580–590 Wp</div>
+        </div>
+
+        <div class="brand-card" id="brandAdani" data-brand="adani">
+          <div class="b-name">Adani</div>
+          <div class="b-tech">N-Type TOPCon</div>
+          <div class="b-wp">600–630 Wp</div>
+        </div>
+      </div>
+
+      <div class="wp-select-row">
+        <label for="exactWpSelect">Exact Panel Rating:</label>
+        <select id="exactWpSelect"></select>
+      </div>
+    </div>
+
     <!-- LIVE OUTPUT RESULT CARD -->
     <div class="result-card">
       <div class="result-header">
         <span>Recommended Solar System Size</span>
         <div class="big-kw" id="resRecKw">5 kW</div>
+        <div class="actual-dc-pill" id="resActualDc">Actual Array: 9 × 585Wp = 5.27 kWp</div>
       </div>
 
       <div class="metrics-grid">
         <div class="metric-box">
           <div class="m-label">Solar Panels Required</div>
-          <div class="m-val" id="resPanels">10 Panels</div>
-          <div class="m-label" id="resPanelSub" style="font-size:0.65rem;">(550W Mono PERC)</div>
+          <div class="m-val" id="resPanels">9 Panels</div>
+          <div class="m-label" id="resPanelSub" style="font-size:0.65rem;">(Waaree 585Wp TOPCon)</div>
         </div>
         <div class="metric-box">
           <div class="m-label">Shadow-Free Roof Area</div>
@@ -609,8 +726,8 @@
       </div>
 
       <div class="sub-details">
-        <div>Exact Size: <strong id="resExactKw">4.70 kW</strong></div>
-        <div>Est. Monthly Units: <strong id="resMonthlyUnits">588 Units</strong></div>
+        <div>Exact Need: <strong id="resExactKw">4.70 kW</strong></div>
+        <div>Monthly Units: <strong id="resMonthlyUnits">588 Units</strong></div>
         <div id="resLoadWrap" style="display:none;">Connected Load: <strong id="resConnLoad">3.92 kW</strong></div>
       </div>
     </div>
@@ -625,6 +742,29 @@
 
   <script>
     var currentMode = 'bill';
+    var selectedBrandKey = 'waaree';
+
+    // Panel Brands & Wattage Ranges
+    var panelCatalog = {
+      regular: {
+        label: "Regular Mono PERC",
+        shortLabel: "Regular Mono PERC",
+        options: [530, 535, 540],
+        defaultWp: 540
+      },
+      waaree: {
+        label: "Waaree N-Type TOPCon",
+        shortLabel: "Waaree TOPCon",
+        options: [580, 585, 590],
+        defaultWp: 585
+      },
+      adani: {
+        label: "Adani N-Type TOPCon",
+        shortLabel: "Adani TOPCon",
+        options: [600, 610, 620, 630],
+        defaultWp: 620
+      }
+    };
 
     // Exact Appliance Table from Excel Sheet
     var defaultAppliances = [
@@ -639,6 +779,32 @@
     ];
 
     var appliances = JSON.parse(JSON.stringify(defaultAppliances));
+
+    function selectBrand(brandKey) {
+      selectedBrandKey = brandKey;
+      var brand = panelCatalog[brandKey];
+
+      // Update active card style
+      document.querySelectorAll('.brand-card').forEach(function(c) {
+        c.classList.remove('active');
+      });
+      document.getElementById('brand' + brandKey.charAt(0).toUpperCase() + brandKey.slice(1)).classList.add('active');
+
+      // Populate exact Wp dropdown
+      var sel = document.getElementById('exactWpSelect');
+      sel.innerHTML = '';
+      for (var i = 0; i < brand.options.length; i++) {
+        var wp = brand.options[i];
+        var opt = document.createElement('option');
+        opt.value = wp;
+        opt.textContent = wp + ' Wp (' + brand.shortLabel + ')';
+        if (wp === brand.defaultWp) opt.selected = true;
+        sel.appendChild(opt);
+      }
+
+      document.getElementById('paramWatt').value = brand.defaultWp;
+      recalculate();
+    }
 
     function switchMode(mode) {
       currentMode = mode;
@@ -694,20 +860,23 @@
       return {
         rate: parseFloat(document.getElementById('paramRate').value) || 8.5,
         gen: parseFloat(document.getElementById('paramGen').value) || 4.17,
-        watt: parseFloat(document.getElementById('paramWatt').value) || 550,
+        watt: parseFloat(document.getElementById('paramWatt').value) || 585,
         area: parseFloat(document.getElementById('paramArea').value) || 90
       };
     }
 
     function updateResultUI(exactKw, monthlyUnits, connectedLoadKw) {
       var p = getParams();
+      var brand = panelCatalog[selectedBrandKey];
       var recKw = exactKw > 0 ? Math.ceil(exactKw) : 0;
       var panels = recKw > 0 ? Math.ceil((recKw * 1000) / p.watt) : 0;
+      var actualArrayKw = (panels * p.watt) / 1000;
       var roofArea = recKw * p.area;
 
       document.getElementById('resRecKw').innerText = recKw + " kW";
+      document.getElementById('resActualDc').innerText = "Actual Array: " + panels + " × " + p.watt + "Wp = " + actualArrayKw.toFixed(2) + " kWp";
       document.getElementById('resPanels').innerText = panels + " Panels";
-      document.getElementById('resPanelSub').innerText = "(" + p.watt + "W Mono PERC)";
+      document.getElementById('resPanelSub').innerText = "(" + brand.shortLabel + " " + p.watt + "Wp)";
       document.getElementById('resArea').innerText = roofArea + " Sq. Ft.";
       document.getElementById('resExactKw').innerText = exactKw.toFixed(2) + " kW";
       document.getElementById('resMonthlyUnits').innerText = Math.round(monthlyUnits) + " Units";
@@ -751,7 +920,7 @@
       }
     }
 
-    // Event Listeners (Works reliably across all Android browsers & WebViews)
+    // Event Listeners
     document.getElementById('btnTabBill').addEventListener('click', function() {
       switchMode('bill');
     });
@@ -763,6 +932,18 @@
     document.getElementById('btnToggleSettings').addEventListener('click', function() {
       var box = document.getElementById('settingsBox');
       box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    });
+
+    // Brand Card Selection Listeners
+    document.querySelectorAll('.brand-card').forEach(function(card) {
+      card.addEventListener('click', function() {
+        selectBrand(this.getAttribute('data-brand'));
+      });
+    });
+
+    document.getElementById('exactWpSelect').addEventListener('change', function() {
+      document.getElementById('paramWatt').value = this.value;
+      recalculate();
     });
 
     document.getElementById('pillHome').addEventListener('click', function() {
@@ -785,7 +966,7 @@
     document.getElementById('paramWatt').addEventListener('input', recalculate);
     document.getElementById('paramArea').addEventListener('input', recalculate);
 
-    // Event delegation for Appliance + / - buttons and Hours input
+    // Appliance Stepper & Hours
     document.getElementById('applianceList').addEventListener('click', function(e) {
       var btn = e.target.closest('.qty-btn');
       if (!btn) return;
@@ -822,6 +1003,7 @@
 
     document.getElementById('btnShare').addEventListener('click', function() {
       var recKw = document.getElementById('resRecKw').innerText;
+      var actualDc = document.getElementById('resActualDc').innerText;
       var panels = document.getElementById('resPanels').innerText;
       var panelSub = document.getElementById('resPanelSub').innerText;
       var area = document.getElementById('resArea').innerText;
@@ -840,14 +1022,17 @@
                 "*Rooftop Solar Sizing Estimate*\n\n" +
                 "📊 *Basis:* " + basis + "\n" +
                 "⚡ *Recommended System:* *" + recKw + "*\n" +
+                "🔋 *${actualDc}*\n" +
                 "🔲 *Panels Required:* " + panels + " " + panelSub + "\n" +
                 "📐 *Shadow-Free Area:* " + area + "\n\n" +
                 "Contact us for Free Site Survey & Govt. Subsidy details!";
 
+      msg = msg.replace("${actualDc}", actualDc);
       window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), '_blank');
     });
 
     // Initialize on startup
+    selectBrand('waaree');
     renderAppliances();
     calculateFromBill();
   </script>
