@@ -6,15 +6,17 @@
   <meta name="theme-color" content="#0b2545" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Dip Urja Solar Calculator App</title>
+  <title>DIP URJA POWER SOLUTIONS - Solar Calculator</title>
   <style>
     :root {
       --primary: #0b2545;
       --secondary: #134074;
       --accent: #f77f00;
+      --gold: #fbbf24;
+      --cyan: #38bdf8;
       --red: #d90429;
       --green: #16a34a;
-      --bg: #f1f5f9;
+      --bg: #eef2f6;
       --card: #ffffff;
       --text: #1e293b;
       --muted: #64748b;
@@ -35,72 +37,166 @@
       padding-bottom: 90px;
     }
 
-    /* Android App Top Bar */
-    .app-bar {
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
+    /* ================= DECORATED BRAND HEADER ================= */
+    .brand-hero {
+      background: linear-gradient(135deg, #06142e 0%, #0b2545 50%, #163a6c 100%);
       color: #ffffff;
-      padding: 16px 18px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+      padding: 18px 16px 20px;
+      text-align: center;
+      position: relative;
+      border-bottom: 4px solid var(--accent);
+      box-shadow: 0 6px 20px rgba(6, 20, 46, 0.35);
+      overflow: hidden;
+    }
+
+    /* Subtle decorative glow circles */
+    .brand-hero::before {
+      content: "";
+      position: absolute;
+      top: -40px;
+      left: -40px;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .brand-hero::after {
+      content: "";
+      position: absolute;
+      bottom: -45px;
+      right: -30px;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(247, 127, 0, 0.25) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .top-utility-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 2;
     }
 
-    .app-bar h1 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
-
-    .app-bar small {
-      display: block;
-      font-size: 0.72rem;
+    .iso-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.45);
       color: #fde047;
-      font-weight: 600;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
     }
 
     .btn-settings {
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #fff;
-      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      padding: 5px 11px;
       border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    /* Mode Switcher Tabs */
+    .emblem-ring {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #0ea5e9, #0369a1);
+      border: 2.5px solid #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-title {
+      font-size: 1.42rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      background: linear-gradient(to right, #ffffff 15%, #fde047 55%, #fb923c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+      line-height: 1.2;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-divider {
+      width: 90px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--accent), transparent);
+      margin: 7px auto;
+      border-radius: 2px;
+    }
+
+    .brand-tagline {
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-sub-badge {
+      display: inline-block;
+      margin-top: 8px;
+      background: rgba(217, 4, 41, 0.9);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ================= MODE SWITCHER TABS ================= */
     .tab-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 6px;
       background: #ffffff;
       padding: 6px;
-      margin: 14px;
+      margin: 14px auto;
+      max-width: 572px;
+      width: calc(100% - 28px);
       border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
       border: 1px solid var(--border);
     }
 
     .tab-btn {
       padding: 12px 8px;
       border: none;
-      background: transparent;
+      background: #f8fafc;
       border-radius: 9px;
-      font-size: 0.88rem;
-      font-weight: 700;
+      font-size: 0.9rem;
+      font-weight: 800;
       color: var(--muted);
       cursor: pointer;
-      transition: all 0.2s;
+      transition: background 0.2s, color 0.2s;
     }
 
     .tab-btn.active {
       background: var(--primary);
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(11, 37, 69, 0.3);
+      box-shadow: 0 3px 8px rgba(11, 37, 69, 0.35);
     }
 
     .container {
@@ -139,7 +235,7 @@
       margin-bottom: 4px;
     }
 
-    .field-group input, .field-group select {
+    .field-group input {
       width: 100%;
       padding: 9px 10px;
       border: 1.5px solid var(--border);
@@ -160,19 +256,21 @@
     }
 
     .card-title {
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       font-weight: 800;
       color: var(--primary);
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      border-bottom: 1.5px solid #f1f5f9;
+      padding-bottom: 8px;
     }
 
     /* Bill Input Box */
     .bill-input-wrap {
       position: relative;
-      margin: 10px 0 14px;
+      margin: 10px 0 6px;
     }
 
     .bill-input-wrap span {
@@ -180,7 +278,7 @@
       left: 14px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 800;
       color: var(--primary);
     }
@@ -205,11 +303,11 @@
 
     .tariff-pill {
       flex: 1;
-      padding: 8px;
+      padding: 9px 6px;
       border-radius: 8px;
       border: 1.5px solid var(--border);
       background: #f8fafc;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-align: center;
       cursor: pointer;
@@ -226,7 +324,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 0;
+      padding: 11px 0;
       border-bottom: 1px solid #f1f5f9;
       gap: 8px;
     }
@@ -240,24 +338,26 @@
     }
 
     .app-name {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--text);
     }
 
     .app-meta {
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       color: var(--muted);
+      margin-top: 3px;
     }
 
     .hrs-input {
-      width: 48px;
+      width: 50px;
       padding: 4px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
+      color: var(--primary);
     }
 
     .qty-stepper {
@@ -265,32 +365,32 @@
       align-items: center;
       background: #f1f5f9;
       border-radius: 8px;
-      padding: 2px;
+      padding: 3px;
       border: 1px solid var(--border);
     }
 
     .qty-btn {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border: none;
       background: #ffffff;
       color: var(--primary);
-      font-size: 1.1rem;
-      font-weight: 800;
+      font-size: 1.15rem;
+      font-weight: 900;
       border-radius: 6px;
       cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     }
 
     .qty-btn:active {
       background: var(--primary);
-      color: #fff;
+      color: #ffffff;
     }
 
     .qty-val {
-      width: 32px;
+      width: 34px;
       text-align: center;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       font-weight: 800;
     }
 
@@ -302,6 +402,7 @@
       padding: 18px;
       margin-bottom: 14px;
       box-shadow: 0 8px 20px rgba(9, 26, 62, 0.25);
+      border-top: 3px solid var(--gold);
     }
 
     .result-header {
@@ -319,7 +420,7 @@
     }
 
     .big-kw {
-      font-size: 2.5rem;
+      font-size: 2.6rem;
       font-weight: 900;
       color: var(--accent);
       line-height: 1.1;
@@ -335,7 +436,7 @@
     .metric-box {
       background: rgba(255, 255, 255, 0.08);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 10px;
       text-align: center;
     }
 
@@ -345,7 +446,7 @@
     }
 
     .metric-box .m-val {
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       font-weight: 800;
       color: #4ade80;
       margin-top: 2px;
@@ -371,7 +472,7 @@
       right: 0;
       background: #ffffff;
       padding: 10px 14px;
-      box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.12);
       display: flex;
       gap: 10px;
       z-index: 99;
@@ -407,19 +508,29 @@
 </head>
 <body>
 
-  <!-- Top App Bar -->
-  <header class="app-bar">
-    <div>
-      <h1>⚡ DIP URJA SOLAR SIZER</h1>
-      <small>Rooftop Solar & Load Calculator</small>
+  <!-- ================= DECORATED TOP HEADER ================= -->
+  <header class="brand-hero">
+    <div class="top-utility-row">
+      <span class="iso-pill">☀️ Rooftop Solar &amp; Lift UPS</span>
+      <button type="button" class="btn-settings" id="btnToggleSettings">⚙️ Rates</button>
     </div>
-    <button class="btn-settings" onclick="toggleSettings()">⚙️ Rates</button>
+
+    <div class="emblem-ring">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="#fde047"></polygon>
+      </svg>
+    </div>
+
+    <h1 class="brand-title">DIP URJA POWER SOLUTIONS</h1>
+    <div class="brand-divider"></div>
+    <p class="brand-tagline">Clean Energy • Reliable Power • A Brighter Tomorrow</p>
+    <div class="brand-sub-badge">📱 Smart Solar Sizing &amp; Load Estimator</div>
   </header>
 
-  <!-- Method Switcher Tabs -->
+  <!-- ================= MODE SWITCHER TABS ================= -->
   <div class="tab-bar">
-    <button class="tab-btn active" id="btnTabBill" onclick="switchMode('bill')">📄 By Monthly Bill</button>
-    <button class="tab-btn" id="btnTabLoad" onclick="switchMode('load')">🔌 By Appliances</button>
+    <button type="button" class="tab-btn active" id="btnTabBill">📄 By Monthly Bill</button>
+    <button type="button" class="tab-btn" id="btnTabLoad">🔌 By Appliances</button>
   </div>
 
   <div class="container">
@@ -430,19 +541,19 @@
       <div class="settings-grid">
         <div class="field-group">
           <label>Electricity Rate (₹/Unit)</label>
-          <input type="number" id="paramRate" step="0.1" value="8.5" oninput="recalculate()" />
+          <input type="number" id="paramRate" step="0.1" value="8.5" />
         </div>
         <div class="field-group">
           <label>Gen. per kW (Units/Day)</label>
-          <input type="number" id="paramGen" step="0.01" value="4.17" oninput="recalculate()" />
+          <input type="number" id="paramGen" step="0.01" value="4.17" />
         </div>
         <div class="field-group">
           <label>Panel Wattage (Watts)</label>
-          <input type="number" id="paramWatt" value="550" oninput="recalculate()" />
+          <input type="number" id="paramWatt" value="550" />
         </div>
         <div class="field-group">
           <label>Roof Area / kW (Sq. Ft.)</label>
-          <input type="number" id="paramArea" value="90" oninput="recalculate()" />
+          <input type="number" id="paramArea" value="90" />
         </div>
       </div>
     </div>
@@ -455,13 +566,13 @@
         </div>
 
         <div class="tariff-pills">
-          <div class="tariff-pill active" id="pillHome" onclick="setTariff(8.5, 'pillHome')">🏠 Home (₹8.5/unit)</div>
-          <div class="tariff-pill" id="pillComm" onclick="setTariff(11.5, 'pillComm')">🏭 Commercial (₹11.5/unit)</div>
+          <div class="tariff-pill active" id="pillHome">🏠 Home (₹8.5/unit)</div>
+          <div class="tariff-pill" id="pillComm">🏭 Commercial (₹11.5/unit)</div>
         </div>
 
         <div class="bill-input-wrap">
           <span>₹</span>
-          <input type="number" id="monthlyBill" class="bill-input" value="5000" min="0" placeholder="Enter Bill Amount" oninput="calculateFromBill()" />
+          <input type="number" id="monthlyBill" class="bill-input" value="5000" min="0" placeholder="Enter Bill Amount" />
         </div>
       </div>
     </div>
@@ -471,7 +582,7 @@
       <div class="card">
         <div class="card-title">
           <span>Select Home / Office Appliances</span>
-          <small style="color: var(--muted); font-weight: 600;">Qty & Hrs/Day</small>
+          <small style="color: var(--muted); font-weight: 600;">Qty &amp; Hrs/Day</small>
         </div>
         <div id="applianceList"></div>
       </div>
@@ -508,15 +619,15 @@
 
   <!-- Fixed Bottom Action Bar -->
   <div class="bottom-bar">
-    <button class="btn-reset" onclick="resetValues()">Reset</button>
-    <button class="btn-whatsapp" onclick="shareOnWhatsApp()">💬 Send Solar Estimate on WhatsApp</button>
+    <button type="button" class="btn-reset" id="btnReset">Reset</button>
+    <button type="button" class="btn-whatsapp" id="btnShare">💬 Send Solar Estimate on WhatsApp</button>
   </div>
 
   <script>
-    let currentMode = 'bill';
+    var currentMode = 'bill';
 
-    // Exact Appliance Table from Uploaded Excel Sheet
-    const defaultAppliances = [
+    // Exact Appliance Table from Excel Sheet
+    var defaultAppliances = [
       { name: "Ceiling Fan", watts: 75, qty: 4, hours: 10 },
       { name: "LED Tube Light / Bulb", watts: 20, qty: 6, hours: 6 },
       { name: "LED TV", watts: 100, qty: 1, hours: 5 },
@@ -527,24 +638,218 @@
       { name: "Mixer / Laptop / Iron", watts: 500, qty: 1, hours: 1 }
     ];
 
-    let appliances = JSON.parse(JSON.stringify(defaultAppliances));
-
-    function toggleSettings() {
-      const box = document.getElementById('settingsBox');
-      box.style.display = box.style.display === 'block' ? 'none' : 'block';
-    }
-
-    function setTariff(rate, pillId) {
-      document.getElementById('paramRate').value = rate;
-      document.querySelectorAll('.tariff-pill').forEach(p => p.classList.remove('active'));
-      document.getElementById(pillId).classList.add('active');
-      recalculate();
-    }
+    var appliances = JSON.parse(JSON.stringify(defaultAppliances));
 
     function switchMode(mode) {
       currentMode = mode;
-      document.getElementById('btnTabBill').classList.toggle('active', mode === 'bill');
-      document.getElementById('btnTabLoad').classList.toggle('active', mode === 'load');
-      document.getElementById('sectionBill').style.display = mode === 'bill' ? 'block' : 'none';
-      document.getElementById('sectionLoad').style.display = mode === 'load' ? 'block' : 'none';
-      document.getElementById('resLoadWrap').style.display = mode === 'load' ?
+      var btnBill = document.getElementById('btnTabBill');
+      var btnLoad = document.getElementById('btnTabLoad');
+      var secBill = document.getElementById('sectionBill');
+      var secLoad = document.getElementById('sectionLoad');
+      var loadWrap = document.getElementById('resLoadWrap');
+
+      if (mode === 'bill') {
+        btnBill.classList.add('active');
+        btnLoad.classList.remove('active');
+        secBill.style.display = 'block';
+        secLoad.style.display = 'none';
+        loadWrap.style.display = 'none';
+        calculateFromBill();
+      } else {
+        btnLoad.classList.add('active');
+        btnBill.classList.remove('active');
+        secBill.style.display = 'none';
+        secLoad.style.display = 'block';
+        loadWrap.style.display = 'block';
+        renderAppliances();
+        calculateFromLoad();
+      }
+    }
+
+    function renderAppliances() {
+      var container = document.getElementById('applianceList');
+      var html = '';
+      for (var i = 0; i < appliances.length; i++) {
+        var item = appliances[i];
+        html +=
+          '<div class="app-item">' +
+            '<div class="app-info">' +
+              '<div class="app-name">' + item.name + '</div>' +
+              '<div class="app-meta">' +
+                item.watts + 'W × ' +
+                '<input type="number" class="hrs-input" data-idx="' + i + '" value="' + item.hours + '" min="0" max="24" step="0.5" /> hrs/day' +
+              '</div>' +
+            '</div>' +
+            '<div class="qty-stepper">' +
+              '<button type="button" class="qty-btn" data-action="minus" data-idx="' + i + '">−</button>' +
+              '<div class="qty-val">' + item.qty + '</div>' +
+              '<button type="button" class="qty-btn" data-action="plus" data-idx="' + i + '">+</button>' +
+            '</div>' +
+          '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function getParams() {
+      return {
+        rate: parseFloat(document.getElementById('paramRate').value) || 8.5,
+        gen: parseFloat(document.getElementById('paramGen').value) || 4.17,
+        watt: parseFloat(document.getElementById('paramWatt').value) || 550,
+        area: parseFloat(document.getElementById('paramArea').value) || 90
+      };
+    }
+
+    function updateResultUI(exactKw, monthlyUnits, connectedLoadKw) {
+      var p = getParams();
+      var recKw = exactKw > 0 ? Math.ceil(exactKw) : 0;
+      var panels = recKw > 0 ? Math.ceil((recKw * 1000) / p.watt) : 0;
+      var roofArea = recKw * p.area;
+
+      document.getElementById('resRecKw').innerText = recKw + " kW";
+      document.getElementById('resPanels').innerText = panels + " Panels";
+      document.getElementById('resPanelSub').innerText = "(" + p.watt + "W Mono PERC)";
+      document.getElementById('resArea').innerText = roofArea + " Sq. Ft.";
+      document.getElementById('resExactKw').innerText = exactKw.toFixed(2) + " kW";
+      document.getElementById('resMonthlyUnits').innerText = Math.round(monthlyUnits) + " Units";
+
+      if (connectedLoadKw !== null) {
+        document.getElementById('resConnLoad').innerText = connectedLoadKw.toFixed(2) + " kW";
+      }
+    }
+
+    function calculateFromBill() {
+      var p = getParams();
+      var bill = parseFloat(document.getElementById('monthlyBill').value) || 0;
+      var monthlyUnits = bill / p.rate;
+      var dailyUnits = monthlyUnits / 30;
+      var exactKw = dailyUnits / p.gen;
+      updateResultUI(exactKw, monthlyUnits, null);
+    }
+
+    function calculateFromLoad() {
+      var p = getParams();
+      var totalWatts = 0;
+      var dailyUnits = 0;
+
+      for (var i = 0; i < appliances.length; i++) {
+        var item = appliances[i];
+        totalWatts += item.qty * item.watts;
+        dailyUnits += (item.qty * item.watts * item.hours) / 1000;
+      }
+
+      var connectedLoadKw = totalWatts / 1000;
+      var monthlyUnits = dailyUnits * 30;
+      var exactKw = dailyUnits / p.gen;
+      updateResultUI(exactKw, monthlyUnits, connectedLoadKw);
+    }
+
+    function recalculate() {
+      if (currentMode === 'bill') {
+        calculateFromBill();
+      } else {
+        calculateFromLoad();
+      }
+    }
+
+    // Event Listeners (Works reliably across all Android browsers & WebViews)
+    document.getElementById('btnTabBill').addEventListener('click', function() {
+      switchMode('bill');
+    });
+
+    document.getElementById('btnTabLoad').addEventListener('click', function() {
+      switchMode('load');
+    });
+
+    document.getElementById('btnToggleSettings').addEventListener('click', function() {
+      var box = document.getElementById('settingsBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    });
+
+    document.getElementById('pillHome').addEventListener('click', function() {
+      document.getElementById('paramRate').value = 8.5;
+      document.getElementById('pillHome').classList.add('active');
+      document.getElementById('pillComm').classList.remove('active');
+      recalculate();
+    });
+
+    document.getElementById('pillComm').addEventListener('click', function() {
+      document.getElementById('paramRate').value = 11.5;
+      document.getElementById('pillComm').classList.add('active');
+      document.getElementById('pillHome').classList.remove('active');
+      recalculate();
+    });
+
+    document.getElementById('monthlyBill').addEventListener('input', calculateFromBill);
+    document.getElementById('paramRate').addEventListener('input', recalculate);
+    document.getElementById('paramGen').addEventListener('input', recalculate);
+    document.getElementById('paramWatt').addEventListener('input', recalculate);
+    document.getElementById('paramArea').addEventListener('input', recalculate);
+
+    // Event delegation for Appliance + / - buttons and Hours input
+    document.getElementById('applianceList').addEventListener('click', function(e) {
+      var btn = e.target.closest('.qty-btn');
+      if (!btn) return;
+      var idx = parseInt(btn.getAttribute('data-idx'), 10);
+      var action = btn.getAttribute('data-action');
+      if (action === 'plus') {
+        appliances[idx].qty += 1;
+      } else if (action === 'minus') {
+        appliances[idx].qty = Math.max(0, appliances[idx].qty - 1);
+      }
+      renderAppliances();
+      calculateFromLoad();
+    });
+
+    document.getElementById('applianceList').addEventListener('change', function(e) {
+      if (e.target.classList.contains('hrs-input')) {
+        var idx = parseInt(e.target.getAttribute('data-idx'), 10);
+        var val = parseFloat(e.target.value) || 0;
+        appliances[idx].hours = Math.max(0, Math.min(24, val));
+        calculateFromLoad();
+      }
+    });
+
+    document.getElementById('btnReset').addEventListener('click', function() {
+      if (currentMode === 'bill') {
+        document.getElementById('monthlyBill').value = 5000;
+        calculateFromBill();
+      } else {
+        appliances = JSON.parse(JSON.stringify(defaultAppliances));
+        renderAppliances();
+        calculateFromLoad();
+      }
+    });
+
+    document.getElementById('btnShare').addEventListener('click', function() {
+      var recKw = document.getElementById('resRecKw').innerText;
+      var panels = document.getElementById('resPanels').innerText;
+      var panelSub = document.getElementById('resPanelSub').innerText;
+      var area = document.getElementById('resArea').innerText;
+      var units = document.getElementById('resMonthlyUnits').innerText;
+
+      var basis = "";
+      if (currentMode === 'bill') {
+        var bill = document.getElementById('monthlyBill').value || 0;
+        basis = "Monthly Bill: ₹" + bill + " (~" + units + "/mo)";
+      } else {
+        var load = document.getElementById('resConnLoad').innerText;
+        basis = "Connected Load: " + load + " (~" + units + "/mo)";
+      }
+
+      var msg = "☀️ *DIP URJA POWER SOLUTIONS* ☀️\n" +
+                "*Rooftop Solar Sizing Estimate*\n\n" +
+                "📊 *Basis:* " + basis + "\n" +
+                "⚡ *Recommended System:* *" + recKw + "*\n" +
+                "🔲 *Panels Required:* " + panels + " " + panelSub + "\n" +
+                "📐 *Shadow-Free Area:* " + area + "\n\n" +
+                "Contact us for Free Site Survey & Govt. Subsidy details!";
+
+      window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), '_blank');
+    });
+
+    // Initialize on startup
+    renderAppliances();
+    calculateFromBill();
+  </script>
+</body>
+</html>
