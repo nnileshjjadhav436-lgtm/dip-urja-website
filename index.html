@@ -307,23 +307,26 @@
           <h2 id="loginTitle">Jadhav Academy ERP</h2>
           <p style="font-size: 13px; color: #94a3b8; margin-top: 4px;">Admin & Class Management System</p>
         </div>
-        <form id="loginForm">
+        <div>
           <div class="form-group">
             <label>Admin Login ID</label>
-            <input type="text" id="loginUser" value="jadhav" required />
+            <input type="text" id="loginUser" value="jadhav" onkeydown="if(event.key==='Enter') doAdminLogin()" />
           </div>
           <div class="form-group">
             <label>Password</label>
-            <input type="password" id="loginPass" value="jadhav" required />
+            <input type="password" id="loginPass" value="jadhav" onkeydown="if(event.key==='Enter') doAdminLogin()" />
           </div>
           <p id="loginErr" style="color: #ef4444; font-size: 13px; margin-bottom: 10px; display: none; text-align: center;">
             Wrong Login ID or Password!
           </p>
-          <button type="submit" class="btn btn-primary" style="width: 100%;">🔐 Login as Admin</button>
-        </form>
-        <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #2a3f63;">
-          <button type="button" id="studentViewBtn" class="btn btn-outline" style="width: 100%;">
+          <button type="button" class="btn btn-primary" style="width: 100%;" onclick="doAdminLogin()">🔐 Login as Admin</button>
+        </div>
+        <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #2a3f63; display: flex; flex-direction: column; gap: 8px;">
+          <button type="button" class="btn btn-outline" style="width: 100%;" onclick="doStudentLogin()">
             🎥 Student View (Watch Class Videos)
+          </button>
+          <button type="button" class="btn btn-sm" style="background: transparent; color: #94a3b8; font-size: 11px;" onclick="resetAppStorage()">
+            ↻ Reset Login / Clear Stuck Cache
           </button>
         </div>
       </div>
@@ -339,14 +342,14 @@
         </div>
       </div>
       <ul class="nav-list">
-        <li class="nav-item active" data-view="dashboard">📊 Dashboard</li>
-        <li class="nav-item" data-view="videos">🎬 Class Videos</li>
-        <li class="nav-item admin-only" data-view="students">🎓 Students</li>
-        <li class="nav-item" data-view="batches">📚 Batches</li>
-        <li class="nav-item admin-only" data-view="attendance">✅ Attendance</li>
-        <li class="nav-item admin-only" data-view="fees">💳 Fees & Receipts</li>
-        <li class="nav-item admin-only" data-view="exams">📝 Exams</li>
-        <li class="nav-item admin-only" data-view="settings">⚙️ Admin Settings</li>
+        <li class="nav-item active" data-view="dashboard" onclick="goView('dashboard')">📊 Dashboard</li>
+        <li class="nav-item" data-view="videos" onclick="goView('videos')">🎬 Class Videos</li>
+        <li class="nav-item admin-only" data-view="students" onclick="goView('students')">🎓 Students</li>
+        <li class="nav-item" data-view="batches" onclick="goView('batches')">📚 Batches</li>
+        <li class="nav-item admin-only" data-view="attendance" onclick="goView('attendance')">✅ Attendance</li>
+        <li class="nav-item admin-only" data-view="fees" onclick="goView('fees')">💳 Fees & Receipts</li>
+        <li class="nav-item admin-only" data-view="exams" onclick="goView('exams')">📝 Exams</li>
+        <li class="nav-item admin-only" data-view="settings" onclick="goView('settings')">⚙️ Admin Settings</li>
       </ul>
       <div style="border-top: 1px solid #2a3f63; padding-top: 12px; display: flex; flex-direction: column; gap: 8px;">
         <button type="button" class="btn btn-outline btn-sm admin-only" onclick="exportBackup()">⬇ Backup JSON</button>
@@ -599,7 +602,6 @@
     </div>
 
     <script>
-      // Safe storage wrapper (prevents black screen if WebView/file:// blocks storage)
       const memStore = {};
       function safeGet(k) {
         try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
@@ -630,7 +632,7 @@
 
       let db;
       try {
-        const saved = safeGet('jadhav_erp_db');
+        const saved = safeGet('jadhav_erp_db_v4');
         db = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultDB));
         if (!db || !db.admin || !Array.isArray(db.batches)) db = JSON.parse(JSON.stringify(defaultDB));
       } catch (e) {
@@ -641,7 +643,7 @@
       let loggedIn = false;
 
       function persist() {
-        safeSet('jadhav_erp_db', JSON.stringify(db));
+        safeSet('jadhav_erp_db_v4', JSON.stringify(db));
         renderAll();
       }
 
@@ -656,8 +658,506 @@
         });
       }
 
-      document.getElementById('loginForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const u = document.getElementById('loginUser').value.trim();
+      function doAdminLogin() {
+        const u = document.getElementById('loginUser').value.trim().toLowerCase();
         const p = document.getElementById('loginPass').value.trim();
-        if (u ===
+        const validUser = (db.admin.username || 'jadhav').toLowerCase();
+        const validPass = db.admin.password || 'jadhav';
+
+        if (u === validUser && p === validPass) {
+          isAdmin = true;
+          loggedIn = true;
+          document.getElementById('loginErr').style.display = 'none';
+          updateAuthUI();
+          renderAll();
+        } else {
+          document.getElementById('loginErr').style.display = 'block';
+        }
+      }
+
+      function doStudentLogin() {
+        isAdmin = false;
+        loggedIn = true;
+        updateAuthUI();
+        goView('videos');
+        renderAll();
+      }
+
+      function resetAppStorage() {
+        try { window.localStorage.removeItem('jadhav_erp_db_v4'); } catch (e) {}
+        db = JSON.parse(JSON.stringify(defaultDB));
+        document.getElementById('loginUser').value = 'jadhav';
+        document.getElementById('loginPass').value = 'jadhav';
+        document.getElementById('loginErr').style.display = 'none';
+        alert('Reset complete! Use ID: jadhav and Password: jadhav');
+      }
+
+      function logoutApp() {
+        isAdmin = false;
+        loggedIn = false;
+        updateAuthUI();
+      }
+
+      function goView(view) {
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        const sec = document.getElementById('view-' + view);
+        if (sec) sec.classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => {
+          n.classList.toggle('active', n.getAttribute('data-view') === view);
+        });
+        document.getElementById('sidebar').classList.remove('open');
+      }
+
+      function fillSelects() {
+        const bOpts = db.batches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+        ['vidBatch', 'stuBatch', 'attBatch'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = bOpts;
+        });
+        const vf = document.getElementById('vidFilter');
+        if (vf) vf.innerHTML = `<option value="ALL">All Batches</option>` + bOpts;
+
+        const sOpts = db.students.map(s => `<option value="${s.id}">${s.roll} - ${s.name}</option>`).join('');
+        ['feeStu', 'exStu'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = sOpts;
+        });
+
+        document.getElementById('setAcad').value = db.admin.academyName;
+        document.getElementById('setUser').value = db.admin.username;
+        document.getElementById('setPass').value = db.admin.password;
+      }
+
+      function renderDashboard() {
+        document.getElementById('statStu').textContent = db.students.length;
+        document.getElementById('statBat').textContent = db.batches.length;
+        document.getElementById('statVid').textContent = db.videos.length;
+        const paid = db.students.reduce((a, b) => a + Number(b.paidFee || 0), 0);
+        document.getElementById('statFee').textContent = '₹' + paid.toLocaleString('en-IN');
+
+        document.getElementById('dashBatchBody').innerHTML = db.batches.map(b => {
+          const cnt = db.students.filter(s => s.batchId === b.id).length;
+          return `<tr><td><strong>${b.name}</strong></td><td>${b.subject}</td><td>${b.time}</td><td>${b.teacher}</td><td>${cnt}</td></tr>`;
+        }).join('');
+      }
+
+      // VIDEOS
+      function toggleVidSource() {
+        const t = document.getElementById('vidType').value;
+        document.getElementById('vidUrlLbl').textContent = t === 'youtube' ? 'YouTube Link' : 'Direct Video Upload Link (.mp4 / URL)';
+        document.getElementById('vidFileBox').style.display = t === 'direct' ? 'block' : 'none';
+      }
+
+      function pickLocalVid(e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        document.getElementById('vidUrl').value = URL.createObjectURL(f);
+        if (!document.getElementById('vidTitle').value) document.getElementById('vidTitle').value = f.name;
+      }
+
+      function ytEmbed(url) {
+        const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return m ? `https://www.youtube.com/embed/${m[1]}` : url;
+      }
+
+      function addVideo(e) {
+        e.preventDefault();
+        db.videos.unshift({
+          id: 'v' + Date.now(),
+          title: document.getElementById('vidTitle').value.trim(),
+          batchId: document.getElementById('vidBatch').value,
+          subject: document.getElementById('vidSubject').value.trim(),
+          type: document.getElementById('vidType').value,
+          url: document.getElementById('vidUrl').value.trim()
+        });
+        e.target.reset();
+        toggleVidSource();
+        persist();
+      }
+
+      function playVid(id) {
+        const v = db.videos.find(x => x.id === id);
+        const box = document.getElementById('vbox-' + id);
+        if (!v || !box) return;
+        box.innerHTML = v.type === 'youtube'
+          ? `<iframe class="video-frame" src="${ytEmbed(v.url)}?autoplay=1" allowfullscreen></iframe>`
+          : `<video class="video-frame" controls autoplay><source src="${v.url}" /></video>`;
+      }
+
+      function editVideo(id) {
+        const v = db.videos.find(x => x.id === id);
+        if (!v) return;
+        const bOpts = db.batches.map(b => `<option value="${b.id}" ${b.id === v.batchId ? 'selected' : ''}>${b.name}</option>`).join('');
+        openModal(`
+          <h3 style="margin-bottom:14px;">Edit Class Video</h3>
+          <form onsubmit="saveVideoEdit(event, '${v.id}')">
+            <div class="form-group"><label>Title</label><input id="evTitle" value="${v.title}" required /></div>
+            <div class="form-group"><label>Batch</label><select id="evBatch">${bOpts}</select></div>
+            <div class="form-group"><label>Subject</label><input id="evSub" value="${v.subject}" required /></div>
+            <div class="form-group"><label>Type</label>
+              <select id="evType">
+                <option value="youtube" ${v.type === 'youtube' ? 'selected' : ''}>YouTube</option>
+                <option value="direct" ${v.type === 'direct' ? 'selected' : ''}>Direct Link</option>
+              </select>
+            </div>
+            <div class="form-group"><label>URL</label><input id="evUrl" value="${v.url}" required /></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+          </form>
+        `);
+      }
+
+      function saveVideoEdit(e, id) {
+        e.preventDefault();
+        const v = db.videos.find(x => x.id === id);
+        if (!v) return;
+        v.title = document.getElementById('evTitle').value.trim();
+        v.batchId = document.getElementById('evBatch').value;
+        v.subject = document.getElementById('evSub').value.trim();
+        v.type = document.getElementById('evType').value;
+        v.url = document.getElementById('evUrl').value.trim();
+        closeModal();
+        persist();
+      }
+
+      function delVideo(id) {
+        db.videos = db.videos.filter(v => v.id !== id);
+        persist();
+      }
+
+      function renderVideos() {
+        const f = document.getElementById('vidFilter').value;
+        const list = f === 'ALL' ? db.videos : db.videos.filter(v => v.batchId === f);
+        document.getElementById('videoGrid').innerHTML = list.map(v => {
+          const b = db.batches.find(x => x.id === v.batchId);
+          return `
+            <div class="video-card">
+              <div id="vbox-${v.id}" class="video-frame" style="display:flex; align-items:center; justify-content:center; cursor:pointer;" onclick="playVid('${v.id}')">
+                <div style="text-align:center;">
+                  <div style="font-size:28px;">▶️</div>
+                  <div style="font-size:13px; margin-top:4px;">Tap to Play</div>
+                </div>
+              </div>
+              <div style="padding:14px;">
+                <span class="badge">${v.type === 'youtube' ? 'YouTube' : 'Direct Video'}</span>
+                <h4 style="margin:8px 0 4px;">${v.title}</h4>
+                <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">${b ? b.name : ''} • ${v.subject}</p>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <a href="${v.url}" target="_blank" class="btn btn-outline btn-sm">↗ Open</a>
+                  ${isAdmin ? `<button type="button" class="btn btn-warning btn-sm" onclick="editVideo('${v.id}')">✏️ Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="delVideo('${v.id}')">Delete</button>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // STUDENTS
+      function addStudent(e) {
+        e.preventDefault();
+        db.students.push({
+          id: 's' + Date.now(),
+          roll: document.getElementById('stuRoll').value.trim(),
+          name: document.getElementById('stuName').value.trim(),
+          batchId: document.getElementById('stuBatch').value,
+          phone: document.getElementById('stuPhone').value.trim(),
+          totalFee: Number(document.getElementById('stuTotalFee').value),
+          paidFee: Number(document.getElementById('stuPaidFee').value)
+        });
+        e.target.reset();
+        persist();
+      }
+
+      function editStudent(id) {
+        const s = db.students.find(x => x.id === id);
+        if (!s) return;
+        const bOpts = db.batches.map(b => `<option value="${b.id}" ${b.id === s.batchId ? 'selected' : ''}>${b.name}</option>`).join('');
+        openModal(`
+          <h3 style="margin-bottom:14px;">Edit Student</h3>
+          <form onsubmit="saveStuEdit(event, '${s.id}')">
+            <div class="form-group"><label>Roll No</label><input id="esRoll" value="${s.roll}" required /></div>
+            <div class="form-group"><label>Name</label><input id="esName" value="${s.name}" required /></div>
+            <div class="form-group"><label>Batch</label><select id="esBatch">${bOpts}</select></div>
+            <div class="form-group"><label>Phone</label><input id="esPhone" value="${s.phone}" required /></div>
+            <div class="form-group"><label>Total Fee</label><input type="number" id="esTot" value="${s.totalFee}" required /></div>
+            <div class="form-group"><label>Paid Fee</label><input type="number" id="esPaid" value="${s.paidFee}" required /></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+          </form>
+        `);
+      }
+
+      function saveStuEdit(e, id) {
+        e.preventDefault();
+        const s = db.students.find(x => x.id === id);
+        if (!s) return;
+        s.roll = document.getElementById('esRoll').value.trim();
+        s.name = document.getElementById('esName').value.trim();
+        s.batchId = document.getElementById('esBatch').value;
+        s.phone = document.getElementById('esPhone').value.trim();
+        s.totalFee = Number(document.getElementById('esTot').value);
+        s.paidFee = Number(document.getElementById('esPaid').value);
+        closeModal();
+        persist();
+      }
+
+      function delStudent(id) {
+        db.students = db.students.filter(s => s.id !== id);
+        persist();
+      }
+
+      function renderStudents() {
+        document.getElementById('stuBody').innerHTML = db.students.map(s => {
+          const b = db.batches.find(x => x.id === s.batchId);
+          const due = s.totalFee - s.paidFee;
+          return `
+            <tr>
+              <td><strong>${s.roll}</strong></td>
+              <td>${s.name}</td>
+              <td>${b ? b.name : ''}</td>
+              <td>${s.phone}</td>
+              <td>₹${due}</td>
+              <td style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-warning btn-sm" onclick="editStudent('${s.id}')">✏️ Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="delStudent('${s.id}')">Del</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // BATCHES
+      function addBatch(e) {
+        e.preventDefault();
+        db.batches.push({
+          id: 'b' + Date.now(),
+          name: document.getElementById('bName').value.trim(),
+          subject: document.getElementById('bSub').value.trim(),
+          time: document.getElementById('bTime').value.trim(),
+          teacher: document.getElementById('bTeacher').value.trim(),
+          fee: Number(document.getElementById('bFee').value)
+        });
+        e.target.reset();
+        persist();
+      }
+
+      function editBatch(id) {
+        const b = db.batches.find(x => x.id === id);
+        if (!b) return;
+        openModal(`
+          <h3 style="margin-bottom:14px;">Edit Batch</h3>
+          <form onsubmit="saveBatchEdit(event, '${b.id}')">
+            <div class="form-group"><label>Name</label><input id="ebName" value="${b.name}" required /></div>
+            <div class="form-group"><label>Subjects</label><input id="ebSub" value="${b.subject}" required /></div>
+            <div class="form-group"><label>Timing</label><input id="ebTime" value="${b.time}" required /></div>
+            <div class="form-group"><label>Faculty</label><input id="ebTeach" value="${b.teacher}" required /></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+          </form>
+        `);
+      }
+
+      function saveBatchEdit(e, id) {
+        e.preventDefault();
+        const b = db.batches.find(x => x.id === id);
+        if (!b) return;
+        b.name = document.getElementById('ebName').value.trim();
+        b.subject = document.getElementById('ebSub').value.trim();
+        b.time = document.getElementById('ebTime').value.trim();
+        b.teacher = document.getElementById('ebTeach').value.trim();
+        closeModal();
+        persist();
+      }
+
+      function delBatch(id) {
+        db.batches = db.batches.filter(b => b.id !== id);
+        persist();
+      }
+
+      function renderBatches() {
+        document.getElementById('batchBody').innerHTML = db.batches.map(b => `
+          <tr>
+            <td><strong>${b.name}</strong></td>
+            <td>${b.subject}</td>
+            <td>${b.time}</td>
+            <td>${b.teacher}</td>
+            <td class="admin-only ${isAdmin ? '' : 'locked'}" style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-warning btn-sm" onclick="editBatch('${b.id}')">✏️ Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="delBatch('${b.id}')">Del</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // ATTENDANCE
+      function renderAttendance() {
+        const bid = document.getElementById('attBatch').value;
+        const dt = document.getElementById('attDate').value;
+        if (!db.attendance[dt]) db.attendance[dt] = {};
+        const list = db.students.filter(s => s.batchId === bid);
+        document.getElementById('attBody').innerHTML = list.map(s => {
+          const st = db.attendance[dt][s.id] || '';
+          return `
+            <tr>
+              <td>${s.roll}</td>
+              <td>${s.name}</td>
+              <td style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm ${st === 'Present' ? 'btn-success' : 'btn-outline'}" onclick="markAtt('${s.id}','Present')">Present</button>
+                <button type="button" class="btn btn-sm ${st === 'Absent' ? 'btn-danger' : 'btn-outline'}" onclick="markAtt('${s.id}','Absent')">Absent</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function markAtt(sid, st) {
+        const dt = document.getElementById('attDate').value;
+        if (!db.attendance[dt]) db.attendance[dt] = {};
+        db.attendance[dt][sid] = st;
+        persist();
+      }
+
+      // FEES
+      function collectFee(e) {
+        e.preventDefault();
+        const sid = document.getElementById('feeStu').value;
+        const amt = Number(document.getElementById('feeAmt').value);
+        const mode = document.getElementById('feeMode').value;
+        const stu = db.students.find(s => s.id === sid);
+        if (!stu) return;
+        stu.paidFee += amt;
+        const rec = { no: 'REC-' + (1001 + db.transactions.length), date: new Date().toISOString().split('T')[0], sid, amt, mode };
+        db.transactions.unshift(rec);
+        e.target.reset();
+        persist();
+        printReceipt(rec.no);
+      }
+
+      function renderFees() {
+        document.getElementById('feeBody').innerHTML = db.transactions.map(t => {
+          const s = db.students.find(x => x.id === t.sid);
+          return `<tr><td>${t.no}</td><td>${t.date}</td><td>${s ? s.name : ''}</td><td>₹${t.amt}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="printReceipt('${t.no}')">🖨 Print</button></td></tr>`;
+        }).join('');
+      }
+
+      function printReceipt(no) {
+        const t = db.transactions.find(x => x.no === no);
+        const s = db.students.find(x => x.id === t.sid);
+        openModal(`
+          <h3>${db.admin.academyName} - Fee Receipt</h3>
+          <p style="margin:10px 0;"><strong>Receipt:</strong> ${t.no} | <strong>Date:</strong> ${t.date}</p>
+          <p style="margin:10px 0;"><strong>Student:</strong> ${s ? s.name : ''} (${s ? s.roll : ''})</p>
+          <p style="margin:10px 0;"><strong>Paid Amount:</strong> ₹${t.amt} (${t.mode})</p>
+          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+            <button type="button" class="btn btn-outline" style="color:#101b2d;" onclick="closeModal()">Close</button>
+            <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Print</button>
+          </div>
+        `, true);
+      }
+
+      // EXAMS
+      function addExam(e) {
+        e.preventDefault();
+        db.exams.unshift({
+          id: 'e' + Date.now(),
+          sid: document.getElementById('exStu').value,
+          title: document.getElementById('exTitle').value.trim(),
+          sub: document.getElementById('exSub').value.trim(),
+          obt: Number(document.getElementById('exObt').value),
+          max: Number(document.getElementById('exMax').value)
+        });
+        e.target.reset();
+        persist();
+      }
+
+      function editExam(id) {
+        const ex = db.exams.find(x => x.id === id);
+        if (!ex) return;
+        openModal(`
+          <h3 style="margin-bottom:14px;">Edit Exam Marks</h3>
+          <form onsubmit="saveExEdit(event, '${ex.id}')">
+            <div class="form-group"><label>Exam</label><input id="eeTitle" value="${ex.title}" required /></div>
+            <div class="form-group"><label>Subject</label><input id="eeSub" value="${ex.sub}" required /></div>
+            <div class="form-group"><label>Obtained</label><input type="number" id="eeObt" value="${ex.obt}" required /></div>
+            <div class="form-group"><label>Max</label><input type="number" id="eeMax" value="${ex.max}" required /></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+          </form>
+        `);
+      }
+
+      function saveExEdit(e, id) {
+        e.preventDefault();
+        const ex = db.exams.find(x => x.id === id);
+        if (!ex) return;
+        ex.title = document.getElementById('eeTitle').value.trim();
+        ex.sub = document.getElementById('eeSub').value.trim();
+        ex.obt = Number(document.getElementById('eeObt').value);
+        ex.max = Number(document.getElementById('eeMax').value);
+        closeModal();
+        persist();
+      }
+
+      function renderExams() {
+        document.getElementById('exBody').innerHTML = db.exams.map(ex => {
+          const s = db.students.find(x => x.id === ex.sid);
+          return `<tr><td>${s ? s.name : ''}</td><td>${ex.title}</td><td>${ex.sub}</td><td>${ex.obt}/${ex.max}</td><td><button type="button" class="btn btn-warning btn-sm" onclick="editExam('${ex.id}')">✏️ Edit</button></td></tr>`;
+        }).join('');
+      }
+
+      // SETTINGS & MODAL
+      function saveSettings(e) {
+        e.preventDefault();
+        db.admin.academyName = document.getElementById('setAcad').value.trim();
+        db.admin.username = document.getElementById('setUser').value.trim();
+        db.admin.password = document.getElementById('setPass').value.trim();
+        persist();
+        updateAuthUI();
+        alert('Saved!');
+      }
+
+      function openModal(html, light = false) {
+        const box = document.getElementById('modalBox');
+        box.className = 'modal-box' + (light ? ' light' : '');
+        box.innerHTML = html;
+        document.getElementById('modalBackdrop').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('modalBackdrop').classList.remove('open');
+      }
+
+      function exportBackup() {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+        a.download = 'jadhav-academy-backup.json';
+        a.click();
+      }
+
+      function renderAll() {
+        fillSelects();
+        renderDashboard();
+        renderVideos();
+        renderStudents();
+        renderBatches();
+        renderAttendance();
+        renderFees();
+        renderExams();
+      }
+
+      document.getElementById('attDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('todayDate').textContent = new Date().toDateString();
+      updateAuthUI();
+      renderAll();
+    </script>
+  </body>
+</html>
