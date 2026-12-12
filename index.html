@@ -1,1163 +1,675 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101b2d" />
-    <title>Jadhav Academy ERP | Class Management</title>
-    <style>
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-      html, body {
-        min-height: 100vh;
-        width: 100%;
-        background-color: #101b2d;
-        color: #f8fafc;
-        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        overflow-x: hidden;
-      }
-      body {
-        display: flex;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DIP URJA POWER SOLUTIONS - UPS &amp; Stabilizer Sizer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
 
-      /* Login Screen */
-      #loginScreen {
-        position: fixed;
-        inset: 0;
-        background: #101b2d;
-        z-index: 9999;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-      }
-      .login-card {
-        background: #1c2d4a;
-        border: 1px solid #2a3f63;
-        border-radius: 16px;
-        padding: 28px;
-        width: 100%;
-        max-width: 390px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      }
-      .login-logo {
-        width: 50px;
-        height: 50px;
-        background: #3b82f6;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 800;
-        font-size: 24px;
-        margin: 0 auto 12px;
-      }
+    body {
+      background-color: #e2e8f0;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
 
-      /* Layout */
-      .sidebar {
-        width: 250px;
-        background: #16243b;
-        border-right: 1px solid #2a3f63;
-        padding: 20px 14px;
-        display: flex;
-        flex-direction: column;
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        z-index: 100;
-        overflow-y: auto;
-        transition: transform 0.25s ease;
-      }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding-bottom: 16px;
-        border-bottom: 1px solid #2a3f63;
-        margin-bottom: 16px;
-      }
-      .brand-icon {
-        width: 36px;
-        height: 36px;
-        background: #3b82f6;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 800;
-      }
-      .nav-list {
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        flex: 1;
-      }
-      .nav-item {
-        padding: 11px 12px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 14px;
-        color: #94a3b8;
-        font-weight: 500;
-      }
-      .nav-item:hover {
-        background: #24395c;
-        color: #ffffff;
-      }
-      .nav-item.active {
-        background: #3b82f6;
-        color: #ffffff;
-        font-weight: 600;
-      }
+    /* HEADER */
+    .header {
+      background: #1a1a2e;
+      background: linear-gradient(135deg, #111827, #1e293b, #7f1d1d);
+      color: #ffffff;
+      text-align: center;
+      padding: 8px 10px;
+      border-bottom: 3px solid #d90429;
+    }
 
-      .main-content {
-        margin-left: 250px;
-        flex: 1;
-        padding: 24px;
-        width: calc(100% - 250px);
-      }
-      .topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 24px;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .mobile-toggle {
-        display: none;
-        background: #1c2d4a;
-        border: 1px solid #2a3f63;
-        color: #fff;
-        padding: 8px 12px;
-        border-radius: 8px;
-        font-size: 18px;
-        cursor: pointer;
-      }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
 
-      /* Cards & Panels */
-      .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 16px;
-        margin-bottom: 24px;
-      }
-      .stat-card, .panel {
-        background: #1c2d4a;
-        border: 1px solid #2a3f63;
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 20px;
-      }
-      .stat-card .label {
-        font-size: 13px;
-        color: #94a3b8;
-        margin-bottom: 6px;
-      }
-      .stat-card .value {
-        font-size: 26px;
-        font-weight: 800;
-      }
-      .panel-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 16px;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
+    .badge-top {
+      background: rgba(253, 224, 71, 0.16);
+      color: #fde047;
+      border: 1px solid #fde047;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: bold;
+    }
 
-      /* Forms & Buttons */
-      .form-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-        gap: 12px;
-        margin-bottom: 14px;
-      }
-      .form-group {
-        margin-bottom: 12px;
-      }
-      .form-group label {
-        display: block;
-        font-size: 12px;
-        color: #94a3b8;
-        margin-bottom: 5px;
-      }
-      input, select {
-        width: 100%;
-        padding: 10px 12px;
-        background: #16243b;
-        border: 1px solid #2a3f63;
-        border-radius: 8px;
-        color: #f8fafc;
-        font-size: 14px;
-      }
-      .btn {
-        padding: 10px 15px;
-        border-radius: 8px;
-        border: none;
-        font-weight: 600;
-        font-size: 13px;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        text-decoration: none;
-      }
-      .btn-primary { background: #3b82f6; color: #fff; }
-      .btn-success { background: #10b981; color: #052e16; }
-      .btn-warning { background: #f59e0b; color: #101b2d; }
-      .btn-danger { background: #ef4444; color: #fff; }
-      .btn-outline { background: transparent; border: 1px solid #2a3f63; color: #f8fafc; }
-      .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .brand-tag {
+      background: #d90429;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+    }
 
-      /* Tables & Videos */
-      .table-wrap { overflow-x: auto; }
-      table { width: 100%; border-collapse: collapse; text-align: left; }
-      th {
-        font-size: 12px;
-        color: #94a3b8;
-        padding: 10px 12px;
-        border-bottom: 1px solid #2a3f63;
-        text-transform: uppercase;
-      }
-      td {
-        padding: 12px;
-        border-bottom: 1px solid rgba(42, 63, 99, 0.5);
-        font-size: 14px;
-      }
-      .video-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-        gap: 18px;
-      }
-      .video-card {
-        background: #16243b;
-        border: 1px solid #2a3f63;
-        border-radius: 12px;
-        overflow: hidden;
-      }
-      .video-frame {
-        width: 100%;
-        aspect-ratio: 16 / 9;
-        background: #0b1320;
-        border: none;
-        display: block;
-      }
-      .badge {
-        padding: 3px 9px;
-        border-radius: 12px;
-        font-size: 11px;
-        font-weight: 700;
-        background: rgba(59, 130, 246, 0.2);
-        color: #60a5fa;
-      }
-      .view-section { display: none; }
-      .view-section.active { display: block; }
-      .locked { display: none !important; }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
 
-      /* Modals */
-      .modal-backdrop {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.75);
-        z-index: 500;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-      }
-      .modal-backdrop.open { display: flex; }
-      .modal-box {
-        background: #1c2d4a;
-        color: #f8fafc;
-        border: 1px solid #2a3f63;
-        border-radius: 12px;
-        padding: 24px;
-        width: 100%;
-        max-width: 500px;
-        max-height: 90vh;
-        overflow-y: auto;
-      }
-      .modal-box.light {
-        background: #ffffff;
-        color: #101b2d;
-      }
+    .bolt-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #d90429;
+      border: 2px solid #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
 
-      @media (max-width: 820px) {
-        .sidebar { transform: translateX(-100%); }
-        .sidebar.open { transform: translateX(0); }
-        .main-content { margin-left: 0; width: 100%; padding: 16px; }
-        .mobile-toggle { display: inline-block; }
-      }
-    </style>
-  </head>
-  <body>
-    <!-- LOGIN SCREEN -->
-    <div id="loginScreen">
-      <div class="login-card">
-        <div style="text-align: center; margin-bottom: 20px;">
-          <div class="login-logo">A</div>
-          <h2 id="loginTitle">Jadhav Academy ERP</h2>
-          <p style="font-size: 13px; color: #94a3b8; margin-top: 4px;">Admin & Class Management System</p>
+    .header h1 {
+      font-size: 18.5px;
+      font-weight: 900;
+      color: #fde047;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      font-size: 10px;
+      color: #e2e8f0;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: #ffffff;
+      padding: 4px;
+      margin: 6px 8px 0;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 7px 4px;
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 900;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .tab.active {
+      background: #1e293b;
+      color: #fde047;
+    }
+
+    /* MAIN CONTENT */
+    .main-area {
+      flex: 1;
+      padding: 6px 8px;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #1e293b;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* APPLIANCES LIST */
+    #appContainer {
+      max-height: 155px;
+      overflow-y: auto;
+    }
+
+    .app-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .app-row:last-child {
+      border-bottom: none;
+    }
+
+    .app-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .app-sub {
+      font-size: 10.5px;
+      color: #64748b;
+      font-weight: bold;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      background: #f1f5f9;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .step-btn {
+      width: 26px;
+      height: 24px;
+      border: none;
+      background: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      color: #1e293b;
+    }
+
+    .step-val {
+      width: 26px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    /* BILL INPUT */
+    .bill-wrap {
+      position: relative;
+      margin-bottom: 4px;
+    }
+
+    .bill-wrap span {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 19px;
+      font-weight: 900;
+      color: #1e293b;
+    }
+
+    .bill-input {
+      width: 100%;
+      padding: 7px 10px 7px 28px;
+      font-size: 20px;
+      font-weight: 900;
+      border: 2px solid #1e293b;
+      border-radius: 8px;
+      color: #1e293b;
+      background: #f8fafc;
+    }
+
+    /* BACKUP HOURS & BATTERY TYPE ROW */
+    .backup-grid {
+      display: flex;
+      gap: 6px;
+    }
+
+    .b-col {
+      flex: 1;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 7px;
+    }
+
+    .b-col label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+
+    .b-col select {
+      width: 100%;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1.5px solid #1e293b;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    /* RESULT CARD */
+    .result {
+      background: #111827;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 9px 10px;
+      border-top: 3px solid #d90429;
+    }
+
+    .res-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+    }
+
+    .res-title {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .res-ups {
+      font-size: 23px;
+      font-weight: 900;
+      color: #fbbf24;
+      line-height: 1;
+    }
+
+    /* BATTERY HIGHLIGHT BOX */
+    .batt-hero {
+      background: rgba(217, 4, 41, 0.22);
+      border: 1.5px solid #f87171;
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .batt-main {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .batt-sub {
+      font-size: 10.5px;
+      color: #fde047;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .res-grid {
+      display: flex;
+      gap: 6px;
+    }
+
+    .res-box {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 6px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .res-box-lbl {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: bold;
+    }
+
+    .res-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: #38bdf8;
+      margin: 2px 0;
+    }
+
+    .res-sub {
+      font-size: 9.5px;
+      color: #e2e8f0;
+      font-weight: bold;
+    }
+
+    /* BOTTOM BAR */
+    .bottom-bar {
+      background: #ffffff;
+      padding: 6px 8px;
+      display: flex;
+      gap: 7px;
+      border-top: 1.5px solid #cbd5e1;
+    }
+
+    .btn-wa {
+      flex: 1;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .btn-rst {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <span class="badge-top">🔋 Home UPS • Batteries • Stabilizer</span>
+      <span class="brand-tag">D-UPS PRO</span>
+    </div>
+    <div class="brand-row">
+      <div class="bolt-icon">⚡</div>
+      <h1>DIP URJA POWER SOLUTIONS</h1>
+    </div>
+    <p>Uninterrupted Backup &amp; Voltage Protection Estimator</p>
+  </div>
+
+  <!-- MODE SWITCHER -->
+  <div class="tabs">
+    <button type="button" class="tab active" id="tabApp" onclick="setMode('app')">🔌 By Appliances</button>
+    <button type="button" class="tab" id="tabBill" onclick="setMode('bill')">📄 By Electric Bill</button>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+
+    <!-- APPLIANCES CARD -->
+    <div id="secApp" class="card">
+      <div class="card-title">
+        <span>Select Backup Appliances</span>
+        <span id="loadBadge" style="color:#d90429;">Load: 580 W</span>
+      </div>
+      <div id="appContainer"></div>
+    </div>
+
+    <!-- ELECTRIC BILL CARD -->
+    <div id="secBill" class="card" style="display:none;">
+      <div class="card-title">
+        <span>Enter Monthly Electricity Bill (₹)</span>
+        <span id="billLoadBadge" style="color:#d90429;">Est. Backup: 650 W</span>
+      </div>
+      <div class="bill-wrap">
+        <span>₹</span>
+        <input type="number" id="billAmt" class="bill-input" value="4500" oninput="calc()" />
+      </div>
+      <div style="font-size:10.5px; color:#475569; font-weight:bold;">
+        *Calculates critical home backup load (Fans, Lights, TV, Wi-Fi) + Whole-House Stabilizer size.
+      </div>
+    </div>
+
+    <!-- BACKUP HOURS & BATTERY TYPE -->
+    <div class="card">
+      <div class="backup-grid">
+        <div class="b-col">
+          <label for="backupHrs">Required Backup Time:</label>
+          <select id="backupHrs" onchange="calc()">
+            <option value="2">2 Hours Backup</option>
+            <option value="3" selected>3 Hours Backup</option>
+            <option value="4">4 Hours Backup</option>
+            <option value="5">5 Hours Backup</option>
+            <option value="6">6 Hours Backup</option>
+            <option value="8">8 Hours Backup</option>
+          </select>
         </div>
-        <div>
-          <div class="form-group">
-            <label>Admin Login ID</label>
-            <input type="text" id="loginUser" value="jadhav" onkeydown="if(event.key==='Enter') doAdminLogin()" />
-          </div>
-          <div class="form-group">
-            <label>Password</label>
-            <input type="password" id="loginPass" value="jadhav" onkeydown="if(event.key==='Enter') doAdminLogin()" />
-          </div>
-          <p id="loginErr" style="color: #ef4444; font-size: 13px; margin-bottom: 10px; display: none; text-align: center;">
-            Wrong Login ID or Password!
-          </p>
-          <button type="button" class="btn btn-primary" style="width: 100%;" onclick="doAdminLogin()">🔐 Login as Admin</button>
-        </div>
-        <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #2a3f63; display: flex; flex-direction: column; gap: 8px;">
-          <button type="button" class="btn btn-outline" style="width: 100%;" onclick="doStudentLogin()">
-            🎥 Student View (Watch Class Videos)
-          </button>
-          <button type="button" class="btn btn-sm" style="background: transparent; color: #94a3b8; font-size: 11px;" onclick="resetAppStorage()">
-            ↻ Reset Login / Clear Stuck Cache
-          </button>
+        <div class="b-col">
+          <label for="battPref">Preferred Battery Ah:</label>
+          <select id="battPref" onchange="calc()">
+            <option value="auto" selected>Auto Recommend</option>
+            <option value="150">150 Ah Tubular</option>
+            <option value="180">180 Ah Tubular</option>
+            <option value="200">200 Ah Tubular</option>
+          </select>
         </div>
       </div>
     </div>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-icon">A</div>
-        <div>
-          <h3 id="sideTitle" style="font-size: 16px;">Jadhav Academy</h3>
-          <span id="roleLabel" style="font-size: 11px; color: #94a3b8;">Admin Mode</span>
-        </div>
-      </div>
-      <ul class="nav-list">
-        <li class="nav-item active" data-view="dashboard" onclick="goView('dashboard')">📊 Dashboard</li>
-        <li class="nav-item" data-view="videos" onclick="goView('videos')">🎬 Class Videos</li>
-        <li class="nav-item admin-only" data-view="students" onclick="goView('students')">🎓 Students</li>
-        <li class="nav-item" data-view="batches" onclick="goView('batches')">📚 Batches</li>
-        <li class="nav-item admin-only" data-view="attendance" onclick="goView('attendance')">✅ Attendance</li>
-        <li class="nav-item admin-only" data-view="fees" onclick="goView('fees')">💳 Fees & Receipts</li>
-        <li class="nav-item admin-only" data-view="exams" onclick="goView('exams')">📝 Exams</li>
-        <li class="nav-item admin-only" data-view="settings" onclick="goView('settings')">⚙️ Admin Settings</li>
-      </ul>
-      <div style="border-top: 1px solid #2a3f63; padding-top: 12px; display: flex; flex-direction: column; gap: 8px;">
-        <button type="button" class="btn btn-outline btn-sm admin-only" onclick="exportBackup()">⬇ Backup JSON</button>
-        <button type="button" class="btn btn-danger btn-sm" onclick="logoutApp()">🚪 Logout</button>
-      </div>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-      <div class="topbar">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <button type="button" class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-          <h1 id="pageTitle" style="font-size: 22px;">Dashboard Overview</h1>
-        </div>
-        <span id="todayDate" style="font-size: 13px; color: #94a3b8;"></span>
+    <!-- OUTPUT RESULT CARD -->
+    <div class="result">
+      <div class="res-top">
+        <div class="res-title">Recommended<br>Home UPS / Inverter</div>
+        <div class="res-ups" id="outUps">1100 VA / 12V</div>
       </div>
 
-      <!-- DASHBOARD -->
-      <section id="view-dashboard" class="view-section active">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="label">Total Students</div>
-            <div class="value" id="statStu">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="label">Active Batches</div>
-            <div class="value" id="statBat">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="label">Class Videos</div>
-            <div class="value" id="statVid">0</div>
-          </div>
-          <div class="stat-card admin-only">
-            <div class="label">Fees Collected</div>
-            <div class="value" id="statFee">₹0</div>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-header">
-            <h3>Active Batches</h3>
-            <button type="button" class="btn btn-primary btn-sm" onclick="goView('videos')">🎬 Open Class Videos</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Batch</th><th>Subjects</th><th>Timing</th><th>Faculty</th><th>Students</th></tr>
-              </thead>
-              <tbody id="dashBatchBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      <!-- BATTERY CONFIGURATION -->
+      <div class="batt-hero">
+        <div class="batt-main" id="outBattMain">1 Battery × 150 Ah (12V)</div>
+        <div class="batt-sub" id="outBattSub">Total Bank: 12V DC • 150 Ah • ~2.6 Hrs Backup</div>
+      </div>
 
-      <!-- CLASS VIDEOS -->
-      <section id="view-videos" class="view-section">
-        <div class="panel admin-only">
-          <div class="panel-header">
-            <h3>Add Class Video (YouTube or Direct Upload Link)</h3>
-          </div>
-          <form onsubmit="addVideo(event)">
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Lecture Title</label>
-                <input type="text" id="vidTitle" placeholder="e.g., Chapter 1 Lecture" required />
-              </div>
-              <div class="form-group">
-                <label>Batch</label>
-                <select id="vidBatch"></select>
-              </div>
-              <div class="form-group">
-                <label>Subject</label>
-                <input type="text" id="vidSubject" placeholder="e.g., Mathematics" required />
-              </div>
-              <div class="form-group">
-                <label>Video Type</label>
-                <select id="vidType" onchange="toggleVidSource()">
-                  <option value="youtube">YouTube Video Link</option>
-                  <option value="direct">Direct Video Upload Link (.mp4 / URL)</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-grid">
-              <div class="form-group">
-                <label id="vidUrlLbl">YouTube Link</label>
-                <input type="url" id="vidUrl" placeholder="https://www.youtube.com/watch?v=..." required />
-              </div>
-              <div class="form-group" id="vidFileBox" style="display: none;">
-                <label>Or Select Local Video File</label>
-                <input type="file" accept="video/*" onchange="pickLocalVid(event)" />
-              </div>
-            </div>
-            <button type="submit" class="btn btn-primary">➕ Publish Video</button>
-          </form>
+      <!-- STABILIZER & LOAD DETAILS -->
+      <div class="res-grid">
+        <div class="res-box">
+          <div class="res-box-lbl">Mainline Stabilizer</div>
+          <div class="res-val" id="outStab">4 kVA (90V–300V)</div>
+          <div class="res-sub">Full Home + UPS Protection</div>
         </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <h3>Class Video Library</h3>
-            <select id="vidFilter" style="width: 190px;" onchange="renderVideos()">
-              <option value="ALL">All Batches</option>
-            </select>
-          </div>
-          <div class="video-grid" id="videoGrid"></div>
+        <div class="res-box">
+          <div class="res-box-lbl">Running Backup Load</div>
+          <div class="res-val" id="outWatts">580 Watts</div>
+          <div class="res-sub" id="outPeakVa">Required VA: 725 VA</div>
         </div>
-      </section>
-
-      <!-- STUDENTS -->
-      <section id="view-students" class="view-section">
-        <div class="panel">
-          <div class="panel-header"><h3>Add Student</h3></div>
-          <form onsubmit="addStudent(event)">
-            <div class="form-grid">
-              <div class="form-group"><label>Roll No</label><input type="text" id="stuRoll" placeholder="ACD-101" required /></div>
-              <div class="form-group"><label>Full Name</label><input type="text" id="stuName" placeholder="Student Name" required /></div>
-              <div class="form-group"><label>Batch</label><select id="stuBatch"></select></div>
-              <div class="form-group"><label>Phone</label><input type="tel" id="stuPhone" placeholder="9876543210" required /></div>
-              <div class="form-group"><label>Total Fee (₹)</label><input type="number" id="stuTotalFee" value="15000" required /></div>
-              <div class="form-group"><label>Paid Fee (₹)</label><input type="number" id="stuPaidFee" value="0" required /></div>
-            </div>
-            <button type="submit" class="btn btn-primary">Admit Student</button>
-          </form>
-        </div>
-        <div class="panel">
-          <div class="panel-header"><h3>Student List</h3></div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Roll</th><th>Name</th><th>Batch</th><th>Phone</th><th>Fee Due</th><th>Actions</th></tr>
-              </thead>
-              <tbody id="stuBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- BATCHES -->
-      <section id="view-batches" class="view-section">
-        <div class="panel admin-only">
-          <div class="panel-header"><h3>Create Batch</h3></div>
-          <form onsubmit="addBatch(event)">
-            <div class="form-grid">
-              <div class="form-group"><label>Batch Name</label><input type="text" id="bName" required /></div>
-              <div class="form-group"><label>Subjects</label><input type="text" id="bSub" required /></div>
-              <div class="form-group"><label>Timing</label><input type="text" id="bTime" required /></div>
-              <div class="form-group"><label>Faculty</label><input type="text" id="bTeacher" required /></div>
-              <div class="form-group"><label>Fee (₹)</label><input type="number" id="bFee" value="15000" required /></div>
-            </div>
-            <button type="submit" class="btn btn-primary">Save Batch</button>
-          </form>
-        </div>
-        <div class="panel">
-          <div class="panel-header"><h3>Batches & Schedule</h3></div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Batch</th><th>Subjects</th><th>Timing</th><th>Faculty</th><th class="admin-only">Actions</th></tr>
-              </thead>
-              <tbody id="batchBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ATTENDANCE -->
-      <section id="view-attendance" class="view-section">
-        <div class="panel">
-          <div class="panel-header">
-            <h3>Daily Attendance</h3>
-            <div style="display: flex; gap: 8px;">
-              <select id="attBatch" style="width: 180px;" onchange="renderAttendance()"></select>
-              <input type="date" id="attDate" style="width: 160px;" onchange="renderAttendance()" />
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Roll</th><th>Student</th><th>Mark Status</th></tr></thead>
-              <tbody id="attBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- FEES -->
-      <section id="view-fees" class="view-section">
-        <div class="panel">
-          <div class="panel-header"><h3>Collect Fee</h3></div>
-          <form onsubmit="collectFee(event)">
-            <div class="form-grid">
-              <div class="form-group"><label>Student</label><select id="feeStu"></select></div>
-              <div class="form-group"><label>Amount (₹)</label><input type="number" id="feeAmt" min="1" required /></div>
-              <div class="form-group"><label>Mode</label><select id="feeMode"><option>Cash</option><option>UPI</option><option>Bank</option></select></div>
-            </div>
-            <button type="submit" class="btn btn-success">Save & Print Receipt</button>
-          </form>
-        </div>
-        <div class="panel">
-          <div class="panel-header"><h3>Receipts</h3></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Receipt #</th><th>Date</th><th>Student</th><th>Amount</th><th>Print</th></tr></thead>
-              <tbody id="feeBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- EXAMS -->
-      <section id="view-exams" class="view-section">
-        <div class="panel">
-          <div class="panel-header"><h3>Add Exam Marks</h3></div>
-          <form onsubmit="addExam(event)">
-            <div class="form-grid">
-              <div class="form-group"><label>Student</label><select id="exStu"></select></div>
-              <div class="form-group"><label>Exam Name</label><input type="text" id="exTitle" required /></div>
-              <div class="form-group"><label>Subject</label><input type="text" id="exSub" required /></div>
-              <div class="form-group"><label>Marks Obtained</label><input type="number" id="exObt" required /></div>
-              <div class="form-group"><label>Max Marks</label><input type="number" id="exMax" value="100" required /></div>
-            </div>
-            <button type="submit" class="btn btn-primary">Save Marks</button>
-          </form>
-        </div>
-        <div class="panel">
-          <div class="panel-header"><h3>Exam Results</h3></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Student</th><th>Exam</th><th>Subject</th><th>Score</th><th>Action</th></tr></thead>
-              <tbody id="exBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- SETTINGS -->
-      <section id="view-settings" class="view-section">
-        <div class="panel" style="max-width: 480px;">
-          <div class="panel-header"><h3>Admin Login & Academy Settings</h3></div>
-          <form onsubmit="saveSettings(event)">
-            <div class="form-group"><label>Academy Name</label><input type="text" id="setAcad" required /></div>
-            <div class="form-group"><label>Admin Login ID</label><input type="text" id="setUser" required /></div>
-            <div class="form-group"><label>Admin Password</label><input type="text" id="setPass" required /></div>
-            <button type="submit" class="btn btn-primary">💾 Save Settings</button>
-          </form>
-        </div>
-      </section>
-    </main>
-
-    <!-- MODAL -->
-    <div class="modal-backdrop" id="modalBackdrop">
-      <div class="modal-box" id="modalBox"></div>
+      </div>
     </div>
 
-    <script>
-      const memStore = {};
-      function safeGet(k) {
-        try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+  </div>
+
+  <!-- BOTTOM ACTION BAR -->
+  <div class="bottom-bar">
+    <button type="button" class="btn-rst" onclick="resetAll()">Reset</button>
+    <button type="button" class="btn-wa" onclick="sendWA()">💬 Send UPS Quote on WhatsApp</button>
+  </div>
+
+  <script>
+    var mode = 'app';
+
+    // Standard Home Backup Appliances
+    var baseApps = [
+      { n: 'Ceiling Fan', w: 75, q: 3 },
+      { n: 'LED Tube Light / Bulb', w: 20, q: 5 },
+      { n: 'LED TV', w: 100, q: 1 },
+      { n: 'Wi-Fi Router & Mobile Charger', w: 30, q: 1 },
+      { n: 'Refrigerator (Inverter Fridge)', w: 150, q: 1 },
+      { n: 'Desktop Computer / Laptop', w: 150, q: 0 },
+      { n: 'Washing Machine', w: 500, q: 0 },
+      { n: 'Water Pump / Motor (1 HP)', w: 750, q: 0 }
+    ];
+    var apps = JSON.parse(JSON.stringify(baseApps));
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById('tabApp').className  = (m === 'app')  ? 'tab active' : 'tab';
+      document.getElementById('tabBill').className = (m === 'bill') ? 'tab active' : 'tab';
+      document.getElementById('secApp').style.display  = (m === 'app')  ? 'block' : 'none';
+      document.getElementById('secBill').style.display = (m === 'bill') ? 'block' : 'none';
+      if (m === 'app') drawApps();
+      calc();
+    }
+
+    function drawApps() {
+      var html = '';
+      for (var i = 0; i < apps.length; i++) {
+        html += '<div class="app-row">' +
+          '<div><div class="app-name">' + apps[i].n + '</div>' +
+          '<div class="app-sub">' + apps[i].w + ' Watts each</div></div>' +
+          '<div class="stepper">' +
+          '<button type="button" class="step-btn" onclick="stepQty(' + i + ', -1)">-</button>' +
+          '<div class="step-val">' + apps[i].q + '</div>' +
+          '<button type="button" class="step-btn" onclick="stepQty(' + i + ', 1)">+</button>' +
+          '</div></div>';
       }
-      function safeSet(k, v) {
-        memStore[k] = v;
-        try { window.localStorage.setItem(k, v); } catch (e) {}
-      }
+      document.getElementById('appContainer').innerHTML = html;
+    }
 
-      const defaultDB = {
-        admin: { academyName: 'Jadhav Academy ERP', username: 'jadhav', password: 'jadhav' },
-        batches: [
-          { id: 'b1', name: '10th SSC Foundation', subject: 'Maths, Science, English', time: '7:30 AM - 9:30 AM', teacher: 'Prof. Jadhav', fee: 18000 },
-          { id: 'b2', name: '12th Science (PCM)', subject: 'Physics, Chemistry, Maths', time: '5:00 PM - 7:30 PM', teacher: 'Prof. Kulkarni', fee: 32000 }
-        ],
-        students: [
-          { id: 's1', roll: 'ACD-101', name: 'Aarav Patil', batchId: 'b1', phone: '9876543210', totalFee: 18000, paidFee: 12000 },
-          { id: 's2', roll: 'ACD-102', name: 'Sneha Deshmukh', batchId: 'b1', phone: '9823456789', totalFee: 18000, paidFee: 18000 }
-        ],
-        videos: [
-          { id: 'v1', title: 'Trigonometry Lecture 1', batchId: 'b1', subject: 'Mathematics', type: 'youtube', url: 'https://www.youtube.com/watch?v=PUB0TaZ7bhA' },
-          { id: 'v2', title: 'Physics Motion Direct Video', batchId: 'b2', subject: 'Physics', type: 'direct', url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4' }
-        ],
-        attendance: {},
-        transactions: [],
-        exams: []
-      };
+    function stepQty(i, d) {
+      apps[i].q = Math.max(0, apps[i].q + d);
+      drawApps();
+      calc();
+    }
 
-      let db;
-      try {
-        const saved = safeGet('jadhav_erp_db_v4');
-        db = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultDB));
-        if (!db || !db.admin || !Array.isArray(db.batches)) db = JSON.parse(JSON.stringify(defaultDB));
-      } catch (e) {
-        db = JSON.parse(JSON.stringify(defaultDB));
-      }
+    function calc() {
+      var backupHrs = parseFloat(document.getElementById('backupHrs').value) || 3;
+      var battPref  = document.getElementById('battPref').value;
 
-      let isAdmin = false;
-      let loggedIn = false;
+      var runningWatts = 0;
+      var houseTotalKw = 2.5;
 
-      function persist() {
-        safeSet('jadhav_erp_db_v4', JSON.stringify(db));
-        renderAll();
-      }
-
-      function updateAuthUI() {
-        document.getElementById('loginTitle').textContent = db.admin.academyName;
-        document.getElementById('sideTitle').textContent = db.admin.academyName;
-        const screen = document.getElementById('loginScreen');
-        screen.style.display = loggedIn ? 'none' : 'flex';
-        document.getElementById('roleLabel').textContent = isAdmin ? 'Admin: ' + db.admin.username : 'Student View';
-        document.querySelectorAll('.admin-only').forEach(el => {
-          el.classList.toggle('locked', !isAdmin);
-        });
-      }
-
-      function doAdminLogin() {
-        const u = document.getElementById('loginUser').value.trim().toLowerCase();
-        const p = document.getElementById('loginPass').value.trim();
-        const validUser = (db.admin.username || 'jadhav').toLowerCase();
-        const validPass = db.admin.password || 'jadhav';
-
-        if (u === validUser && p === validPass) {
-          isAdmin = true;
-          loggedIn = true;
-          document.getElementById('loginErr').style.display = 'none';
-          updateAuthUI();
-          renderAll();
-        } else {
-          document.getElementById('loginErr').style.display = 'block';
+      if (mode === 'app') {
+        for (var i = 0; i < apps.length; i++) {
+          runningWatts += apps[i].q * apps[i].w;
         }
+        document.getElementById('loadBadge').innerText = 'Load: ' + runningWatts + ' W';
+        houseTotalKw = Math.max(2.5, (runningWatts / 1000) * 2.2);
+      } else {
+        var bill = parseFloat(document.getElementById('billAmt').value) || 0;
+        var monthlyUnits = bill / 8.5;
+        // Critical backup load ~35% of average active household load (minimum 300W)
+        runningWatts = Math.max(300, Math.round((monthlyUnits / 30 / 8) * 1000 * 0.65));
+        if (bill === 0) runningWatts = 0;
+        document.getElementById('billLoadBadge').innerText = 'Est. Backup: ' + runningWatts + ' W';
+        houseTotalKw = Math.max(2.5, (monthlyUnits / 150) * 1.5);
       }
 
-      function doStudentLogin() {
-        isAdmin = false;
-        loggedIn = true;
-        updateAuthUI();
-        goView('videos');
-        renderAll();
+      // 1. UPS VA Sizing (0.8 Power Factor + 25% Safety Margin)
+      var reqVa = Math.ceil(runningWatts / 0.8);
+      var upsModel = '900 VA';
+      var sysVolt = 12;
+      var battCount = 1;
+
+      if (reqVa <= 700) {
+        upsModel = '900 VA'; sysVolt = 12; battCount = 1;
+      } else if (reqVa <= 900) {
+        upsModel = '1100 VA'; sysVolt = 12; battCount = 1;
+      } else if (reqVa <= 1250) {
+        upsModel = '1500 VA'; sysVolt = 24; battCount = 2;
+      } else if (reqVa <= 1700) {
+        upsModel = '2 kVA'; sysVolt = 24; battCount = 2;
+      } else if (reqVa <= 2500) {
+        upsModel = '3 kVA'; sysVolt = 48; battCount = 4;
+      } else if (reqVa <= 4200) {
+        upsModel = '5 kVA'; sysVolt = 48; battCount = 4;
+      } else if (reqVa <= 6200) {
+        upsModel = '7.5 kVA'; sysVolt = 96; battCount = 8;
+      } else {
+        upsModel = '10 kVA'; sysVolt = 120; battCount = 10;
       }
 
-      function resetAppStorage() {
-        try { window.localStorage.removeItem('jadhav_erp_db_v4'); } catch (e) {}
-        db = JSON.parse(JSON.stringify(defaultDB));
-        document.getElementById('loginUser').value = 'jadhav';
-        document.getElementById('loginPass').value = 'jadhav';
-        document.getElementById('loginErr').style.display = 'none';
-        alert('Reset complete! Use ID: jadhav and Password: jadhav');
+      // 2. Battery Ah Sizing (Usable energy = 12V * Ah * 0.8 DoD * 0.85 Eff = 8.16 Wh per Ah per battery)
+      var totalWhNeeded = runningWatts * backupHrs;
+      var reqAhPerBatt = totalWhNeeded / (battCount * 12 * 0.80 * 0.85);
+
+      // If heavy backup needed on 12V, auto-upgrade to 24V (2 batteries)
+      if (battPref === 'auto' && reqAhPerBatt > 220 && battCount === 1) {
+        battCount = 2;
+        sysVolt = 24;
+        upsModel = '1500 VA';
+        reqAhPerBatt = totalWhNeeded / (battCount * 12 * 0.80 * 0.85);
       }
 
-      function logoutApp() {
-        isAdmin = false;
-        loggedIn = false;
-        updateAuthUI();
+      var chosenAh = 150;
+      if (battPref !== 'auto') {
+        chosenAh = parseInt(battPref, 10);
+      } else {
+        if (reqAhPerBatt <= 150) chosenAh = 150;
+        else if (reqAhPerBatt <= 180) chosenAh = 180;
+        else chosenAh = 200;
       }
 
-      function goView(view) {
-        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-        const sec = document.getElementById('view-' + view);
-        if (sec) sec.classList.add('active');
-        document.querySelectorAll('.nav-item').forEach(n => {
-          n.classList.toggle('active', n.getAttribute('data-view') === view);
-        });
-        document.getElementById('sidebar').classList.remove('open');
+      // If 200Ah still gives less backup than requested on 24V, step up bank to 48V (4 batteries)
+      if (battPref === 'auto' && reqAhPerBatt > 220 && battCount === 2) {
+        battCount = 4;
+        sysVolt = 48;
+        upsModel = '3 kVA';
+        reqAhPerBatt = totalWhNeeded / (battCount * 12 * 0.80 * 0.85);
+        chosenAh = (reqAhPerBatt <= 150) ? 150 : (reqAhPerBatt <= 180 ? 180 : 200);
       }
 
-      function fillSelects() {
-        const bOpts = db.batches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-        ['vidBatch', 'stuBatch', 'attBatch'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.innerHTML = bOpts;
-        });
-        const vf = document.getElementById('vidFilter');
-        if (vf) vf.innerHTML = `<option value="ALL">All Batches</option>` + bOpts;
+      var actualBackupHrs = runningWatts > 0
+        ? ((battCount * 12 * chosenAh * 0.80 * 0.85) / runningWatts).toFixed(1)
+        : '0.0';
 
-        const sOpts = db.students.map(s => `<option value="${s.id}">${s.roll} - ${s.name}</option>`).join('');
-        ['feeStu', 'exStu'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.innerHTML = sOpts;
-        });
+      // 3. Mainline Stabilizer Sizing
+      var stabSize = '3 kVA';
+      if (houseTotalKw <= 2.4) stabSize = '3 kVA';
+      else if (houseTotalKw <= 3.3) stabSize = '4 kVA';
+      else if (houseTotalKw <= 4.2) stabSize = '5 kVA';
+      else if (houseTotalKw <= 6.2) stabSize = '7.5 kVA';
+      else stabSize = '10 kVA';
 
-        document.getElementById('setAcad').value = db.admin.academyName;
-        document.getElementById('setUser').value = db.admin.username;
-        document.getElementById('setPass').value = db.admin.password;
+      // Update UI
+      document.getElementById('outUps').innerText = upsModel + ' / ' + sysVolt + 'V';
+      document.getElementById('outBattMain').innerText =
+        battCount + (battCount === 1 ? ' Battery × ' : ' Batteries × ') + chosenAh + ' Ah (12V Each)';
+      document.getElementById('outBattSub').innerText =
+        'Bank: ' + sysVolt + 'V DC • ' + (battCount * chosenAh) + ' Ah Total • ~' + actualBackupHrs + ' Hrs Backup';
+      document.getElementById('outStab').innerText = stabSize + ' (90V–300V)';
+      document.getElementById('outWatts').innerText = runningWatts + ' Watts';
+      document.getElementById('outPeakVa').innerText = 'Min. Load VA: ' + reqVa + ' VA';
+    }
+
+    function resetAll() {
+      if (mode === 'app') {
+        apps = JSON.parse(JSON.stringify(baseApps));
+        drawApps();
+      } else {
+        document.getElementById('billAmt').value = 4500;
       }
+      document.getElementById('backupHrs').value = '3';
+      document.getElementById('battPref').value = 'auto';
+      calc();
+    }
 
-      function renderDashboard() {
-        document.getElementById('statStu').textContent = db.students.length;
-        document.getElementById('statBat').textContent = db.batches.length;
-        document.getElementById('statVid').textContent = db.videos.length;
-        const paid = db.students.reduce((a, b) => a + Number(b.paidFee || 0), 0);
-        document.getElementById('statFee').textContent = '₹' + paid.toLocaleString('en-IN');
+    function sendWA() {
+      var ups  = document.getElementById('outUps').innerText;
+      var bMain = document.getElementById('outBattMain').innerText;
+      var bSub  = document.getElementById('outBattSub').innerText;
+      var stab = document.getElementById('outStab').innerText;
+      var load = document.getElementById('outWatts').innerText;
 
-        document.getElementById('dashBatchBody').innerHTML = db.batches.map(b => {
-          const cnt = db.students.filter(s => s.batchId === b.id).length;
-          return `<tr><td><strong>${b.name}</strong></td><td>${b.subject}</td><td>${b.time}</td><td>${b.teacher}</td><td>${cnt}</td></tr>`;
-        }).join('');
-      }
+      var msg = "⚡ *DIP URJA POWER SOLUTIONS* ⚡\n" +
+                "*UPS, Battery & Stabilizer Estimate*\n\n" +
+                "🔌 *Running Backup Load:* " + load + "\n" +
+                "🔋 *Recommended UPS:* *" + ups + "*\n" +
+                "🪫 *Battery Bank:* *" + bMain + "*\n" +
+                "⏱️ *Details:* " + bSub + "\n" +
+                "🛡️ *Mainline Stabilizer:* *" + stab + "*\n\n" +
+                "Contact us for Pure Sine Wave UPS, Tubular Batteries & Installation!";
+      window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+    }
 
-      // VIDEOS
-      function toggleVidSource() {
-        const t = document.getElementById('vidType').value;
-        document.getElementById('vidUrlLbl').textContent = t === 'youtube' ? 'YouTube Link' : 'Direct Video Upload Link (.mp4 / URL)';
-        document.getElementById('vidFileBox').style.display = t === 'direct' ? 'block' : 'none';
-      }
-
-      function pickLocalVid(e) {
-        const f = e.target.files[0];
-        if (!f) return;
-        document.getElementById('vidUrl').value = URL.createObjectURL(f);
-        if (!document.getElementById('vidTitle').value) document.getElementById('vidTitle').value = f.name;
-      }
-
-      function ytEmbed(url) {
-        const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-        return m ? `https://www.youtube.com/embed/${m[1]}` : url;
-      }
-
-      function addVideo(e) {
-        e.preventDefault();
-        db.videos.unshift({
-          id: 'v' + Date.now(),
-          title: document.getElementById('vidTitle').value.trim(),
-          batchId: document.getElementById('vidBatch').value,
-          subject: document.getElementById('vidSubject').value.trim(),
-          type: document.getElementById('vidType').value,
-          url: document.getElementById('vidUrl').value.trim()
-        });
-        e.target.reset();
-        toggleVidSource();
-        persist();
-      }
-
-      function playVid(id) {
-        const v = db.videos.find(x => x.id === id);
-        const box = document.getElementById('vbox-' + id);
-        if (!v || !box) return;
-        box.innerHTML = v.type === 'youtube'
-          ? `<iframe class="video-frame" src="${ytEmbed(v.url)}?autoplay=1" allowfullscreen></iframe>`
-          : `<video class="video-frame" controls autoplay><source src="${v.url}" /></video>`;
-      }
-
-      function editVideo(id) {
-        const v = db.videos.find(x => x.id === id);
-        if (!v) return;
-        const bOpts = db.batches.map(b => `<option value="${b.id}" ${b.id === v.batchId ? 'selected' : ''}>${b.name}</option>`).join('');
-        openModal(`
-          <h3 style="margin-bottom:14px;">Edit Class Video</h3>
-          <form onsubmit="saveVideoEdit(event, '${v.id}')">
-            <div class="form-group"><label>Title</label><input id="evTitle" value="${v.title}" required /></div>
-            <div class="form-group"><label>Batch</label><select id="evBatch">${bOpts}</select></div>
-            <div class="form-group"><label>Subject</label><input id="evSub" value="${v.subject}" required /></div>
-            <div class="form-group"><label>Type</label>
-              <select id="evType">
-                <option value="youtube" ${v.type === 'youtube' ? 'selected' : ''}>YouTube</option>
-                <option value="direct" ${v.type === 'direct' ? 'selected' : ''}>Direct Link</option>
-              </select>
-            </div>
-            <div class="form-group"><label>URL</label><input id="evUrl" value="${v.url}" required /></div>
-            <div style="display:flex; gap:8px; justify-content:flex-end;">
-              <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-              <button type="submit" class="btn btn-primary">Save</button>
-            </div>
-          </form>
-        `);
-      }
-
-      function saveVideoEdit(e, id) {
-        e.preventDefault();
-        const v = db.videos.find(x => x.id === id);
-        if (!v) return;
-        v.title = document.getElementById('evTitle').value.trim();
-        v.batchId = document.getElementById('evBatch').value;
-        v.subject = document.getElementById('evSub').value.trim();
-        v.type = document.getElementById('evType').value;
-        v.url = document.getElementById('evUrl').value.trim();
-        closeModal();
-        persist();
-      }
-
-      function delVideo(id) {
-        db.videos = db.videos.filter(v => v.id !== id);
-        persist();
-      }
-
-      function renderVideos() {
-        const f = document.getElementById('vidFilter').value;
-        const list = f === 'ALL' ? db.videos : db.videos.filter(v => v.batchId === f);
-        document.getElementById('videoGrid').innerHTML = list.map(v => {
-          const b = db.batches.find(x => x.id === v.batchId);
-          return `
-            <div class="video-card">
-              <div id="vbox-${v.id}" class="video-frame" style="display:flex; align-items:center; justify-content:center; cursor:pointer;" onclick="playVid('${v.id}')">
-                <div style="text-align:center;">
-                  <div style="font-size:28px;">▶️</div>
-                  <div style="font-size:13px; margin-top:4px;">Tap to Play</div>
-                </div>
-              </div>
-              <div style="padding:14px;">
-                <span class="badge">${v.type === 'youtube' ? 'YouTube' : 'Direct Video'}</span>
-                <h4 style="margin:8px 0 4px;">${v.title}</h4>
-                <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">${b ? b.name : ''} • ${v.subject}</p>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <a href="${v.url}" target="_blank" class="btn btn-outline btn-sm">↗ Open</a>
-                  ${isAdmin ? `<button type="button" class="btn btn-warning btn-sm" onclick="editVideo('${v.id}')">✏️ Edit</button>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="delVideo('${v.id}')">Delete</button>` : ''}
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // STUDENTS
-      function addStudent(e) {
-        e.preventDefault();
-        db.students.push({
-          id: 's' + Date.now(),
-          roll: document.getElementById('stuRoll').value.trim(),
-          name: document.getElementById('stuName').value.trim(),
-          batchId: document.getElementById('stuBatch').value,
-          phone: document.getElementById('stuPhone').value.trim(),
-          totalFee: Number(document.getElementById('stuTotalFee').value),
-          paidFee: Number(document.getElementById('stuPaidFee').value)
-        });
-        e.target.reset();
-        persist();
-      }
-
-      function editStudent(id) {
-        const s = db.students.find(x => x.id === id);
-        if (!s) return;
-        const bOpts = db.batches.map(b => `<option value="${b.id}" ${b.id === s.batchId ? 'selected' : ''}>${b.name}</option>`).join('');
-        openModal(`
-          <h3 style="margin-bottom:14px;">Edit Student</h3>
-          <form onsubmit="saveStuEdit(event, '${s.id}')">
-            <div class="form-group"><label>Roll No</label><input id="esRoll" value="${s.roll}" required /></div>
-            <div class="form-group"><label>Name</label><input id="esName" value="${s.name}" required /></div>
-            <div class="form-group"><label>Batch</label><select id="esBatch">${bOpts}</select></div>
-            <div class="form-group"><label>Phone</label><input id="esPhone" value="${s.phone}" required /></div>
-            <div class="form-group"><label>Total Fee</label><input type="number" id="esTot" value="${s.totalFee}" required /></div>
-            <div class="form-group"><label>Paid Fee</label><input type="number" id="esPaid" value="${s.paidFee}" required /></div>
-            <div style="display:flex; gap:8px; justify-content:flex-end;">
-              <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-              <button type="submit" class="btn btn-primary">Save</button>
-            </div>
-          </form>
-        `);
-      }
-
-      function saveStuEdit(e, id) {
-        e.preventDefault();
-        const s = db.students.find(x => x.id === id);
-        if (!s) return;
-        s.roll = document.getElementById('esRoll').value.trim();
-        s.name = document.getElementById('esName').value.trim();
-        s.batchId = document.getElementById('esBatch').value;
-        s.phone = document.getElementById('esPhone').value.trim();
-        s.totalFee = Number(document.getElementById('esTot').value);
-        s.paidFee = Number(document.getElementById('esPaid').value);
-        closeModal();
-        persist();
-      }
-
-      function delStudent(id) {
-        db.students = db.students.filter(s => s.id !== id);
-        persist();
-      }
-
-      function renderStudents() {
-        document.getElementById('stuBody').innerHTML = db.students.map(s => {
-          const b = db.batches.find(x => x.id === s.batchId);
-          const due = s.totalFee - s.paidFee;
-          return `
-            <tr>
-              <td><strong>${s.roll}</strong></td>
-              <td>${s.name}</td>
-              <td>${b ? b.name : ''}</td>
-              <td>${s.phone}</td>
-              <td>₹${due}</td>
-              <td style="display:flex; gap:6px;">
-                <button type="button" class="btn btn-warning btn-sm" onclick="editStudent('${s.id}')">✏️ Edit</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="delStudent('${s.id}')">Del</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      // BATCHES
-      function addBatch(e) {
-        e.preventDefault();
-        db.batches.push({
-          id: 'b' + Date.now(),
-          name: document.getElementById('bName').value.trim(),
-          subject: document.getElementById('bSub').value.trim(),
-          time: document.getElementById('bTime').value.trim(),
-          teacher: document.getElementById('bTeacher').value.trim(),
-          fee: Number(document.getElementById('bFee').value)
-        });
-        e.target.reset();
-        persist();
-      }
-
-      function editBatch(id) {
-        const b = db.batches.find(x => x.id === id);
-        if (!b) return;
-        openModal(`
-          <h3 style="margin-bottom:14px;">Edit Batch</h3>
-          <form onsubmit="saveBatchEdit(event, '${b.id}')">
-            <div class="form-group"><label>Name</label><input id="ebName" value="${b.name}" required /></div>
-            <div class="form-group"><label>Subjects</label><input id="ebSub" value="${b.subject}" required /></div>
-            <div class="form-group"><label>Timing</label><input id="ebTime" value="${b.time}" required /></div>
-            <div class="form-group"><label>Faculty</label><input id="ebTeach" value="${b.teacher}" required /></div>
-            <div style="display:flex; gap:8px; justify-content:flex-end;">
-              <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-              <button type="submit" class="btn btn-primary">Save</button>
-            </div>
-          </form>
-        `);
-      }
-
-      function saveBatchEdit(e, id) {
-        e.preventDefault();
-        const b = db.batches.find(x => x.id === id);
-        if (!b) return;
-        b.name = document.getElementById('ebName').value.trim();
-        b.subject = document.getElementById('ebSub').value.trim();
-        b.time = document.getElementById('ebTime').value.trim();
-        b.teacher = document.getElementById('ebTeach').value.trim();
-        closeModal();
-        persist();
-      }
-
-      function delBatch(id) {
-        db.batches = db.batches.filter(b => b.id !== id);
-        persist();
-      }
-
-      function renderBatches() {
-        document.getElementById('batchBody').innerHTML = db.batches.map(b => `
-          <tr>
-            <td><strong>${b.name}</strong></td>
-            <td>${b.subject}</td>
-            <td>${b.time}</td>
-            <td>${b.teacher}</td>
-            <td class="admin-only ${isAdmin ? '' : 'locked'}" style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-warning btn-sm" onclick="editBatch('${b.id}')">✏️ Edit</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="delBatch('${b.id}')">Del</button>
-            </td>
-          </tr>
-        `).join('');
-      }
-
-      // ATTENDANCE
-      function renderAttendance() {
-        const bid = document.getElementById('attBatch').value;
-        const dt = document.getElementById('attDate').value;
-        if (!db.attendance[dt]) db.attendance[dt] = {};
-        const list = db.students.filter(s => s.batchId === bid);
-        document.getElementById('attBody').innerHTML = list.map(s => {
-          const st = db.attendance[dt][s.id] || '';
-          return `
-            <tr>
-              <td>${s.roll}</td>
-              <td>${s.name}</td>
-              <td style="display:flex; gap:6px;">
-                <button type="button" class="btn btn-sm ${st === 'Present' ? 'btn-success' : 'btn-outline'}" onclick="markAtt('${s.id}','Present')">Present</button>
-                <button type="button" class="btn btn-sm ${st === 'Absent' ? 'btn-danger' : 'btn-outline'}" onclick="markAtt('${s.id}','Absent')">Absent</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      function markAtt(sid, st) {
-        const dt = document.getElementById('attDate').value;
-        if (!db.attendance[dt]) db.attendance[dt] = {};
-        db.attendance[dt][sid] = st;
-        persist();
-      }
-
-      // FEES
-      function collectFee(e) {
-        e.preventDefault();
-        const sid = document.getElementById('feeStu').value;
-        const amt = Number(document.getElementById('feeAmt').value);
-        const mode = document.getElementById('feeMode').value;
-        const stu = db.students.find(s => s.id === sid);
-        if (!stu) return;
-        stu.paidFee += amt;
-        const rec = { no: 'REC-' + (1001 + db.transactions.length), date: new Date().toISOString().split('T')[0], sid, amt, mode };
-        db.transactions.unshift(rec);
-        e.target.reset();
-        persist();
-        printReceipt(rec.no);
-      }
-
-      function renderFees() {
-        document.getElementById('feeBody').innerHTML = db.transactions.map(t => {
-          const s = db.students.find(x => x.id === t.sid);
-          return `<tr><td>${t.no}</td><td>${t.date}</td><td>${s ? s.name : ''}</td><td>₹${t.amt}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="printReceipt('${t.no}')">🖨 Print</button></td></tr>`;
-        }).join('');
-      }
-
-      function printReceipt(no) {
-        const t = db.transactions.find(x => x.no === no);
-        const s = db.students.find(x => x.id === t.sid);
-        openModal(`
-          <h3>${db.admin.academyName} - Fee Receipt</h3>
-          <p style="margin:10px 0;"><strong>Receipt:</strong> ${t.no} | <strong>Date:</strong> ${t.date}</p>
-          <p style="margin:10px 0;"><strong>Student:</strong> ${s ? s.name : ''} (${s ? s.roll : ''})</p>
-          <p style="margin:10px 0;"><strong>Paid Amount:</strong> ₹${t.amt} (${t.mode})</p>
-          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
-            <button type="button" class="btn btn-outline" style="color:#101b2d;" onclick="closeModal()">Close</button>
-            <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Print</button>
-          </div>
-        `, true);
-      }
-
-      // EXAMS
-      function addExam(e) {
-        e.preventDefault();
-        db.exams.unshift({
-          id: 'e' + Date.now(),
-          sid: document.getElementById('exStu').value,
-          title: document.getElementById('exTitle').value.trim(),
-          sub: document.getElementById('exSub').value.trim(),
-          obt: Number(document.getElementById('exObt').value),
-          max: Number(document.getElementById('exMax').value)
-        });
-        e.target.reset();
-        persist();
-      }
-
-      function editExam(id) {
-        const ex = db.exams.find(x => x.id === id);
-        if (!ex) return;
-        openModal(`
-          <h3 style="margin-bottom:14px;">Edit Exam Marks</h3>
-          <form onsubmit="saveExEdit(event, '${ex.id}')">
-            <div class="form-group"><label>Exam</label><input id="eeTitle" value="${ex.title}" required /></div>
-            <div class="form-group"><label>Subject</label><input id="eeSub" value="${ex.sub}" required /></div>
-            <div class="form-group"><label>Obtained</label><input type="number" id="eeObt" value="${ex.obt}" required /></div>
-            <div class="form-group"><label>Max</label><input type="number" id="eeMax" value="${ex.max}" required /></div>
-            <div style="display:flex; gap:8px; justify-content:flex-end;">
-              <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-              <button type="submit" class="btn btn-primary">Save</button>
-            </div>
-          </form>
-        `);
-      }
-
-      function saveExEdit(e, id) {
-        e.preventDefault();
-        const ex = db.exams.find(x => x.id === id);
-        if (!ex) return;
-        ex.title = document.getElementById('eeTitle').value.trim();
-        ex.sub = document.getElementById('eeSub').value.trim();
-        ex.obt = Number(document.getElementById('eeObt').value);
-        ex.max = Number(document.getElementById('eeMax').value);
-        closeModal();
-        persist();
-      }
-
-      function renderExams() {
-        document.getElementById('exBody').innerHTML = db.exams.map(ex => {
-          const s = db.students.find(x => x.id === ex.sid);
-          return `<tr><td>${s ? s.name : ''}</td><td>${ex.title}</td><td>${ex.sub}</td><td>${ex.obt}/${ex.max}</td><td><button type="button" class="btn btn-warning btn-sm" onclick="editExam('${ex.id}')">✏️ Edit</button></td></tr>`;
-        }).join('');
-      }
-
-      // SETTINGS & MODAL
-      function saveSettings(e) {
-        e.preventDefault();
-        db.admin.academyName = document.getElementById('setAcad').value.trim();
-        db.admin.username = document.getElementById('setUser').value.trim();
-        db.admin.password = document.getElementById('setPass').value.trim();
-        persist();
-        updateAuthUI();
-        alert('Saved!');
-      }
-
-      function openModal(html, light = false) {
-        const box = document.getElementById('modalBox');
-        box.className = 'modal-box' + (light ? ' light' : '');
-        box.innerHTML = html;
-        document.getElementById('modalBackdrop').classList.add('open');
-      }
-
-      function closeModal() {
-        document.getElementById('modalBackdrop').classList.remove('open');
-      }
-
-      function exportBackup() {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
-        a.download = 'jadhav-academy-backup.json';
-        a.click();
-      }
-
-      function renderAll() {
-        fillSelects();
-        renderDashboard();
-        renderVideos();
-        renderStudents();
-        renderBatches();
-        renderAttendance();
-        renderFees();
-        renderExams();
-      }
-
-      document.getElementById('attDate').value = new Date().toISOString().split('T')[0];
-      document.getElementById('todayDate').textContent = new Date().toDateString();
-      updateAuthUI();
-      renderAll();
-    </script>
-  </body>
+    drawApps();
+    calc();
+  </script>
+</body>
 </html>
