@@ -3,1037 +3,945 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b2545" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>DIP URJA POWER SOLUTIONS - Solar Calculator</title>
+  <title>DIP URJA POWER SOLUTIONS - UPS, Stabilizer &amp; EMI Sizer</title>
   <style>
-    :root {
-      --primary: #0b2545;
-      --secondary: #134074;
-      --accent: #f77f00;
-      --gold: #fbbf24;
-      --cyan: #38bdf8;
-      --red: #d90429;
-      --green: #16a34a;
-      --bg: #eef2f6;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #cbd5e1;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
     body {
-      background-color: var(--bg);
-      color: var(--text);
-      padding-bottom: 90px;
+      background-color: #e2e8f0;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    /* ================= DECORATED BRAND HEADER ================= */
-    .brand-hero {
-      background: linear-gradient(135deg, #06142e 0%, #0b2545 50%, #163a6c 100%);
+    /* HEADER */
+    .header {
+      background: #1a1a2e;
+      background: linear-gradient(135deg, #111827, #1e293b, #7f1d1d);
       color: #ffffff;
-      padding: 18px 16px 20px;
       text-align: center;
-      position: relative;
-      border-bottom: 4px solid var(--accent);
-      box-shadow: 0 6px 20px rgba(6, 20, 46, 0.35);
-      overflow: hidden;
+      padding: 8px 10px;
+      border-bottom: 3px solid #d90429;
     }
 
-    .brand-hero::before {
-      content: "";
-      position: absolute;
-      top: -40px;
-      left: -40px;
-      width: 140px;
-      height: 140px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 70%);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    .brand-hero::after {
-      content: "";
-      position: absolute;
-      bottom: -45px;
-      right: -30px;
-      width: 150px;
-      height: 150px;
-      background: radial-gradient(circle, rgba(247, 127, 0, 0.25) 0%, transparent 70%);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    .top-utility-row {
+    .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      position: relative;
-      z-index: 2;
-    }
-
-    .iso-pill {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fde047;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 20px;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-
-    .btn-settings {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #ffffff;
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .emblem-ring {
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 8px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #0ea5e9, #0369a1);
-      border: 2.5px solid #fde047;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
-      position: relative;
-      z-index: 2;
-    }
-
-    .brand-title {
-      font-size: 1.4rem;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      background: linear-gradient(to right, #ffffff 15%, #fde047 55%, #fb923c 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.2;
-      position: relative;
-      z-index: 2;
-    }
-
-    .brand-divider {
-      width: 90px;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, var(--cyan), var(--accent), transparent);
-      margin: 7px auto;
-      border-radius: 2px;
-    }
-
-    .brand-tagline {
-      font-size: 0.75rem;
-      color: #e2e8f0;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      position: relative;
-      z-index: 2;
-    }
-
-    .brand-sub-badge {
-      display: inline-block;
-      margin-top: 8px;
-      background: rgba(217, 4, 41, 0.9);
-      color: #ffffff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      position: relative;
-      z-index: 2;
-    }
-
-    /* ================= MODE SWITCHER TABS ================= */
-    .tab-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: #ffffff;
-      padding: 6px;
-      margin: 14px auto;
-      max-width: 572px;
-      width: calc(100% - 28px);
-      border-radius: 12px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-      border: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      padding: 12px 8px;
-      border: none;
-      background: #f8fafc;
-      border-radius: 9px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--muted);
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      box-shadow: 0 3px 8px rgba(11, 37, 69, 0.35);
-    }
-
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 0 14px;
-    }
-
-    /* Settings Drawer */
-    .settings-box {
-      display: none;
-      background: #fffbeb;
-      border: 1.5px solid #f59e0b;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .settings-box h4 {
-      font-size: 0.88rem;
-      color: #92400e;
-      margin-bottom: 10px;
-    }
-
-    .settings-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .field-group label {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #475569;
       margin-bottom: 4px;
     }
 
-    .field-group input {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      background: #fff;
+    .badge-top {
+      background: rgba(253, 224, 71, 0.16);
+      color: #fde047;
+      border: 1px solid #fde047;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: bold;
     }
 
-    /* Cards */
+    .brand-tag {
+      background: #d90429;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .bolt-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #d90429;
+      border: 2px solid #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fde047;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      font-size: 10px;
+      color: #e2e8f0;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: #ffffff;
+      padding: 4px;
+      margin: 6px 8px 0;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 7px 4px;
+      border: none;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 900;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .tab.active {
+      background: #1e293b;
+      color: #fde047;
+    }
+
+    /* MAIN CONTENT */
+    .main-area {
+      flex: 1;
+      padding: 6px 8px;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
     .card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
-      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
     }
 
     .card-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin-bottom: 12px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #1e293b;
+      text-transform: uppercase;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1.5px solid #f1f5f9;
-      padding-bottom: 8px;
     }
 
-    /* Panel Brand Selector Grid */
-    .panel-brand-grid {
+    /* CUSTOMER LEAD BAR */
+    .lead-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
     }
 
-    .brand-card {
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 6px;
-      text-align: center;
-      background: #f8fafc;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .brand-card.active {
-      border-color: var(--accent);
-      background: #fff7ed;
-      box-shadow: 0 3px 8px rgba(247, 127, 0, 0.2);
-    }
-
-    .brand-card .b-name {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .brand-card .b-tech {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #0284c7;
-      margin: 2px 0;
-    }
-
-    .brand-card .b-wp {
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: #c2410c;
-      background: #ffedd5;
-      padding: 2px 6px;
+    .lead-input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1.5px solid #cbd5e1;
       border-radius: 6px;
-      display: inline-block;
-      margin-top: 3px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #0f172a;
+      background: #f8fafc;
     }
 
-    .wp-select-row {
+    .lead-input.full {
+      grid-column: span 2;
+    }
+
+    /* APPLIANCES LIST */
+    #appContainer {
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .app-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .app-row:last-child {
+      border-bottom: none;
+    }
+
+    .app-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .app-sub {
+      font-size: 10px;
+      color: #64748b;
+      font-weight: bold;
+    }
+
+    .stepper {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       background: #f1f5f9;
-      padding: 8px 12px;
-      border-radius: 8px;
-      gap: 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
     }
 
-    .wp-select-row label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .wp-select-row select {
-      padding: 7px 10px;
-      border-radius: 7px;
-      border: 1.5px solid var(--primary);
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--primary);
+    .step-btn {
+      width: 26px;
+      height: 23px;
+      border: none;
       background: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      color: #1e293b;
     }
 
-    /* Bill Input Box */
-    .bill-input-wrap {
+    .step-val {
+      width: 25px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 12.5px;
+    }
+
+    /* BILL INPUT */
+    .bill-wrap {
       position: relative;
-      margin: 10px 0 6px;
+      margin-bottom: 4px;
     }
 
-    .bill-input-wrap span {
+    .bill-wrap span {
       position: absolute;
-      left: 14px;
+      left: 10px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--primary);
+      font-size: 18px;
+      font-weight: 900;
+      color: #1e293b;
     }
 
     .bill-input {
       width: 100%;
-      padding: 14px 14px 14px 36px;
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--primary);
-      border: 2px solid var(--primary);
-      border-radius: 10px;
-      outline: none;
+      padding: 6px 10px 6px 26px;
+      font-size: 19px;
+      font-weight: 900;
+      border: 2px solid #1e293b;
+      border-radius: 8px;
+      color: #1e293b;
       background: #f8fafc;
     }
 
-    .tariff-pills {
+    /* BACKUP HOURS & BATTERY TYPE ROW */
+    .backup-grid {
       display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .tariff-pill {
-      flex: 1;
-      padding: 9px 6px;
-      border-radius: 8px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .tariff-pill.active {
-      background: #e0f2fe;
-      border-color: #0284c7;
-      color: #0369a1;
-    }
-
-    /* Appliance Row */
-    .app-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 0;
-      border-bottom: 1px solid #f1f5f9;
-      gap: 8px;
-    }
-
-    .app-item:last-child {
-      border-bottom: none;
-    }
-
-    .app-info {
-      flex: 1;
-    }
-
-    .app-name {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .app-meta {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .hrs-input {
-      width: 50px;
-      padding: 4px;
-      border: 1.5px solid var(--border);
-      border-radius: 6px;
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .qty-stepper {
-      display: flex;
-      align-items: center;
-      background: #f1f5f9;
-      border-radius: 8px;
-      padding: 3px;
-      border: 1px solid var(--border);
-    }
-
-    .qty-btn {
-      width: 32px;
-      height: 32px;
-      border: none;
-      background: #ffffff;
-      color: var(--primary);
-      font-size: 1.15rem;
-      font-weight: 900;
-      border-radius: 6px;
-      cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-    }
-
-    .qty-btn:active {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .qty-val {
-      width: 34px;
-      text-align: center;
-      font-size: 0.95rem;
-      font-weight: 800;
-    }
-
-    /* Result Hero Card */
-    .result-card {
-      background: linear-gradient(135deg, #091a3e 0%, #0b2545 100%);
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(9, 26, 62, 0.25);
-      border-top: 3px solid var(--gold);
-    }
-
-    .result-header {
-      text-align: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-    }
-
-    .result-header span {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #94a3b8;
-    }
-
-    .big-kw {
-      font-size: 2.5rem;
-      font-weight: 900;
-      color: var(--accent);
-      line-height: 1.1;
-      margin-top: 4px;
-    }
-
-    .actual-dc-pill {
-      display: inline-block;
-      margin-top: 6px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 12px;
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .metric-box {
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 11px 10px;
-      text-align: center;
-    }
-
-    .metric-box .m-label {
-      font-size: 0.72rem;
-      color: #cbd5e1;
-    }
-
-    .metric-box .m-val {
-      font-size: 1.18rem;
-      font-weight: 800;
-      color: #4ade80;
-      margin-top: 2px;
-    }
-
-    .sub-details {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.2);
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
       gap: 6px;
     }
 
-    /* Bottom Fixed Share Bar */
-    .bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #ffffff;
-      padding: 10px 14px;
-      box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.12);
-      display: flex;
-      gap: 10px;
-      z-index: 99;
+    .b-col {
+      flex: 1;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 6px;
     }
 
-    .btn-whatsapp {
+    .b-col label {
+      display: block;
+      font-size: 10px;
+      font-weight: 900;
+      color: #475569;
+      margin-bottom: 2px;
+    }
+
+    .b-col select {
+      width: 100%;
+      padding: 4px 5px;
+      border-radius: 6px;
+      border: 1.5px solid #1e293b;
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    /* RESULT CARD */
+    .result {
+      background: #111827;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 9px 10px;
+      border-top: 3px solid #d90429;
+    }
+
+    .res-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+    }
+
+    .res-title {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .res-ups {
+      font-size: 21px;
+      font-weight: 900;
+      color: #fbbf24;
+      line-height: 1;
+    }
+
+    /* BATTERY HIGHLIGHT BOX */
+    .batt-hero {
+      background: rgba(217, 4, 41, 0.22);
+      border: 1.5px solid #f87171;
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .batt-main {
+      font-size: 15px;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .batt-sub {
+      font-size: 10px;
+      color: #fde047;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .res-grid {
+      display: flex;
+      gap: 6px;
+    }
+
+    .res-box {
       flex: 1;
-      background: var(--green);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 6px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .res-box-lbl {
+      font-size: 9.5px;
+      color: #94a3b8;
+      font-weight: bold;
+    }
+
+    .res-val {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #38bdf8;
+      margin: 2px 0;
+    }
+
+    .res-sub {
+      font-size: 9px;
+      color: #e2e8f0;
+      font-weight: bold;
+    }
+
+    /* MARKETING & EMI CALCULATOR CARD */
+    .emi-card {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .emi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .emi-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #92400e;
+      text-transform: uppercase;
+    }
+
+    .stab-chk {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .emi-inputs {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 0.9fr 1fr;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .emi-field label {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #78350f;
+      margin-bottom: 2px;
+    }
+
+    .emi-field input, .emi-field select {
+      width: 100%;
+      padding: 4px 5px;
+      border: 1.5px solid #d97706;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .emi-banner {
+      background: #1e293b;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .emi-monthly {
+      font-size: 17px;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .emi-meta {
+      font-size: 10px;
+      color: #fde047;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    /* MARKETING PITCH STRIP */
+    .pitch-strip {
+      background: #eff6ff;
+      border: 1px dashed #3b82f6;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      color: #1e3a8a;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* BOTTOM BAR */
+    .bottom-bar {
+      background: #ffffff;
+      padding: 6px 8px;
+      display: flex;
+      gap: 7px;
+      border-top: 1.5px solid #cbd5e1;
+    }
+
+    .btn-wa {
+      flex: 1;
+      background: #16a34a;
       color: #ffffff;
       border: none;
-      padding: 13px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 900;
     }
 
-    .btn-reset {
+    .btn-rst {
       background: #e2e8f0;
-      color: #334155;
+      color: #0f172a;
       border: none;
-      padding: 13px 16px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
     }
   </style>
 </head>
 <body>
 
-  <!-- ================= DECORATED TOP HEADER ================= -->
-  <header class="brand-hero">
-    <div class="top-utility-row">
-      <span class="iso-pill">☀️ Rooftop Solar &amp; Lift UPS</span>
-      <button type="button" class="btn-settings" id="btnToggleSettings">⚙️ Rates</button>
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <span class="badge-top">🔋 Home UPS • Batteries • Stabilizer</span>
+      <span class="brand-tag">SALES PRO + EMI</span>
     </div>
-
-    <div class="emblem-ring">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="#fde047"></polygon>
-      </svg>
+    <div class="brand-row">
+      <div class="bolt-icon">⚡</div>
+      <h1>DIP URJA POWER SOLUTIONS</h1>
     </div>
-
-    <h1 class="brand-title">DIP URJA POWER SOLUTIONS</h1>
-    <div class="brand-divider"></div>
-    <p class="brand-tagline">Clean Energy • Reliable Power • A Brighter Tomorrow</p>
-    <div class="brand-sub-badge">📱 Smart Solar Sizing &amp; Load Estimator</div>
-  </header>
-
-  <!-- ================= MODE SWITCHER TABS ================= -->
-  <div class="tab-bar">
-    <button type="button" class="tab-btn active" id="btnTabBill">📄 By Monthly Bill</button>
-    <button type="button" class="tab-btn" id="btnTabLoad">🔌 By Appliances</button>
+    <p>Uninterrupted Backup, Stabilizer &amp; Instant EMI Estimator</p>
   </div>
 
-  <div class="container">
+  <!-- MODE SWITCHER -->
+  <div class="tabs">
+    <button type="button" class="tab active" id="tabApp" onclick="setMode('app')">🔌 By Appliances</button>
+    <button type="button" class="tab" id="tabBill" onclick="setMode('bill')">📄 By Electric Bill</button>
+    <button type="button" class="tab" id="tabLead" onclick="toggleLead()">👤 Customer Info</button>
+  </div>
 
-    <!-- Configurable Excel Parameters -->
-    <div class="settings-box" id="settingsBox">
-      <h4>⚙️ Calculation Parameters (From Excel Master)</h4>
-      <div class="settings-grid">
-        <div class="field-group">
-          <label>Electricity Rate (₹/Unit)</label>
-          <input type="number" id="paramRate" step="0.1" value="8.5" />
-        </div>
-        <div class="field-group">
-          <label>Gen. per kW (Units/Day)</label>
-          <input type="number" id="paramGen" step="0.01" value="4.17" />
-        </div>
-        <div class="field-group">
-          <label>Selected Panel (Wp)</label>
-          <input type="number" id="paramWatt" value="585" />
-        </div>
-        <div class="field-group">
-          <label>Roof Area / kW (Sq. Ft.)</label>
-          <input type="number" id="paramArea" value="90" />
-        </div>
-      </div>
-    </div>
+  <!-- MAIN AREA -->
+  <div class="main-area">
 
-    <!-- METHOD 1: MONTHLY BILL SECTION -->
-    <div id="sectionBill">
-      <div class="card">
-        <div class="card-title">
-          <span>Enter Monthly Electricity Bill</span>
-        </div>
-
-        <div class="tariff-pills">
-          <div class="tariff-pill active" id="pillHome">🏠 Home (₹8.5/unit)</div>
-          <div class="tariff-pill" id="pillComm">🏭 Commercial (₹11.5/unit)</div>
-        </div>
-
-        <div class="bill-input-wrap">
-          <span>₹</span>
-          <input type="number" id="monthlyBill" class="bill-input" value="5000" min="0" placeholder="Enter Bill Amount" />
-        </div>
-      </div>
-    </div>
-
-    <!-- METHOD 2: APPLIANCES LOAD SECTION -->
-    <div id="sectionLoad" style="display: none;">
-      <div class="card">
-        <div class="card-title">
-          <span>Select Home / Office Appliances</span>
-          <small style="color: var(--muted); font-weight: 600;">Qty &amp; Hrs/Day</small>
-        </div>
-        <div id="applianceList"></div>
-      </div>
-    </div>
-
-    <!-- SOLAR PANEL BRAND & TECHNOLOGY SELECTOR -->
-    <div class="card">
+    <!-- COLLAPSIBLE CUSTOMER & SALES REP CARD -->
+    <div id="secLead" class="card" style="display:none; background:#f8fafc;">
       <div class="card-title">
-        <span>Select Bifacial Solar Panel Brand &amp; Wp</span>
+        <span>Customer &amp; Sales Executive Details</span>
+        <span style="font-size:10px; color:#16a34a;">Auto-added to Quote</span>
       </div>
-
-      <div class="panel-brand-grid">
-        <div class="brand-card" id="brandRegular" data-brand="regular">
-          <div class="b-name">Regular</div>
-          <div class="b-tech">Bifacial</div>
-          <div class="b-wp">530–540 Wp</div>
-        </div>
-
-        <div class="brand-card active" id="brandWaaree" data-brand="waaree">
-          <div class="b-name">Waaree</div>
-          <div class="b-tech">N-Type TOPCon Bifacial</div>
-          <div class="b-wp">580–590 Wp</div>
-        </div>
-
-        <div class="brand-card" id="brandAdani" data-brand="adani">
-          <div class="b-name">Adani</div>
-          <div class="b-tech">N-Type TOPCon Bifacial</div>
-          <div class="b-wp">600–630 Wp</div>
-        </div>
-      </div>
-
-      <div class="wp-select-row">
-        <label for="exactWpSelect">Exact Panel Rating:</label>
-        <select id="exactWpSelect"></select>
+      <div class="lead-grid">
+        <input type="text" id="custName" class="lead-input" placeholder="Customer Name (Optional)" />
+        <input type="tel" id="custPhone" class="lead-input" placeholder="Customer WhatsApp No." />
+        <input type="text" id="salesRep" class="lead-input full" placeholder="Sales Executive Name (e.g. Dip Urja Team)" />
       </div>
     </div>
 
-    <!-- LIVE OUTPUT RESULT CARD -->
-    <div class="result-card">
-      <div class="result-header">
-        <span>Recommended Solar System Size</span>
-        <div class="big-kw" id="resRecKw">5 kW</div>
-        <div class="actual-dc-pill" id="resActualDc">Actual Array: 9 × 585Wp = 5.27 kWp</div>
+    <!-- APPLIANCES CARD -->
+    <div id="secApp" class="card">
+      <div class="card-title">
+        <span>Select Backup Appliances</span>
+        <span id="loadBadge" style="color:#d90429;">Load: 580 W</span>
+      </div>
+      <div id="appContainer"></div>
+    </div>
+
+    <!-- ELECTRIC BILL CARD -->
+    <div id="secBill" class="card" style="display:none;">
+      <div class="card-title">
+        <span>Enter Monthly Electricity Bill (₹)</span>
+        <span id="billLoadBadge" style="color:#d90429;">Est. Backup: 650 W</span>
+      </div>
+      <div class="bill-wrap">
+        <span>₹</span>
+        <input type="number" id="billAmt" class="bill-input" value="4500" oninput="calc(true)" />
+      </div>
+      <div style="font-size:10px; color:#475569; font-weight:bold;">
+        *Calculates critical home backup load (Fans, Lights, TV, Wi-Fi) + Whole-House Stabilizer size.
+      </div>
+    </div>
+
+    <!-- BACKUP HOURS & BATTERY TYPE -->
+    <div class="card">
+      <div class="backup-grid">
+        <div class="b-col">
+          <label for="backupHrs">Backup Duration:</label>
+          <select id="backupHrs" onchange="calc(true)">
+            <option value="2">2 Hours Backup</option>
+            <option value="3" selected>3 Hours Backup</option>
+            <option value="4">4 Hours Backup</option>
+            <option value="5">5 Hours Backup</option>
+            <option value="6">6 Hours Backup</option>
+            <option value="8">8 Hours Backup</option>
+          </select>
+        </div>
+        <div class="b-col">
+          <label for="battPref">Battery Model / Ah:</label>
+          <select id="battPref" onchange="calc(true)">
+            <option value="auto" selected>Auto Tubular</option>
+            <option value="150">150 Ah Tubular</option>
+            <option value="180">180 Ah Tubular</option>
+            <option value="200">200 Ah Tubular</option>
+            <option value="li100">100 Ah Lithium (10Yr)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTPUT RESULT CARD -->
+    <div class="result">
+      <div class="res-top">
+        <div class="res-title">Recommended<br>Home UPS / Inverter</div>
+        <div class="res-ups" id="outUps">1100 VA / 12V</div>
       </div>
 
-      <div class="metrics-grid">
-        <div class="metric-box">
-          <div class="m-label">Solar Panels Required</div>
-          <div class="m-val" id="resPanels">9 Panels</div>
-          <div class="m-label" id="resPanelSub" style="font-size:0.65rem;">(Waaree 585Wp Bifacial)</div>
-        </div>
-        <div class="metric-box">
-          <div class="m-label">Shadow-Free Roof Area</div>
-          <div class="m-val" id="resArea">450 Sq. Ft.</div>
-          <div class="m-label" style="font-size:0.65rem;">(Required Mounting Space)</div>
-        </div>
+      <!-- BATTERY CONFIGURATION -->
+      <div class="batt-hero">
+        <div class="batt-main" id="outBattMain">1 Battery × 150 Ah (12V)</div>
+        <div class="batt-sub" id="outBattSub">Total Bank: 12V DC • 150 Ah • ~2.6 Hrs Backup</div>
       </div>
 
-      <div class="sub-details">
-        <div>Exact Need: <strong id="resExactKw">4.70 kW</strong></div>
-        <div>Monthly Units: <strong id="resMonthlyUnits">588 Units</strong></div>
-        <div id="resLoadWrap" style="display:none;">Connected Load: <strong id="resConnLoad">3.92 kW</strong></div>
+      <!-- STABILIZER & LOAD DETAILS -->
+      <div class="res-grid">
+        <div class="res-box">
+          <div class="res-box-lbl">Mainline Stabilizer</div>
+          <div class="res-val" id="outStab">4 kVA (90V–300V)</div>
+          <div class="res-sub">Full Home + UPS Protection</div>
+        </div>
+        <div class="res-box">
+          <div class="res-box-lbl">Running Backup Load</div>
+          <div class="res-val" id="outWatts">580 Watts</div>
+          <div class="res-sub" id="outPeakVa">Min. Load VA: 725 VA</div>
+        </div>
       </div>
+    </div>
+
+    <!-- MARKETING & EASY EMI CALCULATOR -->
+    <div class="emi-card">
+      <div class="emi-top">
+        <span class="emi-title">💳 Easy EMI &amp; Deal Price Estimator</span>
+        <label class="stab-chk">
+          <input type="checkbox" id="incStab" checked onchange="calc(true)" /> Add Stabilizer
+        </label>
+      </div>
+      <div class="emi-inputs">
+        <div class="emi-field">
+          <label for="estPrice">Est. Price (₹)</label>
+          <input type="number" id="estPrice" value="26500" oninput="calcEmiOnly()" />
+        </div>
+        <div class="emi-field">
+          <label for="downPct">Down Pay</label>
+          <select id="downPct" onchange="calcEmiOnly()">
+            <option value="0">0% (Zero)</option>
+            <option value="20" selected>20%</option>
+            <option value="30">30%</option>
+            <option value="50">50%</option>
+          </select>
+        </div>
+        <div class="emi-field">
+          <label for="emiMonths">Months</label>
+          <select id="emiMonths" onchange="calcEmiOnly()">
+            <option value="3">3 Mo</option>
+            <option value="6" selected>6 Mo</option>
+            <option value="9">9 Mo</option>
+            <option value="12">12 Mo</option>
+          </select>
+        </div>
+        <div class="emi-field">
+          <label for="emiRate">Interest</label>
+          <select id="emiRate" onchange="calcEmiOnly()">
+            <option value="0" selected>0% No-Cost</option>
+            <option value="12">12% p.a.</option>
+            <option value="14">14% p.a.</option>
+          </select>
+        </div>
+      </div>
+      <div class="emi-banner">
+        <div>
+          <div style="font-size:9.5px; color:#cbd5e1; font-weight:bold;">EASY MONTHLY EMI</div>
+          <div class="emi-monthly" id="outEmi">₹3,533 / mo</div>
+        </div>
+        <div class="emi-meta">
+          <div id="outDownAmt">Down Payment: ₹5,300</div>
+          <div id="outLoanAmt">Loan Amount: ₹21,200</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALES VALUE PITCH -->
+    <div class="pitch-strip">
+      <span>✅ 36–60 Mo Warranty • Pure Sine Wave</span>
+      <span>🚚 Free Home Installation</span>
     </div>
 
   </div>
 
-  <!-- Fixed Bottom Action Bar -->
+  <!-- BOTTOM ACTION BAR -->
   <div class="bottom-bar">
-    <button type="button" class="btn-reset" id="btnReset">Reset</button>
-    <button type="button" class="btn-whatsapp" id="btnShare">💬 Send Solar Estimate on WhatsApp</button>
+    <button type="button" class="btn-rst" onclick="resetAll()">Reset</button>
+    <button type="button" class="btn-wa" onclick="sendWA()">💬 Send Full Quote + EMI on WhatsApp</button>
   </div>
 
   <script>
-    var currentMode = 'bill';
-    var selectedBrandKey = 'waaree';
+    var mode = 'app';
 
-    // Panel Brands & Wattage Ranges (Bifacial)
-    var panelCatalog = {
-      regular: {
-        label: "Regular Bifacial",
-        shortLabel: "Regular Bifacial",
-        options: [530, 535, 540],
-        defaultWp: 540
-      },
-      waaree: {
-        label: "Waaree N-Type TOPCon Bifacial",
-        shortLabel: "Waaree TOPCon Bifacial",
-        options: [580, 585, 590],
-        defaultWp: 585
-      },
-      adani: {
-        label: "Adani N-Type TOPCon Bifacial",
-        shortLabel: "Adani TOPCon Bifacial",
-        options: [600, 610, 620, 630],
-        defaultWp: 620
-      }
-    };
-
-    // Exact Appliance Table from Excel Sheet
-    var defaultAppliances = [
-      { name: "Ceiling Fan", watts: 75, qty: 4, hours: 10 },
-      { name: "LED Tube Light / Bulb", watts: 20, qty: 6, hours: 6 },
-      { name: "LED TV", watts: 100, qty: 1, hours: 5 },
-      { name: "Refrigerator (Fridge)", watts: 150, qty: 1, hours: 12 },
-      { name: "Air Conditioner (1.5 Ton)", watts: 1500, qty: 1, hours: 6 },
-      { name: "Washing Machine", watts: 500, qty: 1, hours: 1 },
-      { name: "Water Pump / Motor (1 HP)", watts: 750, qty: 1, hours: 1 },
-      { name: "Mixer / Laptop / Iron", watts: 500, qty: 1, hours: 1 }
+    var baseApps = [
+      { n: 'Ceiling Fan', w: 75, q: 3 },
+      { n: 'LED Tube Light / Bulb', w: 20, q: 5 },
+      { n: 'LED TV', w: 100, q: 1 },
+      { n: 'Wi-Fi Router & Mobile Charger', w: 30, q: 1 },
+      { n: 'Refrigerator (Inverter Fridge)', w: 150, q: 1 },
+      { n: 'Desktop Computer / Laptop', w: 150, q: 0 },
+      { n: 'Washing Machine', w: 500, q: 0 },
+      { n: 'Water Pump / Motor (1 HP)', w: 750, q: 0 }
     ];
+    var apps = JSON.parse(JSON.stringify(baseApps));
 
-    var appliances = JSON.parse(JSON.stringify(defaultAppliances));
-
-    function selectBrand(brandKey) {
-      selectedBrandKey = brandKey;
-      var brand = panelCatalog[brandKey];
-
-      // Update active card style
-      document.querySelectorAll('.brand-card').forEach(function(c) {
-        c.classList.remove('active');
-      });
-      document.getElementById('brand' + brandKey.charAt(0).toUpperCase() + brandKey.slice(1)).classList.add('active');
-
-      // Populate exact Wp dropdown
-      var sel = document.getElementById('exactWpSelect');
-      sel.innerHTML = '';
-      for (var i = 0; i < brand.options.length; i++) {
-        var wp = brand.options[i];
-        var opt = document.createElement('option');
-        opt.value = wp;
-        opt.textContent = wp + ' Wp (' + brand.shortLabel + ')';
-        if (wp === brand.defaultWp) opt.selected = true;
-        sel.appendChild(opt);
-      }
-
-      document.getElementById('paramWatt').value = brand.defaultWp;
-      recalculate();
-    }
-
-    function switchMode(mode) {
-      currentMode = mode;
-      var btnBill = document.getElementById('btnTabBill');
-      var btnLoad = document.getElementById('btnTabLoad');
-      var secBill = document.getElementById('sectionBill');
-      var secLoad = document.getElementById('sectionLoad');
-      var loadWrap = document.getElementById('resLoadWrap');
-
-      if (mode === 'bill') {
-        btnBill.classList.add('active');
-        btnLoad.classList.remove('active');
-        secBill.style.display = 'block';
-        secLoad.style.display = 'none';
-        loadWrap.style.display = 'none';
-        calculateFromBill();
+    function toggleLead() {
+      var el = document.getElementById('secLead');
+      var btn = document.getElementById('tabLead');
+      if (el.style.display === 'none') {
+        el.style.display = 'block';
+        btn.className = 'tab active';
       } else {
-        btnLoad.classList.add('active');
-        btnBill.classList.remove('active');
-        secBill.style.display = 'none';
-        secLoad.style.display = 'block';
-        loadWrap.style.display = 'block';
-        renderAppliances();
-        calculateFromLoad();
+        el.style.display = 'none';
+        btn.className = 'tab';
       }
     }
 
-    function renderAppliances() {
-      var container = document.getElementById('applianceList');
+    function setMode(m) {
+      mode = m;
+      document.getElementById('tabApp').className  = (m === 'app')  ? 'tab active' : 'tab';
+      document.getElementById('tabBill').className = (m === 'bill') ? 'tab active' : 'tab';
+      document.getElementById('secApp').style.display  = (m === 'app')  ? 'block' : 'none';
+      document.getElementById('secBill').style.display = (m === 'bill') ? 'block' : 'none';
+      if (m === 'app') drawApps();
+      calc(true);
+    }
+
+    function drawApps() {
       var html = '';
-      for (var i = 0; i < appliances.length; i++) {
-        var item = appliances[i];
-        html +=
-          '<div class="app-item">' +
-            '<div class="app-info">' +
-              '<div class="app-name">' + item.name + '</div>' +
-              '<div class="app-meta">' +
-                item.watts + 'W × ' +
-                '<input type="number" class="hrs-input" data-idx="' + i + '" value="' + item.hours + '" min="0" max="24" step="0.5" /> hrs/day' +
-              '</div>' +
-            '</div>' +
-            '<div class="qty-stepper">' +
-              '<button type="button" class="qty-btn" data-action="minus" data-idx="' + i + '">−</button>' +
-              '<div class="qty-val">' + item.qty + '</div>' +
-              '<button type="button" class="qty-btn" data-action="plus" data-idx="' + i + '">+</button>' +
-            '</div>' +
-          '</div>';
+      for (var i = 0; i < apps.length; i++) {
+        html += '<div class="app-row">' +
+          '<div><div class="app-name">' + apps[i].n + '</div>' +
+          '<div class="app-sub">' + apps[i].w + ' Watts each</div></div>' +
+          '<div class="stepper">' +
+          '<button type="button" class="step-btn" onclick="stepQty(' + i + ', -1)">-</button>' +
+          '<div class="step-val">' + apps[i].q + '</div>' +
+          '<button type="button" class="step-btn" onclick="stepQty(' + i + ', 1)">+</button>' +
+          '</div></div>';
       }
-      container.innerHTML = html;
+      document.getElementById('appContainer').innerHTML = html;
     }
 
-    function getParams() {
-      return {
-        rate: parseFloat(document.getElementById('paramRate').value) || 8.5,
-        gen: parseFloat(document.getElementById('paramGen').value) || 4.17,
-        watt: parseFloat(document.getElementById('paramWatt').value) || 585,
-        area: parseFloat(document.getElementById('paramArea').value) || 90
-      };
+    function stepQty(i, d) {
+      apps[i].q = Math.max(0, apps[i].q + d);
+      drawApps();
+      calc(true);
     }
 
-    function updateResultUI(exactKw, monthlyUnits, connectedLoadKw) {
-      var p = getParams();
-      var brand = panelCatalog[selectedBrandKey];
-      var recKw = exactKw > 0 ? Math.ceil(exactKw) : 0;
-      var panels = recKw > 0 ? Math.ceil((recKw * 1000) / p.watt) : 0;
-      var actualArrayKw = (panels * p.watt) / 1000;
-      var roofArea = recKw * p.area;
+    function calc(updatePrice) {
+      var backupHrs = parseFloat(document.getElementById('backupHrs').value) || 3;
+      var battPref  = document.getElementById('battPref').value;
+      var incStab   = document.getElementById('incStab').checked;
 
-      document.getElementById('resRecKw').innerText = recKw + " kW";
-      document.getElementById('resActualDc').innerText = "Actual Array: " + panels + " × " + p.watt + "Wp = " + actualArrayKw.toFixed(2) + " kWp";
-      document.getElementById('resPanels').innerText = panels + " Panels";
-      document.getElementById('resPanelSub').innerText = "(" + brand.shortLabel + " " + p.watt + "Wp)";
-      document.getElementById('resArea').innerText = roofArea + " Sq. Ft.";
-      document.getElementById('resExactKw').innerText = exactKw.toFixed(2) + " kW";
-      document.getElementById('resMonthlyUnits').innerText = Math.round(monthlyUnits) + " Units";
+      var runningWatts = 0;
+      var houseTotalKw = 2.5;
 
-      if (connectedLoadKw !== null) {
-        document.getElementById('resConnLoad').innerText = connectedLoadKw.toFixed(2) + " kW";
-      }
-    }
-
-    function calculateFromBill() {
-      var p = getParams();
-      var bill = parseFloat(document.getElementById('monthlyBill').value) || 0;
-      var monthlyUnits = bill / p.rate;
-      var dailyUnits = monthlyUnits / 30;
-      var exactKw = dailyUnits / p.gen;
-      updateResultUI(exactKw, monthlyUnits, null);
-    }
-
-    function calculateFromLoad() {
-      var p = getParams();
-      var totalWatts = 0;
-      var dailyUnits = 0;
-
-      for (var i = 0; i < appliances.length; i++) {
-        var item = appliances[i];
-        totalWatts += item.qty * item.watts;
-        dailyUnits += (item.qty * item.watts * item.hours) / 1000;
-      }
-
-      var connectedLoadKw = totalWatts / 1000;
-      var monthlyUnits = dailyUnits * 30;
-      var exactKw = dailyUnits / p.gen;
-      updateResultUI(exactKw, monthlyUnits, connectedLoadKw);
-    }
-
-    function recalculate() {
-      if (currentMode === 'bill') {
-        calculateFromBill();
+      if (mode === 'app') {
+        for (var i = 0; i < apps.length; i++) {
+          runningWatts += apps[i].q * apps[i].w;
+        }
+        document.getElementById('loadBadge').innerText = 'Load: ' + runningWatts + ' W';
+        houseTotalKw = Math.max(2.5, (runningWatts / 1000) * 2.2);
       } else {
-        calculateFromLoad();
+        var bill = parseFloat(document.getElementById('billAmt').value) || 0;
+        var monthlyUnits = bill / 8.5;
+        runningWatts = Math.max(300, Math.round((monthlyUnits / 30 / 8) * 1000 * 0.65));
+        if (bill === 0) runningWatts = 0;
+        document.getElementById('billLoadBadge').innerText = 'Est. Backup: ' + runningWatts + ' W';
+        houseTotalKw = Math.max(2.5, (monthlyUnits / 150) * 1.5);
       }
+
+      // 1. UPS VA Sizing
+      var reqVa = Math.ceil(runningWatts / 0.8);
+      var upsModel = '900 VA';
+      var sysVolt = 12;
+      var battCount = 1;
+      var upsPrice = 5500;
+
+      if (reqVa <= 700) {
+        upsModel = '900 VA'; sysVolt = 12; battCount = 1; upsPrice = 5500;
+      } else if (reqVa <= 900) {
+        upsModel = '1100 VA'; sysVolt = 12; battCount = 1; upsPrice = 6500;
+      } else if (reqVa <= 1250) {
+        upsModel = '1500 VA'; sysVolt = 24; battCount = 2; upsPrice = 9500;
+      } else if (reqVa <= 1700) {
+        upsModel = '2 kVA'; sysVolt = 24; battCount = 2; upsPrice = 13500;
+      } else if (reqVa <= 2500) {
+        upsModel = '3 kVA'; sysVolt = 48; battCount = 4; upsPrice = 24000;
+      } else if (reqVa <= 4200) {
+        upsModel = '5 kVA'; sysVolt = 48; battCount = 4; upsPrice = 38000;
+      } else if (reqVa <= 6200) {
+        upsModel = '7.5 kVA'; sysVolt = 96; battCount = 8; upsPrice = 58000;
+      } else {
+        upsModel = '10 kVA'; sysVolt = 120; battCount = 10; upsPrice = 75000;
+      }
+
+      // 2. Battery Sizing
+      var isLithium = (battPref === 'li100');
+      var dod = isLithium ? 0.90 : 0.80;
+      var eff = isLithium ? 0.92 : 0.85;
+
+      var totalWhNeeded = runningWatts * backupHrs;
+      var reqAhPerBatt = totalWhNeeded / (battCount * 12 * dod * eff);
+
+      if (!isLithium && battPref === 'auto' && reqAhPerBatt > 220 && battCount === 1) {
+        battCount = 2; sysVolt = 24; upsModel = '1500 VA'; upsPrice = 9500;
+        reqAhPerBatt = totalWhNeeded / (battCount * 12 * dod * eff);
+      }
+
+      var chosenAh = 150;
+      var unitBattPrice = 13500;
+      var battLabelType = 'Tubular';
+
+      if (isLithium) {
+        chosenAh = 100;
+        unitBattPrice = 24000;
+        battLabelType = 'Lithium LiFePO4';
+      } else if (battPref !== 'auto') {
+        chosenAh = parseInt(battPref, 10);
+        unitBattPrice = (chosenAh === 150) ? 13500 : (chosenAh === 180 ? 15500 : 17200);
+      } else {
+        if (reqAhPerBatt <= 150) { chosenAh = 150; unitBattPrice = 13500; }
+        else if (reqAhPerBatt <= 180) { chosenAh = 180; unitBattPrice = 15500; }
+        else { chosenAh = 200; unitBattPrice = 17200; }
+      }
+
+      if (!isLithium && battPref === 'auto' && reqAhPerBatt > 220 && battCount === 2) {
+        battCount = 4; sysVolt = 48; upsModel = '3 kVA'; upsPrice = 24000;
+        reqAhPerBatt = totalWhNeeded / (battCount * 12 * dod * eff);
+        if (reqAhPerBatt <= 150) { chosenAh = 150; unitBattPrice = 13500; }
+        else if (reqAhPerBatt <= 180) { chosenAh = 180; unitBattPrice = 15500; }
+        else { chosenAh = 200; unitBattPrice = 17200; }
+      }
+
+      var actualBackupHrs = runningWatts > 0
+        ? ((battCount * 12 * chosenAh * dod * eff) / runningWatts).toFixed(1)
+        : '0.0';
+
+      // 3. Mainline Stabilizer Sizing
+      var stabSize = '3 kVA';
+      var stabPrice = 5500;
+      if (houseTotalKw <= 2.4) { stabSize = '3 kVA'; stabPrice = 5500; }
+      else if (houseTotalKw <= 3.3) { stabSize = '4 kVA'; stabPrice = 6800; }
+      else if (houseTotalKw <= 4.2) { stabSize = '5 kVA'; stabPrice = 8500; }
+      else if (houseTotalKw <= 6.2) { stabSize = '7.5 kVA'; stabPrice = 12500; }
+      else { stabSize = '10 kVA'; stabPrice = 16500; }
+
+      // Update System UI
+      document.getElementById('outUps').innerText = upsModel + ' / ' + sysVolt + 'V';
+      document.getElementById('outBattMain').innerText =
+        battCount + (battCount === 1 ? ' Battery × ' : ' Batteries × ') + chosenAh + ' Ah ' + battLabelType + ' (12V)';
+      document.getElementById('outBattSub').innerText =
+        'Bank: ' + sysVolt + 'V DC • ' + (battCount * chosenAh) + ' Ah Total • ~' + actualBackupHrs + ' Hrs Backup';
+      document.getElementById('outStab').innerText = incStab ? (stabSize + ' (90V–300V)') : 'Not Included';
+      document.getElementById('outWatts').innerText = runningWatts + ' Watts';
+      document.getElementById('outPeakVa').innerText = 'Min. Load VA: ' + reqVa + ' VA';
+
+      // Auto-update Estimated System Price
+      if (updatePrice) {
+        var totalEst = runningWatts > 0
+          ? (upsPrice + (battCount * unitBattPrice) + (incStab ? stabPrice : 0))
+          : 0;
+        document.getElementById('estPrice').value = totalEst;
+      }
+      calcEmiOnly();
     }
 
-    // Event Listeners
-    document.getElementById('btnTabBill').addEventListener('click', function() {
-      switchMode('bill');
-    });
+    function calcEmiOnly() {
+      var price   = parseFloat(document.getElementById('estPrice').value) || 0;
+      var downPct = parseFloat(document.getElementById('downPct').value) || 0;
+      var months  = parseInt(document.getElementById('emiMonths').value, 10) || 6;
+      var ratePa  = parseFloat(document.getElementById('emiRate').value) || 0;
 
-    document.getElementById('btnTabLoad').addEventListener('click', function() {
-      switchMode('load');
-    });
+      var downAmt = Math.round((price * downPct) / 100);
+      var loanAmt = Math.max(0, price - downAmt);
 
-    document.getElementById('btnToggleSettings').addEventListener('click', function() {
-      var box = document.getElementById('settingsBox');
-      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
-    });
-
-    // Brand Card Selection Listeners
-    document.querySelectorAll('.brand-card').forEach(function(card) {
-      card.addEventListener('click', function() {
-        selectBrand(this.getAttribute('data-brand'));
-      });
-    });
-
-    document.getElementById('exactWpSelect').addEventListener('change', function() {
-      document.getElementById('paramWatt').value = this.value;
-      recalculate();
-    });
-
-    document.getElementById('pillHome').addEventListener('click', function() {
-      document.getElementById('paramRate').value = 8.5;
-      document.getElementById('pillHome').classList.add('active');
-      document.getElementById('pillComm').classList.remove('active');
-      recalculate();
-    });
-
-    document.getElementById('pillComm').addEventListener('click', function() {
-      document.getElementById('paramRate').value = 11.5;
-      document.getElementById('pillComm').classList.add('active');
-      document.getElementById('pillHome').classList.remove('active');
-      recalculate();
-    });
-
-    document.getElementById('monthlyBill').addEventListener('input', calculateFromBill);
-    document.getElementById('paramRate').addEventListener('input', recalculate);
-    document.getElementById('paramGen').addEventListener('input', recalculate);
-    document.getElementById('paramWatt').addEventListener('input', recalculate);
-    document.getElementById('paramArea').addEventListener('input', recalculate);
-
-    // Appliance Stepper & Hours
-    document.getElementById('applianceList').addEventListener('click', function(e) {
-      var btn = e.target.closest('.qty-btn');
-      if (!btn) return;
-      var idx = parseInt(btn.getAttribute('data-idx'), 10);
-      var action = btn.getAttribute('data-action');
-      if (action === 'plus') {
-        appliances[idx].qty += 1;
-      } else if (action === 'minus') {
-        appliances[idx].qty = Math.max(0, appliances[idx].qty - 1);
+      var emi = 0;
+      if (loanAmt > 0) {
+        if (ratePa === 0) {
+          emi = Math.round(loanAmt / months);
+        } else {
+          var r = (ratePa / 12) / 100;
+          var factor = Math.pow(1 + r, months);
+          emi = Math.round((loanAmt * r * factor) / (factor - 1));
+        }
       }
-      renderAppliances();
-      calculateFromLoad();
-    });
 
-    document.getElementById('applianceList').addEventListener('change', function(e) {
-      if (e.target.classList.contains('hrs-input')) {
-        var idx = parseInt(e.target.getAttribute('data-idx'), 10);
-        var val = parseFloat(e.target.value) || 0;
-        appliances[idx].hours = Math.max(0, Math.min(24, val));
-        calculateFromLoad();
-      }
-    });
+      document.getElementById('outEmi').innerText = '₹' + emi.toLocaleString('en-IN') + ' / mo';
+      document.getElementById('outDownAmt').innerText = 'Down Pay: ₹' + downAmt.toLocaleString('en-IN');
+      document.getElementById('outLoanAmt').innerText = 'Finance: ₹' + loanAmt.toLocaleString('en-IN');
+    }
 
-    document.getElementById('btnReset').addEventListener('click', function() {
-      if (currentMode === 'bill') {
-        document.getElementById('monthlyBill').value = 5000;
-        calculateFromBill();
+    function resetAll() {
+      if (mode === 'app') {
+        apps = JSON.parse(JSON.stringify(baseApps));
+        drawApps();
       } else {
-        appliances = JSON.parse(JSON.stringify(defaultAppliances));
-        renderAppliances();
-        calculateFromLoad();
+        document.getElementById('billAmt').value = 4500;
       }
-    });
+      document.getElementById('backupHrs').value = '3';
+      document.getElementById('battPref').value = 'auto';
+      document.getElementById('incStab').checked = true;
+      document.getElementById('downPct').value = '20';
+      document.getElementById('emiMonths').value = '6';
+      document.getElementById('emiRate').value = '0';
+      calc(true);
+    }
 
-    document.getElementById('btnShare').addEventListener('click', function() {
-      var recKw = document.getElementById('resRecKw').innerText;
-      var actualDc = document.getElementById('resActualDc').innerText;
-      var panels = document.getElementById('resPanels').innerText;
-      var panelSub = document.getElementById('resPanelSub').innerText;
-      var area = document.getElementById('resArea').innerText;
-      var units = document.getElementById('resMonthlyUnits').innerText;
+    function sendWA() {
+      var custName  = document.getElementById('custName').value.trim();
+      var custPhone = document.getElementById('custPhone').value.replace(/\D/g, '');
+      var salesRep  = document.getElementById('salesRep').value.trim();
 
-      var basis = "";
-      if (currentMode === 'bill') {
-        var bill = document.getElementById('monthlyBill').value || 0;
-        basis = "Monthly Bill: ₹" + bill + " (~" + units + "/mo)";
-      } else {
-        var load = document.getElementById('resConnLoad').innerText;
-        basis = "Connected Load: " + load + " (~" + units + "/mo)";
+      var ups   = document.getElementById('outUps').innerText;
+      var bMain = document.getElementById('outBattMain').innerText;
+      var bSub  = document.getElementById('outBattSub').innerText;
+      var stab  = document.getElementById('outStab').innerText;
+      var load  = document.getElementById('outWatts').innerText;
+
+      var price  = parseFloat(document.getElementById('estPrice').value) || 0;
+      var emiTxt = document.getElementById('outEmi').innerText;
+      var downTx = document.getElementById('outDownAmt').innerText;
+      var months = document.getElementById('emiMonths').value;
+      var rate   = document.getElementById('emiRate').value;
+
+      var greeting = custName ? ("Hello *" + custName + "*, here is your customized quote:\n\n") : "";
+
+      var msg = "⚡ *DIP URJA POWER SOLUTIONS* ⚡\n" +
+                "*Home UPS, Battery & Stabilizer Proposal*\n\n" +
+                greeting +
+                "🔌 *Backup Load:* " + load + "\n" +
+                "🔋 *Recommended UPS:* *" + ups + "*\n" +
+                "🪫 *Battery Bank:* *" + bMain + "*\n" +
+                "⏱️ *Backup Details:* " + bSub + "\n" +
+                "🛡️ *Mainline Stabilizer:* *" + stab + "*\n\n" +
+                "💰 *Estimated Package:* *₹" + price.toLocaleString('en-IN') + "*\n" +
+                "💳 *Easy EMI Option:* *" + emiTxt + "* (" + months + " Months @ " + rate + "%)\n" +
+                "💵 *" + downTx + "*\n\n" +
+                "✅ Pure Sine Wave Technology | Free Installation\n" +
+                (salesRep ? ("👤 *Prepared by:* " + salesRep + "\n") : "") +
+                "📞 Call/WhatsApp us to book your installation today!";
+
+      var waUrl = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+      if (custPhone.length >= 10) {
+        var fullNum = (custPhone.length === 10) ? ("91" + custPhone) : custPhone;
+        waUrl = "https://api.whatsapp.com/send?phone=" + fullNum + "&text=" + encodeURIComponent(msg);
       }
+      window.location.href = waUrl;
+    }
 
-      var msg = "☀️ *DIP URJA POWER SOLUTIONS* ☀️\n" +
-                "*Rooftop Bifacial Solar Sizing Estimate*\n\n" +
-                "📊 *Basis:* " + basis + "\n" +
-                "⚡ *Recommended System:* *" + recKw + "*\n" +
-                "🔋 *" + actualDc + "*\n" +
-                "🔲 *Panels Required:* " + panels + " " + panelSub + "\n" +
-                "📐 *Shadow-Free Area:* " + area + "\n\n" +
-                "Contact us for Free Site Survey & Govt. Subsidy details!";
-
-      window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), '_blank');
-    });
-
-    // Initialize on startup
-    selectBrand('waaree');
-    renderAppliances();
-    calculateFromBill();
+    drawApps();
+    calc(true);
   </script>
 </body>
 </html>
