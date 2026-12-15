@@ -3,436 +3,263 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DIP URJA - Solar Shadow Analysis</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DIP URJA Solar Shadow Analysis</title>
 
-<link href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
-<script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#101827;color:white}
-header{padding:13px 18px;background:#102d46;
-display:flex;justify-content:space-between;align-items:center}
-header h2{margin:0;color:#54dfaa;font-size:19px}
-header small{color:#d5e5f2}
-#map{width:100%;height:65vh;min-height:400px}
-.controls{padding:15px;background:#17283b}
-.row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:13px}
-button,select,input{
-padding:10px;border:0;border-radius:5px;font-size:14px}
-button{background:#10a875;color:white;cursor:pointer;font-weight:bold}
-button:hover{background:#087e59}
-input,select{background:#fff;color:#111}
-label{font-size:13px;color:#b9d1e4}
-.control{display:flex;flex-direction:column;gap:5px}
-#info{padding:12px;background:#203c51;border-radius:6px;
-line-height:1.7;color:#e1f4ff}
-#status{color:#55e6ad}
-footer{text-align:center;padding:12px;color:#9eb5c9;font-size:12px}
+body{margin:0;background:#101c2c;color:white;font-family:Arial}
+header{background:#123c52;padding:15px}
+h2{margin:0;color:#45e5a0}
+#map{height:55vh;width:100%}
+.panel{padding:15px;background:#1b2c40}
+input,button{padding:10px;margin:5px;border:0;border-radius:5px}
+button{background:#08a878;color:white;font-weight:bold}
+#result{padding:12px;background:#29465a;line-height:1.8}
+canvas{width:100%;max-height:280px;background:#d9e8f2}
 </style>
 </head>
 
 <body>
 
 <header>
- <div>
-  <h2>DIP URJA POWER SOLUTIONS</h2>
-  <small>3D SOLAR SHADOW ANALYSIS SYSTEM</small>
- </div>
- <button onclick="getLocation()">📍 MY LOCATION</button>
+<h2>DIP URJA POWER SOLUTIONS</h2>
+Solar Shadow Analysis | Nashik
 </header>
 
 <div id="map"></div>
 
-<div class="controls">
+<div class="panel">
 
- <div class="row">
-  <div class="control">
-   <label>Analysis Date</label>
-   <input type="date" id="date">
-  </div>
+<h3>Solar Site Configuration</h3>
 
-  <div class="control">
-   <label>Time</label>
-   <input type="range" id="time" min="6" max="18" step="0.25" value="12">
-   <span id="timeText">12:00 PM</span>
-  </div>
+<button onclick="locate()">📍 MY LOCATION</button>
 
-  <div class="control">
-   <label>Building / Roof Height (metres)</label>
-   <input type="number" id="height" value="15" min="1" max="200">
-  </div>
+<label>Building height (metres)</label>
+<input id="height" type="number" value="15">
 
-  <div class="control">
-   <label>Solar Panel Rows</label>
-   <input type="number" id="rows" value="4" min="1" max="20">
-  </div>
+<label>Solar panel rows</label>
+<input id="rows" type="number" value="4">
 
-  <div class="control">
-   <label>Panels Per Row</label>
-   <input type="number" id="cols" value="5" min="1" max="30">
-  </div>
- </div>
+<label>Panels per row</label>
+<input id="cols" type="number" value="5">
 
- <div class="row">
-  <button onclick="setTime(8)">8 AM</button>
-  <button onclick="setTime(10)">10 AM</button>
-  <button onclick="setTime(12)">12 PM</button>
-  <button onclick="setTime(14)">2 PM</button>
-  <button onclick="setTime(16)">4 PM</button>
-  <button onclick="setTime(18)">6 PM</button>
-  <button onclick="placePanels()">☀ PLACE SOLAR PANELS</button>
- </div>
+<br>
+<label>Date</label>
+<input id="date" type="date">
 
- <div class="row">
-  <button onclick="playSun()">▶ PLAY SUN MOVEMENT</button>
-  <button onclick="stopSun()">⏸ PAUSE</button>
-  <button onclick="analyse()">ANALYSE SUN POSITION</button>
-  <button onclick="clearPanels()">CLEAR PANELS</button>
- </div>
+<br>
+<label>Sun Time</label>
+<input id="time" type="range" min="6" max="18" step=".25" value="12">
+<span id="clock">12:00</span>
 
- <div id="info">
-  <b>Solar Survey Information</b><br>
-  <span id="status">Loading 3D map...</span><br>
-  Latitude: <span id="lat">--</span><br>
-  Longitude: <span id="lon">--</span><br>
-  Sunrise: <span id="sunrise">--</span><br>
-  Sunset: <span id="sunset">--</span><br>
-  Sun Altitude: <span id="altitude">--</span><br>
-  Sun Direction: <span id="direction">--</span><br>
-  Solar Panel Layout: <span id="layout">Not placed</span>
- </div>
+<br>
+<button onclick="placeSolar()">PLACE SOLAR PANELS</button>
+<button onclick="analyse()">ANALYSE SHADOW</button>
+<button onclick="animateSun()">▶ SUN MOVEMENT</button>
+<button onclick="stopSun()">PAUSE</button>
+
+<div id="result">
+Waiting for location...
 </div>
 
-<footer>
-DIP URJA POWER SOLUTIONS | NASHIK
-<br>Solar Site Survey & Shadow Simulation
-</footer>
+<h3>Solar Shadow Simulation</h3>
+<canvas id="shadow" width="900" height="350"></canvas>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
 
 <script>
 
-// IMPORTANT: ADD YOUR CESIUM ION ACCESS TOKEN
-Cesium.Ion.defaultAccessToken = "assets:limited-list, assets:read, geocode";
+// DEFAULT NASHIK LOCATION
+let lat=20.0059;
+let lon=73.7897;
+let markers=[];
+let solarMarker;
+let timer=null;
 
-const viewer = new Cesium.Viewer("map",{
- animation:false,
- timeline:false,
- baseLayerPicker:true,
- geocoder:true,
- homeButton:true,
- sceneModePicker:true,
- navigationHelpButton:false,
- terrainProvider: new Cesium.EllipsoidTerrainProvider()
+const map=L.map('map').setView([lat,lon],18);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+ maxZoom:20,
+ attribution:'© OpenStreetMap contributors'
+}).addTo(map);
+
+// SELECT BUILDING
+map.on('click',function(e){
+ lat=e.latlng.lat;
+ lon=e.latlng.lng;
+ map.setView(e.latlng,19);
+ document.getElementById('result').innerHTML=
+ 'Selected location: '+lat.toFixed(6)+', '+lon.toFixed(6);
 });
 
-viewer.scene.globe.enableLighting = true;
-viewer.scene.shadowMap.enabled = true;
-viewer.scene.shadowMap.softShadows = true;
-viewer.scene.light = new Cesium.SunLight();
-
-let latitude = 20.0059;
-let longitude = 73.7897;
-let panelEntities = [];
-let sunPathEntity = null;
-let playTimer = null;
-let buildingTiles = null;
-let roofSelected = false;
-
-const dateInput = document.getElementById("date");
-dateInput.value = new Date().toISOString().slice(0,10);
-
-// Load 3D buildings
-async function loadBuildings(){
- try{
-  buildingTiles = await Cesium.createOsmBuildingsAsync();
-  buildingTiles.shadows = Cesium.ShadowMode.ENABLED;
-  viewer.scene.primitives.add(buildingTiles);
-  document.getElementById("status").innerText =
-   "3D buildings loaded. Click map to select rooftop.";
- }catch(e){
-  console.error(e);
-  document.getElementById("status").innerText =
-   "3D buildings unavailable. Check Cesium access.";
- }
-}
-
-// Set default camera
-viewer.camera.flyTo({
- destination:Cesium.Cartesian3.fromDegrees(
- longitude,latitude,1000
- ),
- orientation:{
-  heading:0,
-  pitch:Cesium.Math.toRadians(-45),
-  roll:0
- }
-});
-
-loadBuildings();
-
-// GPS location
-function getLocation(){
+// GPS
+function locate(){
  if(!navigator.geolocation){
-  alert("GPS not supported");
+  alert('GPS unavailable');
   return;
  }
 
- navigator.geolocation.getCurrentPosition(pos=>{
-  latitude=pos.coords.latitude;
-  longitude=pos.coords.longitude;
-
-  updateCoordinates();
-
-  viewer.camera.flyTo({
-   destination:Cesium.Cartesian3.fromDegrees(
-    longitude,latitude,600
-   ),
-   orientation:{
-    pitch:Cesium.Math.toRadians(-40),
-    heading:0,
-    roll:0
-   }
-  });
-
-  document.getElementById("status").innerText =
-   "GPS location successfully acquired. Click the rooftop.";
- },err=>{
-  alert("Please allow location access in browser settings.");
- });
+ navigator.geolocation.getCurrentPosition(p=>{
+  lat=p.coords.latitude;
+  lon=p.coords.longitude;
+  map.setView([lat,lon],19);
+  L.marker([lat,lon]).addTo(map).bindPopup('Your Solar Site').openPopup();
+  analyse();
+ },()=>alert('Please allow GPS access'));
 }
 
-function updateCoordinates(){
- document.getElementById("lat").innerText=latitude.toFixed(6);
- document.getElementById("lon").innerText=longitude.toFixed(6);
+// SOLAR CALCULATIONS
+function sunData(){
+ let d=new Date(document.getElementById('date').value+'T00:00:00');
+ let h=+document.getElementById('time').value;
+ d.setHours(Math.floor(h),Math.round((h%1)*60),0,0);
+
+ let s=SunCalc.getPosition(d,lat,lon);
+ let az=(s.azimuth*180/Math.PI+180)%360;
+ let alt=s.altitude*180/Math.PI;
+ let times=SunCalc.getTimes(d,lat,lon);
+
+ return {d,az,alt,times};
 }
 
-// Select rooftop by clicking the map
-viewer.screenSpaceEventHandler.setInputAction(function(click){
+function analyse(){
+ let s=sunData();
 
- const ray=viewer.camera.getPickRay(click.position);
- let position=viewer.scene.globe.pick(ray,viewer.scene);
+ document.getElementById('clock').innerText=
+ s.d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
 
- const picked=viewer.scene.pick(click.position);
+ let shadowDirection=(s.az+180)%360;
+ let height=+document.getElementById('height').value;
 
- if(picked && Cesium.defined(picked.id) &&
-    picked.id.position){
-  position=viewer.scene.globe.pick(ray,viewer.scene);
- }
+ let length=s.alt>0?
+ height/Math.tan(s.alt*Math.PI/180):Infinity;
 
- if(!position) return;
+ document.getElementById('result').innerHTML=
+ '<b>DIP URJA SOLAR REPORT</b><br>'+
+ 'Latitude: '+lat.toFixed(6)+'<br>'+
+ 'Longitude: '+lon.toFixed(6)+'<br>'+
+ 'Sun Altitude: '+s.alt.toFixed(2)+'°<br>'+
+ 'Sun Azimuth: '+s.az.toFixed(2)+'°<br>'+
+ 'Shadow Direction: '+shadowDirection.toFixed(2)+'°<br>'+
+ 'Estimated shadow length from a '+height+'m obstacle: '+
+ (isFinite(length)?length.toFixed(2)+' metres':'Sun below horizon')+
+ '<br>Sunrise: '+s.times.sunrise.toLocaleTimeString()+
+ '<br>Sunset: '+s.times.sunset.toLocaleTimeString();
 
- const carto=Cesium.Cartographic.fromCartesian(position);
- latitude=Cesium.Math.toDegrees(carto.latitude);
- longitude=Cesium.Math.toDegrees(carto.longitude);
+ drawShadow(s,length);
+}
 
- roofSelected=true;
- updateCoordinates();
+// DRAW SHADOW DIAGRAM
+function drawShadow(s,length){
+ const c=document.getElementById('shadow');
+ const ctx=c.getContext('2d');
 
- document.getElementById("status").innerText =
- "Location selected. Enter roof height and place panels.";
+ ctx.clearRect(0,0,c.width,c.height);
 
- viewer.camera.flyTo({
-  destination:Cesium.Cartesian3.fromDegrees(
-   longitude,latitude,450
-  ),
-  orientation:{
-   pitch:Cesium.Math.toRadians(-45),
-   heading:0,
-   roll:0
+ ctx.fillStyle='#d5e9f4';
+ ctx.fillRect(0,0,900,350);
+
+ // Ground
+ ctx.fillStyle='#9cbf9b';
+ ctx.fillRect(0,245,900,105);
+
+ // Building
+ ctx.fillStyle='#8496a5';
+ ctx.fillRect(330,120,240,125);
+
+ ctx.fillStyle='#fff';
+ ctx.font='20px Arial';
+ ctx.fillText('BUILDING',385,190);
+
+ // Solar panels
+ ctx.fillStyle='#123c7a';
+ for(let r=0;r<3;r++){
+  for(let col=0;col<5;col++){
+   ctx.fillRect(350+col*40,135+r*24,35,18);
   }
- });
-
-},Cesium.ScreenSpaceEventType.LEFT_CLICK);
-
-// Sun calculation
-function getSunData(hour){
- const date=new Date(dateInput.value+"T00:00:00");
- date.setHours(Math.floor(hour));
- date.setMinutes((hour%1)*60);
-
- const sun=SunCalc.getPosition(date,latitude,longitude);
-
- const altitude=Cesium.Math.toDegrees(sun.altitude);
- let azimuth=(Cesium.Math.toDegrees(sun.azimuth)+180)%360;
-
- const times=SunCalc.getTimes(date,latitude,longitude);
-
- return {altitude,azimuth,date,times};
-}
-
-function formatTime(date){
- return date.toLocaleTimeString("en-IN",{
-  hour:"2-digit",minute:"2-digit",hour12:true
- });
-}
-
-// Update sunlight and clock
-function setTime(hour){
- document.getElementById("time").value=hour;
- updateSun();
-}
-
-function updateSun(){
- const hour=parseFloat(document.getElementById("time").value);
- const data=getSunData(hour);
-
- document.getElementById("timeText").innerText=
- formatTime(data.date);
-
- viewer.clock.currentTime=Cesium.JulianDate.fromDate(data.date);
-
- document.getElementById("altitude").innerText=
- data.altitude.toFixed(2)+"°";
-
- document.getElementById("direction").innerText=
- data.azimuth.toFixed(1)+"° from North";
-
- document.getElementById("sunrise").innerText=
- formatTime(data.times.sunrise);
-
- document.getElementById("sunset").innerText=
- formatTime(data.times.sunset);
-
- viewer.scene.requestRender();
-}
-
-document.getElementById("time").addEventListener("input",updateSun);
-dateInput.addEventListener("change",updateSun);
-
-// Solar panel layout
-function placePanels(){
-
- clearPanels();
-
- const rows=parseInt(document.getElementById("rows").value);
- const cols=parseInt(document.getElementById("cols").value);
- const height=parseFloat(document.getElementById("height").value);
-
- if(rows<1 || cols<1 || height<0){
-  alert("Enter valid panel dimensions and height");
-  return;
  }
 
- const panelWidth=1.15;
- const panelLength=2.25;
- const gap=0.12;
+ // Shadow from building
+ if(s.alt>0){
+  let L=Math.min(250,length*4);
+  let angle=(s.az+180)*Math.PI/180;
 
- const totalWidth=cols*(panelWidth+gap);
- const totalLength=rows*(panelLength+gap);
-
- // Approximate local offsets in metres
- function offsetPoint(x,y){
-  const latOffset=y/111320;
-  const lonOffset=x/(111320*Math.cos(
-   Cesium.Math.toRadians(latitude)
-  ));
-
-  return Cesium.Cartesian3.fromDegrees(
-   longitude+lonOffset,
-   latitude+latOffset,
-   height
-  );
+  ctx.save();
+  ctx.translate(450,245);
+  ctx.rotate(-angle);
+  ctx.fillStyle='rgba(20,30,45,.48)';
+  ctx.fillRect(-L,0,L,20);
+  ctx.restore();
  }
+
+ // Sun
+ ctx.beginPath();
+ ctx.arc(450+200*Math.cos(s.az*Math.PI/180),
+  110-70*Math.sin(s.alt),24,0,Math.PI*2);
+ ctx.fillStyle='#ffbc28';
+ ctx.fill();
+
+ ctx.fillStyle='#123';
+ ctx.font='16px Arial';
+ ctx.fillText('ILLUSTRATIVE SHADOW SIMULATION',15,30);
+}
+
+// PANEL PLACEMENT
+function placeSolar(){
+ markers.forEach(m=>map.removeLayer(m));
+ markers=[];
+
+ let rows=+document.getElementById('rows').value;
+ let cols=+document.getElementById('cols').value;
 
  for(let r=0;r<rows;r++){
   for(let c=0;c<cols;c++){
+   let m=L.circleMarker([
+    lat+(r-rows/2)*0.000012,
+    lon+(c-cols/2)*0.000012
+   ],{
+    radius:6,
+    color:'#00ffff',
+    fillColor:'#123c7a',
+    fillOpacity:1
+   }).addTo(map);
 
-   const x=c*(panelWidth+gap)-totalWidth/2;
-   const y=r*(panelLength+gap)-totalLength/2;
-
-   const p1=offsetPoint(x,y);
-   const p2=offsetPoint(x+panelWidth,y);
-   const p3=offsetPoint(x+panelWidth,y+panelLength);
-   const p4=offsetPoint(x,y+panelLength);
-
-   const entity=viewer.entities.add({
-    polygon:{
-     hierarchy:[p1,p2,p3,p4],
-     perPositionHeight:true,
-     material:Cesium.Color.DARKSLATEBLUE.withAlpha(0.95),
-     outline:true,
-     outlineColor:Cesium.Color.CYAN
-    }
-   });
-
-   panelEntities.push(entity);
+   markers.push(m);
   }
  }
 
- document.getElementById("layout").innerText=
- rows+" rows x "+cols+" panels ("+(rows*cols)+" panels)";
-
- document.getElementById("status").innerText=
- "Panel layout displayed. Check actual rooftop dimensions and height.";
-
- viewer.camera.flyTo({
-  destination:Cesium.Cartesian3.fromDegrees(
-   longitude,latitude,Math.max(150,height*5)
-  ),
-  orientation:{
-   pitch:Cesium.Math.toRadians(-50),
-   heading:0,
-   roll:0
-  }
- });
+ document.getElementById('result').innerHTML+=
+ '<br>Solar layout: '+rows+' × '+cols+
+ '<br>Total panels: '+rows*cols;
 }
 
-function clearPanels(){
- panelEntities.forEach(e=>viewer.entities.remove(e));
- panelEntities=[];
- document.getElementById("layout").innerText="Not placed";
-}
-
-// Analysis
-function analyse(){
- updateSun();
-
- const hour=parseFloat(document.getElementById("time").value);
- const data=getSunData(hour);
-
- if(data.altitude<=0){
-  alert("Sun is below the horizon. No direct sunlight.");
-  return;
- }
-
- const shadowDirection=(data.azimuth+180)%360;
-
- alert(
-  "SOLAR ANALYSIS\n\n"+
-  "Sun Altitude: "+data.altitude.toFixed(2)+" degrees\n"+
-  "Sun Azimuth: "+data.azimuth.toFixed(2)+" degrees\n"+
-  "Shadow Direction: "+shadowDirection.toFixed(2)+" degrees\n"+
-  "Date: "+dateInput.value+"\n"+
-  "Time: "+formatTime(data.date)+"\n\n"+
-  "3D shadows depend on available building geometry."
- );
-}
-
-// Sun simulation
-function playSun(){
+// SUN ANIMATION
+function animateSun(){
  stopSun();
-
- playTimer=setInterval(()=>{
-  let slider=document.getElementById("time");
-  let value=parseFloat(slider.value)+0.25;
-
-  if(value>18)value=6;
-
-  slider.value=value;
-  updateSun();
+ timer=setInterval(()=>{
+  let t=document.getElementById('time');
+  t.value=+t.value+.25;
+  if(+t.value>18)t.value=6;
+  analyse();
  },500);
 }
 
 function stopSun(){
- if(playTimer)clearInterval(playTimer);
- playTimer=null;
+ clearInterval(timer);
 }
 
-// Initialisation
-updateCoordinates();
-updateSun();
+// DATE
+document.getElementById('date').value=
+ new Date().toISOString().slice(0,10);
+
+document.getElementById('time').addEventListener('input',analyse);
+
+analyse();
 
 </script>
 </body>
