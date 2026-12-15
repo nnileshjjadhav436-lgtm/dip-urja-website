@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DIP URJA POWER SOLUTIONS - 5m Solar Shadow &amp; System Pro</title>
+  <title>DIP URJA - 5m GPS Solar Shadow &amp; Sun Orbit Analyzer</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,1047 +13,655 @@
     }
 
     body {
-      background: #0f172a;
-      color: #0f172a;
+      background: #060b19;
+      color: #f8fafc;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
-    /* PREMIUM CORPORATE HEADER */
+    /* HEADER */
     .header {
-      background: linear-gradient(135deg, #020617 0%, #0b2545 55%, #7f1d1d 100%);
-      color: #ffffff;
-      padding: 10px 12px 9px;
-      border-bottom: 3px solid #f59e0b;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      background: linear-gradient(135deg, #020617 0%, #0b2545 60%, #1e3a8a 100%);
+      padding: 10px 12px;
+      border-bottom: 2.5px solid #f59e0b;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
     }
 
     .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
-    .badge-top {
-      background: rgba(251, 191, 36, 0.14);
-      color: #fde047;
-      border: 1px solid rgba(251, 191, 36, 0.6);
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.5);
       padding: 2px 8px;
-      border-radius: 20px;
+      border-radius: 12px;
       font-size: 9.5px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.3px;
-    }
-
-    .brand-tag {
-      background: linear-gradient(90deg, #dc2626, #ea580c);
-      color: #ffffff;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 9.5px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
     }
 
     .brand-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .bolt-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      border: 2px solid #fde047;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      box-shadow: 0 0 10px rgba(253, 224, 71, 0.4);
+      justify-content: space-between;
     }
 
     .header h1 {
-      font-size: 17.5px;
+      font-size: 16.5px;
       font-weight: 900;
       color: #fde047;
-      letter-spacing: 0.6px;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-    }
-
-    .header p {
-      font-size: 9.5px;
-      color: #cbd5e1;
-      font-weight: 600;
-      text-align: center;
-      margin-top: 2px;
-    }
-
-    /* MAIN CONTAINER */
-    .wrapper {
-      background: #e2e8f0;
-      flex: 1;
-      padding-bottom: 8px;
-    }
-
-    /* SYSTEM ARCHITECTURE TABS */
-    .sys-tabs {
-      display: flex;
-      gap: 5px;
-      background: #0f172a;
-      padding: 5px;
-      margin: 7px 8px 0;
-      border-radius: 11px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
-    }
-
-    .sys-tab {
-      flex: 1;
-      padding: 7px 3px;
-      border: none;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 800;
-      background: #1e293b;
-      color: #cbd5e1;
-      transition: all 0.15s ease;
-    }
-
-    .sys-tab.active {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #020617;
-      font-weight: 900;
-    }
-
-    /* SUB-TABS */
-    .sub-tabs {
-      display: flex;
-      gap: 5px;
-      background: #ffffff;
-      padding: 4px;
-      margin: 6px 8px 0;
-      border-radius: 10px;
-      border: 1.5px solid #cbd5e1;
-    }
-
-    .sub-tab {
-      flex: 1;
-      padding: 6px 3px;
-      border: none;
-      border-radius: 7px;
-      font-size: 11px;
-      font-weight: 800;
-      background: #f1f5f9;
-      color: #475569;
-    }
-
-    .sub-tab.active {
-      background: #0b2545;
-      color: #fde047;
-    }
-
-    /* MAIN AREA */
-    .main-area {
-      padding: 6px 8px;
-      max-width: 580px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .card {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 9px 10px;
-      border: 1.5px solid #cbd5e1;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-    }
-
-    .card-title {
-      font-size: 11px;
-      font-weight: 900;
-      color: #0b2545;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* 5-METER SHADOW & SUN ORBIT STUDIO */
-    .shadow-card {
-      background: linear-gradient(180deg, #0b132b 0%, #111827 100%);
-      color: #f8fafc;
-      border: 1.5px solid #38bdf8;
-      border-radius: 12px;
-      padding: 9px 10px;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.18);
-    }
-
-    .shadow-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-
-    .shadow-head-title {
-      font-size: 11.5px;
-      font-weight: 900;
-      color: #38bdf8;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
     }
 
     .gps-btn {
       background: linear-gradient(135deg, #0284c7, #0369a1);
       color: #ffffff;
       border: 1px solid #7dd3fc;
-      padding: 4px 9px;
-      border-radius: 7px;
-      font-size: 10.5px;
-      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
     }
 
-    .gps-meta {
+    /* MAIN CONTAINER */
+    .main {
+      flex: 1;
+      max-width: 600px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 8px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 9.5px;
-      color: #cbd5e1;
-      margin-bottom: 6px;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .canvas-wrap {
+    /* TELEMETRY BAR */
+    .telemetry {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 6px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 10px;
+    }
+
+    .tel-lbl {
+      color: #94a3b8;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 8.5px;
+    }
+
+    .tel-val {
+      color: #e2e8f0;
+      font-weight: 900;
+      font-size: 11px;
+      margin-top: 1px;
+    }
+
+    /* INTERACTIVE 5M MAP + SUN ORBIT VIEWPORT */
+    .viewport-card {
+      background: #0b132b;
+      border: 1.5px solid #38bdf8;
+      border-radius: 12px;
+      padding: 7px;
+      box-shadow: 0 4px 18px rgba(2, 132, 199, 0.2);
+    }
+
+    .canvas-box {
       position: relative;
       width: 100%;
       border-radius: 9px;
       overflow: hidden;
-      border: 1.5px solid #334155;
-      background: #090d16;
+      border: 1px solid #334155;
+      background: #050914;
     }
 
-    #sunCanvas {
+    #surveyCanvas {
       width: 100%;
-      height: 235px;
+      height: 310px;
       display: block;
       touch-action: none;
     }
 
-    .pin-hint {
+    .overlay-top {
       position: absolute;
-      bottom: 5px;
-      left: 6px;
-      right: 6px;
-      background: rgba(15, 23, 42, 0.82);
-      color: #fde047;
-      font-size: 9px;
-      font-weight: 700;
-      text-align: center;
-      padding: 3px 6px;
-      border-radius: 5px;
+      top: 7px;
+      left: 7px;
+      right: 7px;
+      display: flex;
+      justify-content: space-between;
       pointer-events: none;
     }
 
-    .shadow-status {
-      margin-top: 6px;
-      padding: 6px 9px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 900;
+    .pill-tag {
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #fde047;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+
+    .overlay-bottom {
+      position: absolute;
+      bottom: 7px;
+      left: 7px;
+      right: 7px;
+      background: rgba(2, 6, 23, 0.86);
+      color: #cbd5e1;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 4px 6px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    /* VERDICT BANNER */
+    .verdict-box {
+      border-radius: 10px;
+      padding: 9px 11px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-weight: 900;
     }
 
-    .status-clear {
-      background: rgba(22, 163, 74, 0.22);
+    .verdict-clear {
+      background: rgba(22, 163, 74, 0.2);
       border: 1.5px solid #4ade80;
       color: #4ade80;
     }
 
-    .status-shaded {
-      background: rgba(220, 38, 38, 0.24);
+    .verdict-shaded {
+      background: rgba(220, 38, 38, 0.22);
       border: 1.5px solid #f87171;
       color: #fca5a5;
     }
 
-    .slider-row {
-      margin-top: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 6px 8px;
-      border-radius: 8px;
-    }
-
-    .slider-lbl {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      font-weight: 800;
-      color: #e2e8f0;
-      margin-bottom: 3px;
-    }
-
-    .slider-row input[type="range"] {
-      width: 100%;
-      accent-color: #f59e0b;
-    }
-
-    .obs-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 5px;
-      margin-top: 6px;
-    }
-
-    .obs-box {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid #334155;
-      border-radius: 7px;
-      padding: 4px 5px;
-    }
-
-    .obs-box label {
-      display: block;
-      font-size: 8.5px;
-      color: #94a3b8;
-      font-weight: 800;
-      margin-bottom: 2px;
-    }
-
-    .obs-box select, .obs-box input {
-      width: 100%;
-      background: #0f172a;
-      color: #fde047;
-      border: 1px solid #475569;
-      border-radius: 5px;
-      padding: 3px 4px;
-      font-size: 10.5px;
-      font-weight: 800;
-    }
-
-    /* LEAD FORM */
-    .lead-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-    }
-
-    .lead-input {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 7px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: #f8fafc;
-    }
-
-    .lead-input.full {
-      grid-column: span 2;
-    }
-
-    /* BILL INPUT */
-    .pills {
-      display: flex;
-      gap: 5px;
-      margin-bottom: 6px;
-    }
-
-    .pill {
-      flex: 1;
-      padding: 6px 4px;
-      text-align: center;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 7px;
-      font-size: 11px;
-      font-weight: 800;
-      background: #f8fafc;
-    }
-
-    .pill.active {
-      background: #e0f2fe;
-      border-color: #0284c7;
-      color: #0369a1;
-    }
-
-    .bill-wrap {
-      position: relative;
-    }
-
-    .bill-wrap span {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 18px;
-      font-weight: 900;
-      color: #0b2545;
-    }
-
-    .bill-input {
-      width: 100%;
-      padding: 6px 10px 6px 27px;
-      font-size: 19px;
-      font-weight: 900;
-      border: 2px solid #0b2545;
-      border-radius: 8px;
-      color: #0b2545;
-      background: #f8fafc;
-    }
-
-    /* APPLIANCES LIST */
-    #appContainer {
-      max-height: 140px;
-      overflow-y: auto;
-    }
-
-    .app-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 4px 0;
-      border-bottom: 1px solid #f1f5f9;
-    }
-
-    .app-name {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-
-    .app-sub {
-      font-size: 9.5px;
-      color: #64748b;
-      font-weight: 700;
-    }
-
-    .hrs-box {
-      width: 32px;
-      padding: 1px;
-      text-align: center;
-      border: 1px solid #94a3b8;
-      border-radius: 4px;
-      font-weight: 700;
-      font-size: 10px;
-    }
-
-    .stepper {
-      display: flex;
-      align-items: center;
-      background: #f1f5f9;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-    }
-
-    .step-btn {
-      width: 24px;
-      height: 22px;
-      border: none;
-      background: #ffffff;
-      font-size: 15px;
-      font-weight: 900;
-      color: #0b2545;
-    }
-
-    .step-val {
-      width: 24px;
-      text-align: center;
-      font-weight: 900;
-      font-size: 12px;
-    }
-
-    /* SOLAR PANEL BRAND & TECH GRID */
-    .brand-grid {
-      display: flex;
-      gap: 5px;
-      margin-bottom: 6px;
-    }
-
-    .b-card {
-      flex: 1;
-      border: 2px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 5px 3px;
-      text-align: center;
-      background: #f8fafc;
-    }
-
-    .b-card.active {
-      border-color: #f59e0b;
-      background: #fffbeb;
-    }
-
-    .b-title {
+    .verdict-title {
       font-size: 12.5px;
-      font-weight: 900;
-      color: #0b2545;
     }
 
-    .b-sub {
-      font-size: 9px;
-      color: #0284c7;
-      font-weight: 800;
-    }
-
-    .tech-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-    }
-
-    .sel-box {
-      background: #f1f5f9;
-      padding: 4px 6px;
-      border-radius: 7px;
-      border: 1px solid #cbd5e1;
-    }
-
-    .sel-box label {
-      display: block;
-      font-size: 9.5px;
-      font-weight: 900;
-      color: #475569;
-      margin-bottom: 2px;
-    }
-
-    .sel-box select {
-      width: 100%;
-      padding: 4px;
-      border-radius: 5px;
-      border: 1.5px solid #0b2545;
-      font-size: 11.5px;
-      font-weight: 900;
-      color: #0b2545;
-      background: #ffffff;
-    }
-
-    /* RESULT CARD */
-    .result {
-      background: linear-gradient(135deg, #06142e 0%, #0b2545 100%);
-      color: #ffffff;
-      border-radius: 12px;
-      padding: 10px 10px;
-      border-top: 3px solid #fbbf24;
-      box-shadow: 0 4px 12px rgba(11, 37, 69, 0.25);
-    }
-
-    .res-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 5px;
-      margin-bottom: 6px;
-    }
-
-    .res-lbl {
+    .verdict-sub {
       font-size: 10px;
-      color: #cbd5e1;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-
-    .res-main-val {
-      font-size: 22px;
-      font-weight: 900;
-      color: #f59e0b;
-      line-height: 1.05;
-      text-align: right;
-    }
-
-    .hero-strip {
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid #38bdf8;
-      border-radius: 8px;
-      padding: 5px 8px;
-      text-align: center;
-      margin-bottom: 6px;
-    }
-
-    .hero-main {
-      font-size: 13px;
-      font-weight: 900;
-      color: #4ade80;
-    }
-
-    .hero-sub {
-      font-size: 9.5px;
-      color: #fde047;
+      color: #e2e8f0;
       font-weight: 700;
       margin-top: 2px;
     }
 
-    .res-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
+    .sun-hrs-badge {
+      background: #0f172a;
+      border: 1px solid #fbbf24;
+      color: #fde047;
+      padding: 5px 8px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 11px;
+      min-width: 82px;
     }
 
-    .res-box {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 6px 6px;
+    /* CONTROLS CARD */
+    .ctrl-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 11px;
+      padding: 9px 10px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #f59e0b;
+      height: 6px;
+    }
+
+    .season-row {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .s-btn {
+      flex: 1;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 5px 4px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .s-btn.active {
+      background: #f59e0b;
+      color: #020617;
+      border-color: #fde047;
+      font-weight: 900;
+    }
+
+    /* 4-DIRECTION OBSTACLE HEIGHTS AROUND 5M ZONE */
+    .obs-title {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .obs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .obs-item {
+      background: #1e293b;
+      border: 1px solid #334155;
       border-radius: 7px;
+      padding: 5px;
       text-align: center;
     }
 
-    .res-box-lbl {
+    .obs-item label {
+      display: block;
       font-size: 9px;
       color: #94a3b8;
       font-weight: 800;
-      text-transform: uppercase;
+      margin-bottom: 3px;
     }
 
-    .res-val {
-      font-size: 12px;
-      font-weight: 900;
-      color: #ffffff;
-      margin: 2px 0;
-    }
-
-    .res-sub {
-      font-size: 8.5px;
+    .obs-item input {
+      width: 100%;
+      background: #090d16;
       color: #fde047;
-      font-weight: 700;
-    }
-
-    /* SUBSIDY & EMI CARD */
-    .fin-card {
-      background: #fffbeb;
-      border: 1.5px solid #f59e0b;
-      border-radius: 12px;
-      padding: 8px 9px;
-    }
-
-    .fin-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 5px;
-    }
-
-    .fin-title {
-      font-size: 11px;
-      font-weight: 900;
-      color: #92400e;
-      text-transform: uppercase;
-    }
-
-    .fin-chk {
-      font-size: 10px;
-      font-weight: 800;
-      color: #1e293b;
-      display: flex;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .fin-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr 1.15fr;
-      gap: 5px;
-      margin-bottom: 5px;
-    }
-
-    .fin-box {
-      background: #ffffff;
-      border: 1px solid #fcd34d;
-      border-radius: 6px;
-      padding: 4px 5px;
-      text-align: center;
-    }
-
-    .fin-box-lbl {
-      font-size: 8.5px;
-      font-weight: 800;
-      color: #78350f;
-    }
-
-    .fin-box-val {
-      font-size: 12.5px;
-      font-weight: 900;
-      color: #0f172a;
-    }
-
-    .fin-box input {
-      width: 100%;
-      border: 1px solid #d97706;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 900;
-      text-align: center;
-      padding: 1px;
-      color: #0f172a;
-    }
-
-    .emi-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 5px;
-      margin-bottom: 5px;
-    }
-
-    .emi-controls select {
-      width: 100%;
-      padding: 4px;
+      border: 1px solid #475569;
       border-radius: 5px;
-      border: 1px solid #d97706;
-      font-size: 11px;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 12px;
       font-weight: 900;
-      background: #ffffff;
     }
 
-    .emi-bar {
-      background: #0f172a;
-      color: #ffffff;
+    /* FOOTER ACTION BAR */
+    .footer-bar {
+      background: #020617;
+      border-top: 1px solid #1e293b;
+      padding: 8px;
+      display: flex;
+      gap: 7px;
+    }
+
+    .btn-reset {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 10px 14px;
       border-radius: 8px;
-      padding: 6px 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
     }
 
-    .emi-amt {
-      font-size: 16px;
-      font-weight: 900;
-      color: #4ade80;
-    }
-
-    .emi-info {
-      font-size: 9.5px;
-      color: #fde047;
-      font-weight: 700;
-      text-align: right;
-    }
-
-    /* BOTTOM BAR */
-    .bottom-bar {
-      background: #ffffff;
-      padding: 7px 8px;
-      display: flex;
-      gap: 6px;
-      border-top: 1.5px solid #cbd5e1;
-      position: sticky;
-      bottom: 0;
-      z-index: 20;
-    }
-
-    .btn-wa {
+    .btn-share {
       flex: 1;
       background: linear-gradient(135deg, #16a34a, #15803d);
       color: #ffffff;
       border: none;
       padding: 10px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
-      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35);
-    }
-
-    .btn-rst {
-      background: #e2e8f0;
-      color: #0f172a;
-      border: none;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 800;
     }
   </style>
 </head>
 <body>
 
-  <!-- CORPORATE HEADER -->
+  <!-- HEADER -->
   <div class="header">
     <div class="header-top">
-      <span class="badge-top">☀️ Solar • 🔋 Battery • 🛰️ 5m Shadow AI</span>
-      <span class="brand-tag">ENTERPRISE PRO</span>
+      <span class="badge">🛰️ 5m × 5m GPS Rooftop Survey • 3D Sun Orbit</span>
+      <span class="badge" style="color:#4ade80; border-color:#4ade80;">OFFLINE READY</span>
     </div>
     <div class="brand-row">
-      <div class="bolt-icon">⚡</div>
-      <h1>DIP URJA POWER SOLUTIONS</h1>
-    </div>
-    <p>5m Precision Sun-Orbit Shadow Analyzer &amp; Complete Power Estimator</p>
-  </div>
-
-  <div class="wrapper">
-    <!-- 1. SYSTEM ARCHITECTURE TABS -->
-    <div class="sys-tabs">
-      <button type="button" class="sys-tab active" id="sysHybrid" onclick="setSysType('hybrid')">🔋 Solar + Battery</button>
-      <button type="button" class="sys-tab" id="sysOngrid" onclick="setSysType('ongrid')">☀️ On-Grid Solar</button>
-      <button type="button" class="sys-tab" id="sysUps" onclick="setSysType('ups')">⚡ UPS + Battery</button>
-    </div>
-
-    <!-- 2. INPUT MODE & LEAD TABS -->
-    <div class="sub-tabs">
-      <button type="button" class="sub-tab active" id="tabBill" onclick="setInputMode('bill')">📄 By Bill</button>
-      <button type="button" class="sub-tab" id="tabApp" onclick="setInputMode('app')">🔌 By Appliances</button>
-      <button type="button" class="sub-tab" id="tabLead" onclick="toggleLead()">👤 Client Info</button>
-    </div>
-
-    <!-- MAIN AREA -->
-    <div class="main-area">
-
-      <!-- 5-METER GPS PRECISION SHADOW & SUN ORBIT ANALYZER -->
-      <div id="secShadowStudio" class="shadow-card">
-        <div class="shadow-head">
-          <span class="shadow-head-title">🛰️ 5m × 5m Location Shadow &amp; Sun Orbit</span>
-          <button type="button" class="gps-btn" onclick="locateUser()">📍 Use My GPS</button>
-        </div>
-
-        <div class="gps-meta">
-          <span id="gpsCoordTxt">Lat: 20.0063° N, Lon: 73.7897° E</span>
-          <span id="sunPosTxt" style="color:#fde047; font-weight:800;">Sun Az: 195° | El: 46°</span>
-        </div>
-
-        <div class="canvas-wrap">
-          <canvas id="sunCanvas" width="520" height="235"></canvas>
-          <div class="pin-hint">👆 Tap/Drag inside 5m × 5m Rooftop Zone to Drop Pin &amp; Test Shadow</div>
-        </div>
-
-        <div id="shadowAlert" class="shadow-status status-clear">
-          <span id="shadowVerdict">✅ PIN CLEAR: NO SHADOW AT 12:30 PM</span>
-          <span id="shadowHoursTxt">10.5 Hrs Clear/Day</span>
-        </div>
-
-        <!-- TIME OF DAY SUN ORBIT SLIDER -->
-        <div class="slider-row">
-          <div class="slider-lbl">
-            <span>🌅 Sun Orbit Time: <strong id="timeLabel" style="color:#fde047;">12:30 PM</strong></span>
-            <span id="shadowLenTxt" style="color:#38bdf8;">Shadow Reach: 1.45 m</span>
-          </div>
-          <input type="range" id="timeSlider" min="360" max="1110" step="15" value="750" oninput="renderSunOrbit()" />
-        </div>
-
-        <!-- NEARBY OBSTACLE / WALL / TANK SETTINGS FOR 5M ZONE -->
-        <div class="obs-grid">
-          <div class="obs-box">
-            <label for="obsSide">Obstacle Side</label>
-            <select id="obsSide" onchange="renderSunOrbit()">
-              <option value="S" selected>South Wall/Tank</option>
-              <option value="E">East Building</option>
-              <option value="W">West Building</option>
-              <option value="N">North Parapet</option>
-            </select>
-          </div>
-          <div class="obs-box">
-            <label for="obsHeight">Obstacle Height (m)</label>
-            <input type="number" id="obsHeight" step="0.5" min="0" max="25" value="1.5" oninput="renderSunOrbit()" />
-          </div>
-          <div class="obs-box">
-            <label for="seasonSelect">Sun Season</label>
-            <select id="seasonSelect" onchange="renderSunOrbit()">
-              <option value="today" selected>Today (Live Date)</option>
-              <option value="winter">Dec 21 (Max Shadow)</option>
-              <option value="summer">Jun 21 (Peak Sun)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- CUSTOMER & SALES EXEC DETAILS -->
-      <div id="secLead" class="card" style="display:none; background:#f8fafc;">
-        <div class="card-title">
-          <span>Customer &amp; Sales Executive Info</span>
-          <span style="font-size:9.5px; color:#16a34a;">Auto-fills WhatsApp Quote</span>
-        </div>
-        <div class="lead-grid">
-          <input type="text" id="custName" class="lead-input" placeholder="Customer Name" />
-          <input type="tel" id="custPhone" class="lead-input" placeholder="WhatsApp Number" />
-          <input type="text" id="salesRep" class="lead-input full" placeholder="Sales Executive Name (e.g. Dip Urja Team)" />
-        </div>
-      </div>
-
-      <!-- MONTHLY BILL INPUT -->
-      <div id="secBill" class="card">
-        <div class="card-title">
-          <span>Monthly Electricity Bill (₹)</span>
-          <span id="billUnitsBadge" style="color:#0284c7;">~588 Units/Mo</span>
-        </div>
-        <div class="pills">
-          <div class="pill active" id="pHome" onclick="setTariff(8.5, true)">🏠 Residential (₹8.5/u)</div>
-          <div class="pill" id="pComm" onclick="setTariff(11.5, false)">🏭 Commercial (₹11.5/u)</div>
-        </div>
-        <div class="bill-wrap">
-          <span>₹</span>
-          <input type="number" id="billAmt" class="bill-input" value="5000" oninput="calc(true)" />
-        </div>
-      </div>
-
-      <!-- APPLIANCES INPUT -->
-      <div id="secApp" class="card" style="display:none;">
-        <div class="card-title">
-          <span>Select Appliances (Qty &amp; Daily Hrs)</span>
-          <span id="appLoadBadge" style="color:#dc2626;">Load: 2.38 kW</span>
-        </div>
-        <div id="appContainer"></div>
-      </div>
-
-      <!-- SOLAR PANEL BRAND & TECHNOLOGY CARD -->
-      <div id="secSolarCard" class="card">
-        <div class="card-title">
-          <span>Solar Panel Brand &amp; Technology</span>
-          <span id="techBadge" style="color:#16a34a;">+6% Bifacial Gain</span>
-        </div>
-        <div class="brand-grid">
-          <div class="b-card" id="card_regular" onclick="pickBrand('regular')">
-            <div class="b-title">Regular</div>
-            <div class="b-sub">535–550 Wp</div>
-          </div>
-          <div class="b-card active" id="card_waaree" onclick="pickBrand('waaree')">
-            <div class="b-title">Waaree</div>
-            <div class="b-sub">540–590 Wp</div>
-          </div>
-          <div class="b-card" id="card_adani" onclick="pickBrand('adani')">
-            <div class="b-title">Adani</div>
-            <div class="b-sub">540–630 Wp</div>
-          </div>
-        </div>
-        <div class="tech-row">
-          <div class="sel-box">
-            <label for="panelTech">Panel Type:</label>
-            <select id="panelTech" onchange="updateWpList()">
-              <option value="bifacial" selected>TOPCon / Mono Bifacial</option>
-              <option value="mono">Mono PERC (Single-Side)</option>
-            </select>
-          </div>
-          <div class="sel-box">
-            <label for="wpSelect">Panel Wattage (Wp):</label>
-            <select id="wpSelect" onchange="calc(true)"></select>
-          </div>
-        </div>
-      </div>
-
-      <!-- BATTERY & BACKUP SETTINGS CARD -->
-      <div id="secBattCard" class="card">
-        <div class="card-title">
-          <span>Battery Bank &amp; Backup Requirement</span>
-          <span style="font-size:9.5px; color:#64748b;">12V / 24V / 48V Auto</span>
-        </div>
-        <div class="tech-row">
-          <div class="sel-box">
-            <label for="backupHrs">Required Backup Time:</label>
-            <select id="backupHrs" onchange="calc(true)">
-              <option value="2">2 Hours Backup</option>
-              <option value="3" selected>3 Hours Backup</option>
-              <option value="4">4 Hours Backup</option>
-              <option value="5">5 Hours Backup</option>
-              <option value="6">6 Hours Backup</option>
-              <option value="8">8 Hours Backup</option>
-            </select>
-          </div>
-          <div class="sel-box">
-            <label for="battPref">Battery Chemistry / Ah:</label>
-            <select id="battPref" onchange="calc(true)">
-              <option value="auto" selected>Auto Tubular (150–200Ah)</option>
-              <option value="150">150 Ah Tubular (12V)</option>
-              <option value="180">180 Ah Tubular (12V)</option>
-              <option value="200">200 Ah Tubular (12V)</option>
-              <option value="li100">100 Ah Lithium LiFePO4</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- UNIFIED TECHNICAL OUTPUT CARD -->
-      <div class="result">
-        <div class="res-top">
-          <div>
-            <div class="res-lbl" id="outSysTitle">Recommended Hybrid Solar + UPS</div>
-            <div style="font-size:10px; color:#fde047; font-weight:700;" id="outInvSpec">5 kVA / 48V Pure Sine Wave Hybrid</div>
-          </div>
-          <div class="res-main-val" id="outMainCap">5 kW</div>
-        </div>
-
-        <div class="hero-strip" id="solarHeroBox">
-          <div class="hero-main" id="outSolarPanels">9 Panels × 585 Wp Waaree Bifacial (5.27 kWp)</div>
-          <div class="hero-sub" id="outSolarRoof">Shadow-Free Roof: 450 Sq. Ft. • Gen: ~660 Units/Mo</div>
-        </div>
-
-        <div class="res-grid">
-          <div class="res-box" id="boxBattery">
-            <div class="res-box-lbl">Battery Bank (V / Ah)</div>
-            <div class="res-val" id="outBattSpec">4 × 150 Ah (48V)</div>
-            <div class="res-sub" id="outBattBackup">600 Ah Bank • ~4.2 Hrs Backup</div>
-          </div>
-          <div class="res-box">
-            <div class="res-box-lbl">Mainline Stabilizer</div>
-            <div class="res-val" id="outStabSpec">5 kVA (90V–300V)</div>
-            <div class="res-sub">Whole-House Surge Guard</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SUBSIDY + PRICE + EASY EMI CALCULATOR -->
-      <div class="fin-card">
-        <div class="fin-header">
-          <span class="fin-title">💰 Subsidy, Price &amp; Easy EMI</span>
-          <label class="fin-chk">
-            <input type="checkbox" id="incStab" checked onchange="calc(true)" /> Include Stabilizer
-          </label>
-        </div>
-
-        <div class="fin-grid">
-          <div class="fin-box">
-            <div class="fin-box-lbl">Gross Price (₹)</div>
-            <input type="number" id="grossPrice" value="315000" oninput="calcFinanceOnly()" />
-          </div>
-          <div class="fin-box">
-            <div class="fin-box-lbl">PM Subsidy (₹)</div>
-            <div class="fin-box-val" id="outSubsidy" style="color:#16a34a;">- ₹78,000</div>
-          </div>
-          <div class="fin-box">
-            <div class="fin-box-lbl">Net Payable (₹)</div>
-            <div class="fin-box-val" id="outNetPrice" style="color:#0b2545;">₹2,37,000</div>
-          </div>
-        </div>
-
-        <div class="emi-controls">
-          <select id="downPct" onchange="calcFinanceOnly()">
-            <option value="0">0% Down Pay</option>
-            <option value="10">10% Down Pay</option>
-            <option value="20" selected>20% Down Pay</option>
-            <option value="30">30% Down Pay</option>
-          </select>
-          <select id="emiMonths" onchange="calcFinanceOnly()">
-            <option value="6">6 Months</option>
-            <option value="12" selected>12 Months</option>
-            <option value="24">24 Months</option>
-            <option value="36">36 Months</option>
-            <option value="60">60 Months</option>
-          </select>
-          <select id="emiRate" onchange="calcFinanceOnly()">
-            <option value="0">0% No-Cost</option>
-            <option value="8.5" selected>8.5% Solar Loan</option>
-            <option value="12">12% Standard</option>
-          </select>
-        </div>
-
-        <div class="emi-bar">
-          <div>
-            <div style="font-size:9px; color:#cbd5e1; font-weight:700;">ESTIMATED MONTHLY EMI</div>
-            <div class="emi-amt" id="outEmi">₹16,540 / mo</div>
-          </div>
-          <div class="emi-info">
-            <div id="outDownAmt">Down Pay: ₹47,400</div>
-            <div id="outLoanAmt">Loan: ₹1,89,600</div>
-          </div>
-        </div>
-      </div>
-
+      <h1>DIP URJA SOLAR SHADOW AI</h1>
+      <button type="button" class="gps-btn" onclick="lockMyGps()">📍 Lock My GPS</button>
     </div>
   </div>
 
-  <!-- BOTTOM ACTION BAR -->
-  <div class="bottom-bar
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- GPS & SOLAR TELEMETRY -->
+    <div class="telemetry">
+      <div>
+        <div class="tel-lbl">Mobile GPS Center (5m Zone)</div>
+        <div class="tel-val" id="gpsStatus">20.00630°N, 73.78970°E</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="tel-lbl">Live Sun Position</div>
+        <div class="tel-val" id="sunAngles" style="color:#fde047;">Az: 185° | El: 46°</div>
+      </div>
+    </div>
+
+    <!-- 5M INTERACTIVE PIN-DROP & SUN ORBIT VIEWPORT -->
+    <div class="viewport-card">
+      <div class="canvas-box">
+        <canvas id="surveyCanvas" width="540" height="310"></canvas>
+        <div class="overlay-top">
+          <span class="pill-tag" id="pinOffsetTag">Pin: Center (0.0m, 0.0m)</span>
+          <span class="pill-tag" style="color:#38bdf8;">Grid: 1 Box = 1m × 1m</span>
+        </div>
+        <div class="overlay-bottom">
+          👆 Tap or Drag anywhere inside the 5m × 5m boundary to drop pin &amp; test shadow
+        </div>
+      </div>
+    </div>
+
+    <!-- REAL-TIME SHADOW VERDICT -->
+    <div id="verdictBanner" class="verdict-box verdict-clear">
+      <div>
+        <div class="verdict-title" id="verdictTitle">✅ CLEAR: NO SHADOW AT PIN</div>
+        <div class="verdict-sub" id="verdictDetail">Direct sunlight hitting dropped pin at 12:30 PM</div>
+      </div>
+      <div class="sun-hrs-badge">
+        <div style="font-size:8px; color:#94a3b8;">CLEAR SUN</div>
+        <strong id="clearHoursVal">10.5 Hrs</strong>
+      </div>
+    </div>
+
+    <!-- SUN ORBIT TIME SLIDER & SEASON -->
+    <div class="ctrl-card">
+      <div class="slider-head">
+        <span>☀️ Sun Orbit Time: <strong id="timeDisplay" style="color:#fde047;">12:30 PM</strong></span>
+        <span id="maxShadowInfo" style="color:#38bdf8;">Max Shadow: 1.45 m</span>
+      </div>
+      <input type="range" id="timeSlider" min="360" max="1110" step="10" value="750" oninput="drawScene()" />
+
+      <div class="season-row">
+        <button type="button" class="s-btn active" id="seaToday" onclick="setSeason('today')">Today (Live)</button>
+        <button type="button" class="s-btn" id="seaWinter" onclick="setSeason('winter')">Dec 21 (Max Shadow)</button>
+        <button type="button" class="s-btn" id="seaSummer" onclick="setSeason('summer')">Jun 21 (Peak Sun)</button>
+      </div>
+    </div>
+
+    <!-- SURROUNDING OBSTACLES AROUND THE 5M AREA -->
+    <div class="ctrl-card">
+      <div class="obs-title">
+        <span>🧱 Surrounding Wall / Tank Height (Meters)</span>
+        <span style="color:#94a3b8; font-size:9px;">5m Perimeter</span>
+      </div>
+      <div class="obs-grid">
+        <div class="obs-item">
+          <label for="hNorth">North (m)</label>
+          <input type="number" id="hNorth" min="0" max="30" step="0.5" value="0.5" oninput="drawScene()" />
+        </div>
+        <div class="obs-item">
+          <label for="hSouth">South (m)</label>
+          <input type="number" id="hSouth" min="0" max="30" step="0.5" value="1.5" oninput="drawScene()" />
+        </div>
+        <div class="obs-item">
+          <label for="hEast">East (m)</label>
+          <input type="number" id="hEast" min="0" max="30" step="0.5" value="1.0" oninput="drawScene()" />
+        </div>
+        <div class="obs-item">
+          <label for="hWest">West (m)</label>
+          <input type="number" id="hWest" min="0" max="30" step="0.5" value="0.5" oninput="drawScene()" />
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER BAR -->
+  <div class="footer-bar">
+    <button type="button" class="btn-reset" onclick="resetSurvey()">Reset Pin</button>
+    <button type="button" class="btn-share" onclick="shareShadowReport()">💬 Share 5m Shadow Report on WhatsApp</button>
+  </div>
+
+  <script>
+    var lat = 20.00630;
+    var lon = 73.78970;
+    var gpsAccuracy = 5;
+    var seasonMode = 'today';
+
+    // Dropped pin coordinates in meters inside the 5m x 5m zone (-2.5m to +2.5m)
+    var pinX = 0.0;
+    var pinY = 0.0;
+
+    function lockMyGps() {
+      var st = document.getElementById('gpsStatus');
+      st.innerText = "Acquiring 5m GPS lock...";
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(pos) {
+            lat = pos.coords.latitude;
+            lon = pos.coords.longitude;
+            gpsAccuracy = pos.coords.accuracy ? Math.round(pos.coords.accuracy) : 5;
+            st.innerText = lat.toFixed(5) + "°N, " + lon.toFixed(5) + "°E (±" + gpsAccuracy + "m)";
+            pinX = 0.0;
+            pinY = 0.0;
+            drawScene();
+          },
+          function() {
+            st.innerText = lat.toFixed(5) + "°N, " + lon.toFixed(5) + "°E (GPS Off)";
+            drawScene();
+          },
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+        );
+      } else {
+        st.innerText = "GPS not supported on device";
+      }
+    }
+
+    function setSeason(s) {
+      seasonMode = s;
+      document.getElementById('seaToday').className  = (s === 'today')  ? 's-btn active' : 's-btn';
+      document.getElementById('seaWinter').className = (s === 'winter') ? 's-btn active' : 's-btn';
+      document.getElementById('seaSummer').className = (s === 'summer') ? 's-btn active' : 's-btn';
+      drawScene();
+    }
+
+    function getDayOfYear() {
+      if (seasonMode === 'winter') return 355; // Dec 21
+      if (seasonMode === 'summer') return 172; // Jun 21
+      var now = new Date();
+      var start = new Date(now.getFullYear(), 0, 0);
+      return Math.floor((now - start) / 86400000);
+    }
+
+    function getSolarAngles(latitude, minsFromMidnight, doy) {
+      var rad = Math.PI / 180;
+      var deg = 180 / Math.PI;
+      var decl = 23.44 * Math.sin(rad * ((360 / 365) * (doy - 81)));
+      var solarHr = minsFromMidnight / 60;
+      var hourAngle = 15 * (solarHr - 12);
+
+      var sinEl = Math.sin(latitude * rad) * Math.sin(decl * rad) +
+                  Math.cos(latitude * rad) * Math.cos(decl * rad) * Math.cos(hourAngle * rad);
+      sinEl = Math.max(-1, Math.min(1, sinEl));
+      var el = Math.asin(sinEl) * deg;
+
+      var cosAz = (Math.sin(decl * rad) - Math.sin(el * rad) * Math.sin(latitude * rad)) /
+                  (Math.cos(el * rad) * Math.cos(latitude * rad));
+      cosAz = Math.max(-1, Math.min(1, cosAz));
+      var az = Math.acos(cosAz) * deg;
+      if (hourAngle > 0) az = 360 - az;
+
+      return { el: el, az: az };
+    }
+
+    function formatClock(mins) {
+      var h = Math.floor(mins / 60);
+      var m = mins % 60;
+      var ap = h >= 12 ? 'PM' : 'AM';
+      var dh = h % 12;
+      if (dh === 0) dh = 12;
+      return dh + ':' + (m < 10 ? '0' + m : m) + ' ' + ap;
+    }
+
+    // Evaluates shadow from all 4 perimeter sides (N, S, E, W) on the 5m x 5m zone
+    function evaluateShadows(sun, hN, hS, hE, hW, px, py) {
+      if (sun.el <= 2) {
+        return { shaded: true, reason: "Sun below horizon", sNorth: 5, sSouth: 5, sEast: 5, sWest: 5, maxReach: 99 };
+      }
+      var rad = Math.PI / 180;
+      var tanEl = Math.tan(sun.el * rad);
+      var sunDirX = Math.sin(sun.az * rad);
+      var sunDirY = -Math.cos(sun.az * rad); // North = -Y, South = +Y
+
+      // Shadow direction unit vector is (-sunDirX, -sunDirY)
+      var shDirX = -sunDirX;
+      var shDirY = -sunDirY;
+
+      // Shadow intrusion depths (in meters, 0 to 5m) from each boundary of the 5m x 5m box
+      var sNorth = (shDirY > 0 && hN > 0) ? Math.min(5, (hN / tanEl) * shDirY) : 0; // casts Southward (+Y) from Y = -2.5
+      var sSouth = (shDirY < 0 && hS > 0) ? Math.min(5, (hS / tanEl) * Math.abs(shDirY)) : 0; // casts Northward (-Y) from Y = +2.5
+      var sEast  = (shDirX < 0 && hE > 0) ? Math.min(5, (hE / tanEl) * Math.abs(shDirX)) : 0; // casts Westward (-X) from X = +2.5
+      var sWest  = (shDirX > 0 && hW > 0) ? Math.min(5, (hW / tanEl) * shDirX) : 0; // casts Eastward (+X) from X = -2.5
+
+      var reasons = [];
+      if (sNorth > 0 && py <= (-2.5 + sNorth)) reasons.push("North Wall");
+      if (sSouth > 0 && py >= (2.5 - sSouth))  reasons.push("South Wall");
+      if (sEast  > 0 && px >= (2.5 - sEast))   reasons.push("East Building");
+      if (sWest  > 0 && px <= (-2.5 + sWest))  reasons.push("West Building");
+
+      var maxH = Math.max(hN, hS, hE, hW);
+      var maxReach = maxH / tanEl;
+
+      return {
+        shaded: reasons.length > 0,
+        reason: reasons.join(" + "),
+        sNorth: sNorth,
+        sSouth: sSouth,
+        sEast: sEast,
+        sWest: sWest,
+        maxReach: maxReach
+      };
+    }
+
+    function drawScene() {
+      var canvas = document.getElementById('surveyCanvas');
+      var ctx = canvas.getContext('2d');
+      var W = canvas.width;
+      var H = canvas.height;
+      var cx = W / 2;
+      var cy = H / 2 + 12;
+
+      var mins = parseInt(document.getElementById('timeSlider').value, 10);
+      var hN = parseFloat(document.getElementById('hNorth').value) || 0;
+      var hS = parseFloat(document.getElementById('hSouth').value) || 0;
+      var hE = parseFloat(document.getElementById('hEast').value) || 0;
+      var hW = parseFloat(document.getElementById('hWest').value) || 0;
+      var doy = getDayOfYear();
+
+      document.getElementById('timeDisplay').innerText = formatClock(mins);
+      document.getElementById('pinOffsetTag').innerText =
+        "Pin: (" + (pinX >= 0 ? "+" : "") + pinX.toFixed(1) + "m, " + (pinY >= 0 ? "+" : "") + pinY.toFixed(1) + "m)";
+
+      var sun = getSolarAngles(lat, mins, doy);
+      document.getElementById('sunAngles').innerText =
+        "Az: " + Math.round(sun.az) + "° | El: " + Math.max(0, Math.round(sun.el)) + "°";
+
+      // Clear Canvas
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#050914";
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer Compass & Sun Orbit Ring
+      var orbitR = 122;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Compass Cardinal Labels
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "bold 11px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("N (0°)", cx, cy - orbitR - 6);
+      ctx.fillText("S (180°)", cx, cy + orbitR + 14);
+      ctx.fillText("E", cx + orbitR + 12, cy + 4);
+      ctx.fillText("W", cx - orbitR - 12, cy + 4);
+
+      // Draw Full-Day Sun Orbit Arc (Sunrise to Sunset)
+      ctx.strokeStyle = "#f59e0b";
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      var started = false;
+      for (var t = 360; t <= 1110; t += 15) {
+        var pt = getSolarAngles(lat, t, doy);
+        if (pt.el > 0) {
+          var r = orbitR * (1 - (pt.el / 115));
+          var sx = cx + r * Math.sin(pt.az * Math.PI / 180);
+          var sy = cy - r * Math.cos(pt.az * Math.PI / 180);
+          if (!started) { ctx.moveTo(sx, sy); started = true; }
+          else { ctx.lineTo(sx, sy); }
+        }
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw 5m x 5m Target Survey Square (Scale: 1 meter = 30 pixels -> 5m = 150px)
+      var pxPerM = 30;
+      var boxPx = 5 * pxPerM; // 150px
+      var leftX = cx - boxPx / 2;
+      var topY  = cy - boxPx / 2;
+
+      // Rooftop Base Fill
+      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+      ctx.fillRect(leftX, topY, boxPx, boxPx);
+
+      // 1-Meter Sub-Grid Lines
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+      ctx.lineWidth = 1;
+      for (var i = 1; i < 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(leftX + i * pxPerM, topY);
+        ctx.lineTo(leftX + i * pxPerM, topY + boxPx);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(leftX, topY + i * pxPerM);
+        ctx.lineTo(leftX + boxPx, topY + i * pxPerM);
+        ctx.stroke();
+      }
+
+      // Compute & Render Projected Shadows inside 5m x 5m Zone
+      var sh = evaluateShadows(sun, hN, hS, hE, hW, pinX, pinY);
+      document.getElementById('maxShadowInfo').innerText =
+        "Max Shadow: " + (sh.maxReach > 25 ? ">25" : sh.maxReach.toFixed(2)) + " m";
+
+      ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
+      if (sh.sNorth > 0) ctx.fillRect(leftX, topY, boxPx, sh.sNorth * pxPerM);
+      if (sh.sSouth > 0) ctx.fillRect(leftX, topY + boxPx - (sh.sSouth * pxPerM), boxPx, sh.sSouth * pxPerM);
+      if (sh.sEast  > 0) ctx.fillRect(leftX + boxPx - (sh.sEast * pxPerM), topY, sh.sEast * pxPerM, boxPx);
+      if (sh.sWest  > 0) ctx.fillRect(leftX, topY, sh.sWest * pxPerM, boxPx);
+
+      // Draw 5m Perimeter Border & Obstacle Wall Indicators
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(left
