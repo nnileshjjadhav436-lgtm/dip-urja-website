@@ -4,82 +4,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DIP URJA Solar Analysis</title>
+<title>DIP URJA - Live Solar Shadow Simulator</title>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f6f8;color:#273445;
+body{margin:0;background:#f2f5f5;color:#263b45;
 font-family:Arial,sans-serif}
-header{background:#fff;padding:17px 24px;
+
+header{background:#103d38;color:white;padding:16px 20px;
 display:flex;justify-content:space-between;align-items:center;
-border-bottom:1px solid #ddd}
-.brand{font-size:22px;font-weight:800;color:#14845f}
-.sub{font-size:12px;color:#75818e;margin-top:5px}
-button{border:0;padding:10px 14px;border-radius:7px;
-background:#168b62;color:white;cursor:pointer;font-weight:600}
-button.secondary{background:#edf3f0;color:#247c5c}
-button.active{background:#125f48;color:white}
-input,select{padding:9px;border:1px solid #dce2e7;
-border-radius:6px;background:white;width:100%}
-label{font-size:12px;color:#647382;display:block;margin-bottom:6px}
-nav{display:flex;gap:10px;flex-wrap:wrap;padding:13px 22px;
-background:#fff;border-bottom:1px solid #e3e7eb}
-nav button{background:#f2f5f4;color:#53665e;font-size:12px}
-.container{padding:18px;max-width:1500px;margin:auto}
-h3{font-size:16px;margin:0 0 12px}
-h4{margin:0 0 8px;font-size:14px}
-.grid{display:grid;grid-template-columns:1fr 310px;gap:16px}
-.card{background:white;border:1px solid #e6eaed;
-border-radius:11px;padding:15px;margin-bottom:15px}
-.mapbox{height:450px;position:relative;border-radius:9px;
-overflow:hidden}
-#map{height:100%;width:100%}
-.maplegend{position:absolute;z-index:500;bottom:15px;left:12px;
-background:#fff;padding:12px;border-radius:8px;
-font-size:11px;box-shadow:0 2px 8px #0002}
-.dot{display:inline-block;width:9px;height:9px;
-border-radius:50%;margin-right:6px}
-.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.metric{background:#f7f9fa;padding:13px;border-radius:9px}
-.metric strong{font-size:24px;color:#19845f;display:block}
-.metric small{color:#7b8791}
-.metric span{font-size:11px;color:#6d7983}
-.controls{display:grid;grid-template-columns:repeat(4,1fr);
+flex-wrap:wrap;gap:10px}
+
+.brand{font-size:22px;font-weight:bold;color:#64e0ad}
+.subtitle{font-size:12px;margin-top:5px;color:#d2e9df}
+
+button{border:0;border-radius:6px;padding:11px 15px;
+background:#15966b;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#e7f2ec;color:#176d50}
+
+nav{background:white;padding:12px;display:flex;gap:9px;
+flex-wrap:wrap;border-bottom:1px solid #ddd}
+
+nav button{background:#edf3f0;color:#42675a;font-size:12px}
+
+.container{max-width:1500px;margin:auto;padding:16px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;
+gap:15px}
+
+.card{background:white;padding:15px;border-radius:10px;
+margin-bottom:15px;border:1px solid #e5ebea}
+
+h3{font-size:16px;margin:0 0 13px}
+
+#map{height:570px;width:100%;border-radius:9px;
+z-index:1}
+
+.controls{display:grid;grid-template-columns:repeat(3,1fr);
 gap:12px;margin-top:15px}
-.control{min-width:0}
-.range{display:flex;gap:10px;align-items:center}
+
+label{display:block;font-size:12px;color:#63766f;margin-bottom:6px}
+
+input,select{width:100%;padding:10px;border:1px solid #dce4e0;
+border-radius:6px;background:white}
+
+.range{display:flex;align-items:center;gap:10px}
 .range input{padding:0}
-#roof{width:100%;height:330px;background:#e8e9e4;
-border-radius:9px}
-.legendbar{height:12px;border-radius:10px;
-background:linear-gradient(90deg,#dc6245,#e9a343,#f1dc64,#75bb72,#287aaf)}
-.comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.option{border:1px solid #ddd;border-radius:9px;padding:13px}
-.option.selected{border:2px solid #23956c;background:#f5fbf8}
-table{width:100%;border-collapse:collapse;font-size:12px}
-td,th{text-align:left;padding:10px;border-bottom:1px solid #eee}
-footer{text-align:center;padding:20px;color:#7c8b96;font-size:12px}
-@media(max-width:800px){
- .grid{grid-template-columns:1fr}
- .controls{grid-template-columns:repeat(2,1fr)}
- header{padding:13px}
- .container{padding:10px}
- .mapbox{height:350px}
+
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.metric{padding:14px;background:#f1f7f3;border-radius:8px}
+.metric strong{font-size:23px;color:#15865d;display:block}
+.metric small{font-size:11px;color:#64756c}
+
+#status{font-size:12px;color:#63776e;line-height:1.7}
+
+.legend{background:white;padding:10px;border-radius:7px;
+font-size:11px;line-height:1.9;box-shadow:0 2px 8px #0002}
+
+footer{text-align:center;padding:18px;color:#75857d;font-size:12px}
+
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ #map{height:440px}
 }
-@media(max-width:430px){
+@media(max-width:500px){
  .controls{grid-template-columns:1fr 1fr}
- .metrics{grid-template-columns:1fr 1fr}
- nav{padding:8px}
-}
-@media print{
- nav,button{display:none!important}
- body{background:white}
- .container{max-width:none}
+ #map{height:390px}
+ .brand{font-size:18px}
 }
 </style>
 </head>
@@ -89,190 +87,173 @@ footer{text-align:center;padding:20px;color:#7c8b96;font-size:12px}
 <header>
  <div>
   <div class="brand">DIP URJA POWER SOLUTIONS</div>
-  <div class="sub">SOLAR SHADING & PRODUCTION ANALYSIS</div>
+  <div class="subtitle">REAL SATELLITE SOLAR SHADOW ANALYSIS</div>
  </div>
- <button onclick="getGPS()">📍 Locate Site</button>
+ <button onclick="getGPS()">📍 MY LOCATION</button>
 </header>
 
 <nav>
- <button class="active">☀ Shade Sources</button>
- <button onclick="showSection('solar')">Solar Access</button>
- <button onclick="showSection('roofplan')">Roof Plans</button>
- <button onclick="showSection('monthly')">Monthly Output</button>
- <button onclick="showSection('production')">Production Estimate</button>
+ <button onclick="loadBuildings()">🏢 LOAD REAL BUILDINGS</button>
+ <button onclick="updateSun()">☀️ UPDATE SUN</button>
+ <button onclick="startAnimation()">▶ PLAY SUN PATH</button>
+ <button class="secondary" onclick="stopAnimation()">⏸ PAUSE</button>
+ <button class="secondary" onclick="window.print()">PRINT REPORT</button>
 </nav>
 
 <div class="container">
+<div class="layout">
 
-<div class="grid">
-
-<div>
+<main>
 
 <div class="card">
- <h3>Site Location & Rooftop Analysis</h3>
- <div id="map" class="mapbox">
-  <div class="maplegend">
-   <b>SHADE SOURCES</b><br><br>
-   🌳 Trees / vegetation<br>
-   🏢 Nearby buildings<br>
-   ☀ Solar direction<br>
-   <span style="color:#e49a31">●</span> Roof access overlay
-  </div>
+ <h3>Satellite Map – Actual Surrounding Buildings</h3>
+ <div id="map"></div>
+
+ <div style="margin-top:12px" class="legend">
+  <b>MAP LEGEND</b><br>
+  🟧 Building outlines<br>
+  <span style="color:#655a78">■</span> Calculated building shadows<br>
+  🟦 Selected solar installation location<br>
+  ☀️ Sun position / direction<br>
+  <span style="color:#229b63">■</span> Solar panel area
  </div>
 
- <div class="controls">
-  <div class="control">
-   <label>Latitude</label>
-   <input id="lat" type="number" step="any" value="20.0059">
-  </div>
-  <div class="control">
-   <label>Longitude</label>
-   <input id="lon" type="number" step="any" value="73.7897">
-  </div>
-  <div class="control">
-   <label>Building height (m)</label>
-   <input id="height" type="number" value="15">
-  </div>
-  <div class="control">
-   <label>Roof area (m²)</label>
-   <input id="area" type="number" value="250">
-  </div>
- </div>
-
- <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-  <button onclick="updateSite()">Update Site</button>
-  <button class="secondary" onclick="loadBuildings()">Load Nearby Buildings</button>
- </div>
- <p id="mapstatus" style="font-size:12px;color:#687985">
-  Select a point on the map or use GPS.
- </p>
+ <p id="status">Select your installation building using the map.</p>
 </div>
 
-<div class="card" id="roofplan">
- <h3>Rooftop Solar Panel Layout & Shade Map</h3>
-
- <canvas id="roof" width="900" height="430"></canvas>
-
- <div style="margin-top:12px">
-  <label>Roof solar access intensity</label>
-  <div class="legendbar"></div>
-  <div style="display:flex;justify-content:space-between;font-size:11px">
-   <span>High shading</span>
-   <span>Moderate</span>
-   <span>Good access</span>
-  </div>
- </div>
+<div class="card">
+ <h3>Solar Installation Parameters</h3>
 
  <div class="controls">
-  <div class="control">
-   <label>Panel rows</label>
+  <div>
+   <label>Building Height (m)</label>
+   <input id="height" type="number" value="15" min="1">
+  </div>
+
+  <div>
+   <label>Panel Rows</label>
    <input id="rows" type="number" value="4" min="1">
   </div>
-  <div class="control">
-   <label>Panels per row</label>
+
+  <div>
+   <label>Panels Per Row</label>
    <input id="cols" type="number" value="5" min="1">
   </div>
-  <div class="control">
-   <label>Panel wattage</label>
+
+  <div>
+   <label>Panel Wattage</label>
    <input id="watt" type="number" value="550">
   </div>
-  <div class="control">
-   <label>Panel tilt (degrees)</label>
-   <input id="tilt" type="number" value="20">
+
+  <div>
+   <label>Building height if missing (m)</label>
+   <input id="defaultHeight" type="number" value="9">
+  </div>
+
+  <div>
+   <label>Shadow search radius (m)</label>
+   <select id="radius">
+    <option value="200">200 metres</option>
+    <option value="350" selected>350 metres</option>
+    <option value="500">500 metres</option>
+    <option value="750">750 metres</option>
+   </select>
   </div>
  </div>
 
- <button style="margin-top:12px" onclick="calculate()">
-  GENERATE SOLAR LAYOUT
- </button>
-</div>
-
-<div class="card" id="monthly">
- <h3>Monthly Solar Production</h3>
- <canvas id="chart" height="110"></canvas>
+ <br>
+ <button onclick="placeSolar()">PLACE SOLAR PANEL ARRAY</button>
+ <button class="secondary" onclick="loadBuildings()">REFRESH BUILDINGS</button>
 </div>
 
 <div class="card">
- <h3>Layout Comparison</h3>
- <div class="comparison">
-  <div class="option selected">
-   <b>OPTION A</b>
-   <p id="optionA">Recommended layout</p>
-   <strong id="energyA">-- kWh</strong>
-   <p id="accessA">--% Access</p>
+ <h3>Time-wise Sun Movement</h3>
+
+ <label>Analysis Date</label>
+ <input id="date" type="date">
+
+ <br><br>
+
+ <label>Move Sun – 6 AM to 6 PM</label>
+ <div class="range">
+  <input type="range" id="time" min="6" max="18"
+   step="0.1" value="12">
+  <b id="clock">12:00 PM</b>
+ </div>
+
+ <br>
+
+ <button onclick="setTime(8)">8 AM</button>
+ <button onclick="setTime(10)">10 AM</button>
+ <button onclick="setTime(12)">12 PM</button>
+ <button onclick="setTime(14)">2 PM</button>
+ <button onclick="setTime(16)">4 PM</button>
+
+ <div class="metrics" style="margin-top:15px">
+  <div class="metric">
+   <strong id="alt">--</strong>
+   <small>Sun Altitude</small>
   </div>
-  <div class="option">
-   <b>OPTION B</b>
-   <p>Reduced panel layout</p>
-   <strong id="energyB">-- kWh</strong>
-   <p id="accessB">Alternative layout</p>
+  <div class="metric">
+   <strong id="az">--</strong>
+   <small>Sun Azimuth</small>
+  </div>
+  <div class="metric">
+   <strong id="sunrise">--</strong>
+   <small>Sunrise</small>
+  </div>
+  <div class="metric">
+   <strong id="sunset">--</strong>
+   <small>Sunset</small>
   </div>
  </div>
 </div>
 
-</div>
+</main>
 
 <aside>
 
-<div class="card" id="solar">
- <h3>Solar Access</h3>
- <div class="metrics">
-  <div class="metric">
-   <strong id="access">--%</strong>
-   <small>Solar access</small>
-  </div>
-  <div class="metric">
-   <strong id="capacity">--</strong>
-   <small>System kW</small>
-  </div>
- </div>
- <p style="font-size:12px;color:#71808b">
-  Preliminary model estimate, not a measured irradiance value.
- </p>
-</div>
-
-<div class="card" id="production">
- <h3>Production Estimate</h3>
+<div class="card">
+ <h3>Solar Access Analysis</h3>
  <div class="metric">
-  <strong id="annual">--</strong>
-  <small>Annual energy kWh</small>
+  <strong id="access">--%</strong>
+  <small>Estimated unobstructed time at selected point</small>
  </div>
  <br>
- <table>
-  <tr><td>Specific Yield</td><td id="yield">--</td></tr>
-  <tr><td>Performance Ratio</td><td>80%</td></tr>
-  <tr><td>Daily Output</td><td id="daily">--</td></tr>
-  <tr><td>Panel Count</td><td id="count">--</td></tr>
- </table>
-</div>
-
-<div class="card">
- <h3>Sun Movement</h3>
- <label>Analysis Date</label>
- <input type="date" id="date">
- <br><br>
- <label>Simulation Time</label>
- <div class="range">
-  <input type="range" min="6" max="18" step=".25"
-   id="time" value="12" oninput="sunAnalysis()">
-  <b id="timevalue">12:00</b>
+ <div class="metric">
+  <strong id="capacity">-- kW</strong>
+  <small>Proposed solar capacity</small>
  </div>
- <p id="suninfo" style="font-size:12px;line-height:1.8">
-  Sun information
- </p>
- <button onclick="startSun()">▶ PLAY</button>
- <button class="secondary" onclick="stopSun()">PAUSE</button>
+ <br>
+ <div class="metric">
+  <strong id="panelcount">--</strong>
+  <small>Total solar panels</small>
+ </div>
 </div>
 
 <div class="card">
- <h3>Site Survey</h3>
- <label>Customer / Project Name</label>
- <input id="customer" placeholder="Enter customer name">
- <br><br>
- <label>Survey Engineer</label>
- <input id="engineer" placeholder="Engineer name">
- <br><br>
- <button onclick="window.print()">PRINT SURVEY REPORT</button>
+ <h3>Shadow Information</h3>
+ <div id="shadowinfo" style="font-size:13px;line-height:2">
+  Waiting for sun calculation...
+ </div>
+</div>
+
+<div class="card">
+ <h3>Selected Site</h3>
+ <div id="siteinfo" style="font-size:12px;line-height:2">
+  Nashik default location
+ </div>
+</div>
+
+<div class="card">
+ <h3>Annual Production Estimate</h3>
+ <div class="metric">
+  <strong id="annual">-- kWh</strong>
+  <small>Preliminary estimated generation</small>
+ </div>
+ <p style="font-size:11px;color:#78877f">
+  Indicative planning estimate, not a bankable energy simulation.
+ </p>
 </div>
 
 </aside>
@@ -281,14 +262,19 @@ footer{text-align:center;padding:20px;color:#7c8b96;font-size:12px}
 
 <footer>
 DIP URJA POWER SOLUTIONS | NASHIK<br>
-Solar Survey • Design • Installation • Maintenance
+Solar Survey • Solar Design • Installation • AMC
 </footer>
 
 <script>
 
-// SATELLITE MAP WITHOUT API TOKEN
+// ======================================
+// 1. INITIALISE SATELLITE MAP
+// ======================================
 
-const map=L.map('map').setView([20.0059,73.7897],19);
+let lat=20.0059;
+let lon=73.7897;
+
+const map=L.map('map').setView([lat,lon],19);
 
 L.tileLayer(
 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -297,335 +283,518 @@ L.tileLayer(
  attribution:'Tiles © Esri'
 }).addTo(map);
 
-let site=L.marker([20.0059,73.7897]).addTo(map);
-let roofRect=null;
-let buildingLayer=null;
-let monthlyChart=null;
+// MAP OBJECTS
+
+let siteMarker=null;
+let buildings=[];
+let shadowLayers=[];
+let panelLayers=[];
+let sunMarker=null;
+let sunLine=null;
+let sunPath=null;
 let timer=null;
 
-map.on('click',e=>{
- document.getElementById('lat').value=e.latlng.lat;
- document.getElementById('lon').value=e.latlng.lng;
- updateSite();
+// ======================================
+// 2. SELECT INSTALLATION BUILDING
+// ======================================
+
+function setSite(a,b){
+
+ lat=a;
+ lon=b;
+
+ if(siteMarker)map.removeLayer(siteMarker);
+
+ siteMarker=L.marker([lat,lon]).addTo(map)
+ .bindPopup('DIP URJA – Solar Installation Site')
+ .openPopup();
+
+ document.getElementById('siteinfo').innerHTML=
+ 'Latitude: '+lat.toFixed(6)+'<br>'+
+ 'Longitude: '+lon.toFixed(6);
+
+ map.setView([lat,lon],19);
+}
+
+map.on('click',function(e){
+ setSite(e.latlng.lat,e.latlng.lng);
 });
 
-function updateSite(){
- let lat=+document.getElementById('lat').value;
- let lon=+document.getElementById('lon').value;
-
- if(!Number.isFinite(lat)||!Number.isFinite(lon)||
- lat < -90||lat > 90||lon < -180||lon > 180){
-  alert('Enter valid coordinates');
-  return;
- }
-
- site.setLatLng([lat,lon]);
- map.flyTo([lat,lon],19);
- drawRoofBoundary();
- sunAnalysis();
-}
+// GPS
 
 function getGPS(){
+
  if(!navigator.geolocation){
-  alert('GPS not supported');
+  alert('GPS not available');
   return;
  }
+
  navigator.geolocation.getCurrentPosition(p=>{
-  document.getElementById('lat').value=p.coords.latitude;
-  document.getElementById('lon').value=p.coords.longitude;
-  updateSite();
- },()=>alert('Allow GPS permission in browser.'));
+  setSite(p.coords.latitude,p.coords.longitude);
+  loadBuildings();
+ },()=>{
+  alert('Please allow location permission.');
+ });
 }
 
-// ROOF BOUNDARY
-function drawRoofBoundary(){
- if(roofRect)map.removeLayer(roofRect);
+// ======================================
+// 3. GET REAL BUILDING FOOTPRINTS
+// ======================================
 
- let lat=+document.getElementById('lat').value;
- let lon=+document.getElementById('lon').value;
- let area=+document.getElementById('area').value;
+async function loadBuildings(){
 
- let side=Math.sqrt(area);
- let dy=side/111320;
- let dx=side/(111320*Math.cos(lat*Math.PI/180));
+ document.getElementById('status').innerText=
+ 'Downloading surrounding building footprints...';
 
- roofRect=L.polygon([
-  [lat-dy/2,lon-dx/2],
-  [lat-dy/2,lon+dx/2],
-  [lat+dy/2,lon+dx/2],
-  [lat+dy/2,lon-dx/2]
- ],{
-  color:'#f5b536',
+ const radius=+document.getElementById('radius').value;
+
+ const query=`
+ [out:json][timeout:40];
+ (
+ way["building"](around:${radius},${lat},${lon});
+ );
+ out body geom;
+ `;
+
+ const endpoints=[
+ 'https://overpass-api.de/api/interpreter',
+ 'https://overpass.kumi.systems/api/interpreter'
+ ];
+
+ let data=null;
+
+ for(const url of endpoints){
+  try{
+   const response=await fetch(url,{
+    method:'POST',
+    body:query
+   });
+   if(!response.ok)continue;
+   data=await response.json();
+   break;
+  }catch(e){}
+ }
+
+ if(!data){
+  document.getElementById('status').innerText=
+  'Building service unavailable. Try again later.';
+  return;
+ }
+
+ // Remove old outlines
+ buildings.forEach(b=>{
+  if(b.layer)map.removeLayer(b.layer);
+ });
+
+ buildings=[];
+
+ data.elements.forEach(item=>{
+
+  if(!item.geometry || item.geometry.length<3)return;
+
+  let points=item.geometry.map(p=>[p.lat,p.lon]);
+
+  let tags=item.tags||{};
+
+  let height=0;
+
+  if(tags.height){
+   height=parseFloat(tags.height);
+  }
+
+  if(!height && tags['building:levels']){
+   height=parseFloat(tags['building:levels'])*3;
+  }
+
+  // Use editable default estimate if no height exists
+  if(!Number.isFinite(height)||height<=0){
+   height=+document.getElementById('defaultHeight').value;
+  }
+
+  let polygon=L.polygon(points,{
+   color:'#f2a43c',
+   weight:2,
+   fillColor:'#e5a45a',
+   fillOpacity:.12
+  }).addTo(map);
+
+  polygon.bindPopup(
+   '<b>Building</b><br>'+
+   'Estimated height: '+height+' m<br>'+
+   'OSM ID: '+item.id
+  );
+
+  buildings.push({
+   points:points,
+   height:height,
+   layer:polygon,
+   id:item.id
+  });
+
+ });
+
+ document.getElementById('status').innerText=
+ buildings.length+' real building footprints loaded. '+
+ 'Missing heights use your default estimate.';
+
+ updateSun();
+}
+
+// ======================================
+// 4. COORDINATE CONVERSION
+// ======================================
+
+// Translate a geographic point by metres east and north
+
+function movePoint(p,east,north){
+
+ const newLat=p[0]+north/111320;
+
+ const newLon=p[1]+east/
+ (111320*Math.cos(p[0]*Math.PI/180));
+
+ return [newLat,newLon];
+}
+
+// ======================================
+// 5. SHADOW CALCULATION
+// ======================================
+
+function calculateShadow(building,sun){
+
+ if(sun.altitude<=0)return [];
+
+ // SunCalc azimuth converted to compass bearing
+ const bearing=(sun.azimuth*180/Math.PI+180)%360;
+
+ // Shadow is opposite to sun direction
+ const shadowBearing=(bearing+180)%360;
+
+ const altitude=sun.altitude;
+
+ // Geometrical shadow length
+ let distance=building.height/Math.tan(altitude);
+
+ // Limit displayed length to avoid excessive map coverage
+ distance=Math.min(distance,500);
+
+ const angle=shadowBearing*Math.PI/180;
+
+ const east=distance*Math.sin(angle);
+ const north=distance*Math.cos(angle);
+
+ return building.points.map(p=>
+  movePoint(p,east,north)
+ );
+}
+
+// ======================================
+// 6. SUN MARKER AND SUN PATH
+// ======================================
+
+const sunIcon=L.divIcon({
+ html:'<div style="font-size:34px;filter:drop-shadow(0 2px 3px #333)">☀️</div>',
+ className:'',
+ iconSize:[40,40],
+ iconAnchor:[20,20]
+});
+
+function showSunPath(){
+
+ if(sunPath)map.removeLayer(sunPath);
+
+ // Compass-direction positions through the day.
+ // These are map projections of the Sun's azimuth,
+ // not the Sun's physical sky trajectory.
+
+ let positions=[];
+
+ for(let h=6;h<=18;h+=.5){
+
+  const date=new Date(
+   document.getElementById('date').value+'T00:00:00'
+  );
+
+  date.setHours(Math.floor(h),(h%1)*60);
+
+  const s=SunCalc.getPosition(date,lat,lon);
+
+  if(s.altitude<=0)continue;
+
+  let bearing=(s.azimuth*180/Math.PI+180)%360;
+  let rad=bearing*Math.PI/180;
+
+  positions.push(movePoint(
+   [lat,lon],
+   100*Math.sin(rad),
+   100*Math.cos(rad)
+  ));
+ }
+
+ sunPath=L.polyline(positions,{
+  color:'#ffb52e',
   weight:3,
-  fillColor:'#f5b536',
-  fillOpacity:.3
+  dashArray:'5,7'
  }).addTo(map);
 }
 
-// LOAD OPENSTREETMAP BUILDING FOOTPRINTS
-async function loadBuildings(){
- let lat=+document.getElementById('lat').value;
- let lon=+document.getElementById('lon').value;
+// ======================================
+// 7. UPDATE ALL SHADOWS WITH SUN
+// ======================================
 
- document.getElementById('mapstatus').innerText=
- 'Searching nearby OpenStreetMap building data...';
+function updateSun(){
 
- let query=`[out:json][timeout:20];
- (
- way["building"](around:150,${lat},${lon});
- );
- out body geom;`;
+ const hour=+document.getElementById('time').value;
 
- try{
-  let response=await fetch(
-   'https://overpass-api.de/api/interpreter',
-   {method:'POST',body:query}
-  );
-
-  if(!response.ok)throw new Error('Overpass unavailable');
-
-  let data=await response.json();
-
-  if(buildingLayer)map.removeLayer(buildingLayer);
-
-  buildingLayer=L.geoJSON(data,{
-   style:feature=>({
-    color:'#f1a73c',
-    weight:2,
-    fillColor:'#8c9ca7',
-    fillOpacity:.35
-   }),
-   onEachFeature:(f,l)=>{
-    let tags=f.properties.tags||{};
-    l.bindPopup(
-     'Building<br>Height: '+
-     (tags.height||tags['building:levels']||'Unknown')
-    );
-   }
-  }).addTo(map);
-
-  document.getElementById('mapstatus').innerText=
-   data.elements.length+' building features loaded. '+
-   'Height information may be missing.';
-
- }catch(e){
-  document.getElementById('mapstatus').innerText=
-   'Building data unavailable. Check internet or try again.';
- }
-}
-
-// SUN POSITION
-function sunAnalysis(){
- let lat=+document.getElementById('lat').value;
- let lon=+document.getElementById('lon').value;
-
- let date=new Date(
+ const date=new Date(
   document.getElementById('date').value+'T00:00:00'
  );
 
- let hour=+document.getElementById('time').value;
- date.setHours(Math.floor(hour),Math.round(hour%1*60));
+ date.setHours(Math.floor(hour),(hour%1)*60);
 
- let sun=SunCalc.getPosition(date,lat,lon);
- let alt=sun.altitude*180/Math.PI;
- let az=(sun.azimuth*180/Math.PI+180)%360;
+ const sun=SunCalc.getPosition(date,lat,lon);
 
- let timeText=date.toLocaleTimeString('en-IN',{
+ const altitude=sun.altitude*180/Math.PI;
+
+ const azimuth=(sun.azimuth*180/Math.PI+180)%360;
+
+ const shadowDirection=(azimuth+180)%360;
+
+ const time=date.toLocaleTimeString('en-IN',{
+  hour:'2-digit',
+  minute:'2-digit'
+ });
+
+ document.getElementById('clock').innerText=time;
+
+ document.getElementById('alt').innerText=
+ altitude.toFixed(1)+'°';
+
+ document.getElementById('az').innerText=
+ azimuth.toFixed(1)+'°';
+
+ const times=SunCalc.getTimes(date,lat,lon);
+
+ document.getElementById('sunrise').innerText=
+ times.sunrise.toLocaleTimeString('en-IN',{
   hour:'2-digit',minute:'2-digit'
  });
 
- document.getElementById('timevalue').innerText=timeText;
+ document.getElementById('sunset').innerText=
+ times.sunset.toLocaleTimeString('en-IN',{
+  hour:'2-digit',minute:'2-digit'
+ });
 
- document.getElementById('suninfo').innerHTML=
- 'Sun altitude: <b>'+alt.toFixed(1)+'°</b><br>'+
- 'Sun direction: <b>'+az.toFixed(1)+'°</b><br>'+
- 'Shadow direction: <b>'+((az+180)%360).toFixed(1)+'°</b><br>'+
- 'Date: '+date.toLocaleDateString();
+ // REMOVE OLD SHADOWS
 
- drawRoof();
+ shadowLayers.forEach(s=>map.removeLayer(s));
+ shadowLayers=[];
+
+ // DRAW NEW SHADOWS
+
+ if(altitude>0){
+
+  buildings.forEach(building=>{
+
+   const polygon=calculateShadow(building,sun);
+
+   if(polygon.length<3)return;
+
+   const shadow=L.polygon(polygon,{
+    color:'#463957',
+    weight:1,
+    fillColor:'#463957',
+    fillOpacity:.48
+   }).addTo(map);
+
+   shadow.bindPopup(
+    'Calculated building shadow<br>'+
+    'Building height: '+building.height+' m<br>'+
+    'Estimated length: '+
+    (building.height/Math.tan(sun.altitude)).toFixed(1)+' m'
+   );
+
+   shadowLayers.push(shadow);
+  });
+ }
+
+ // SUN EMOJI POSITION
+
+ const bearing=azimuth*Math.PI/180;
+
+ const sunPosition=movePoint(
+  [lat,lon],
+  150*Math.sin(bearing),
+  150*Math.cos(bearing)
+ );
+
+ if(sunMarker)map.removeLayer(sunMarker);
+
+ sunMarker=L.marker(sunPosition,{
+  icon:sunIcon,
+  interactive:true
+ }).addTo(map);
+
+ sunMarker.bindPopup(
+  '☀️ SUN POSITION<br>'+
+  'Time: '+time+'<br>'+
+  'Direction: '+azimuth.toFixed(1)+'°'
+ );
+
+ if(sunLine)map.removeLayer(sunLine);
+
+ sunLine=L.polyline([
+  [lat,lon],
+  sunPosition
+ ],{
+  color:'#ffbd35',
+  weight:3,
+  dashArray:'6,6'
+ }).addTo(map);
+
+ showSunPath();
+
+ // SHADOW INFO
+
+ let average=0;
+
+ if(buildings.length){
+  average=buildings.reduce((sum,b)=>sum+
+  b.height/Math.tan(Math.max(sun.altitude,.01)),0)
+  /buildings.length;
+ }
+
+ document.getElementById('shadowinfo').innerHTML=
+ '☀️ Time: <b>'+time+'</b><br>'+
+ 'Sun altitude: '+altitude.toFixed(1)+'°<br>'+
+ 'Sun direction: '+azimuth.toFixed(1)+'°<br>'+
+ 'Shadow direction: '+shadowDirection.toFixed(1)+'°<br>'+
+ 'Buildings analysed: '+buildings.length+'<br>'+
+ 'Average theoretical shadow length: '+
+ (altitude>0?Math.min(average,500).toFixed(1)+' m':'No direct sun');
+
+ document.getElementById('access').innerText=
+ getAccessEstimate(altitude).toFixed(0)+'%';
+
 }
 
-// ROOFTOP COLOUR MAP AND PANELS
-function drawRoof(){
- let c=document.getElementById('roof');
- let ctx=c.getContext('2d');
+// ======================================
+// 8. SUN ACCESS INDICATOR
+// ======================================
 
- ctx.clearRect(0,0,900,430);
+function getAccessEstimate(altitude){
 
- ctx.fillStyle='#d4d7d2';
- ctx.fillRect(0,0,900,430);
+ if(altitude<=0)return 0;
 
- // Roof
- ctx.fillStyle='#d5b27d';
- ctx.fillRect(95,40,710,340);
+ // This is a solar elevation indicator, NOT
+ // a measured shade-free roof percentage.
+ return Math.min(100,Math.max(0,altitude/70*100));
+}
 
- // Roof boundaries
- ctx.strokeStyle='#fff';
- ctx.lineWidth=8;
- ctx.strokeRect(95,40,710,340);
+// ======================================
+// 9. PANEL LAYOUT
+// ======================================
 
- let rows=Math.max(1,+document.getElementById('rows').value||1);
- let cols=Math.max(1,+document.getElementById('cols').value||1);
+function placeSolar(){
 
- let time=+document.getElementById('time').value;
- let access=estimatedAccess();
+ panelLayers.forEach(p=>map.removeLayer(p));
+ panelLayers=[];
 
- // Heatmap cells
- let cw=710/cols;
- let rh=340/rows;
+ const rows=+document.getElementById('rows').value;
+ const cols=+document.getElementById('cols').value;
+
+ const width=1.15;
+ const length=2.25;
+ const gap=.15;
+
+ const latStep=(length+gap)/111320;
+ const lonStep=(width+gap)/
+ (111320*Math.cos(lat*Math.PI/180));
 
  for(let r=0;r<rows;r++){
-  for(let col=0;col<cols;col++){
+  for(let c=0;c<cols;c++){
 
-   let variation=Math.sin(col*1.8+r*1.3+time*.4)*8;
-   let shade=Math.max(0,Math.min(100,
-    access+variation-5
-   ));
+   const centerLat=lat+(r-rows/2)*latStep;
+   const centerLon=lon+(c-cols/2)*lonStep;
 
-   let color=shade>85?'#65b96c':
-    shade>70?'#d9d45c':
-    shade>50?'#eaa54b':'#d96345';
+   let panel=L.rectangle([
+    [centerLat-latStep/2,centerLon-lonStep/2],
+    [centerLat+latStep/2,centerLon+lonStep/2]
+   ],{
+    color:'#00ffff',
+    weight:2,
+    fillColor:'#164c82',
+    fillOpacity:.85
+   }).addTo(map);
 
-   ctx.fillStyle=color;
-   ctx.globalAlpha=.42;
-   ctx.fillRect(100+col*cw,45+r*rh,cw-3,rh-3);
-   ctx.globalAlpha=1;
-
-   ctx.fillStyle='#153c67';
-   ctx.fillRect(105+col*cw,50+r*rh,cw-13,rh-13);
-
-   ctx.strokeStyle='#8bd8e8';
-   ctx.lineWidth=2;
-   ctx.strokeRect(105+col*cw,50+r*rh,cw-13,rh-13);
+   panelLayers.push(panel);
   }
  }
 
- // Roof equipment
- ctx.fillStyle='#777';
- ctx.fillRect(390,170,80,50);
- ctx.fillRect(540,270,65,35);
-
- ctx.fillStyle='#fff';
- ctx.font='bold 15px Arial';
- ctx.fillText('ROOFTOP SOLAR ARRAY',330,25);
- ctx.fillText('AC',410,200);
-}
-
-// PRELIMINARY ACCESS MODEL
-function estimatedAccess(){
- let hour=+document.getElementById('time').value;
- let lat=+document.getElementById('lat').value;
- let lon=+document.getElementById('lon').value;
- let date=new Date(document.getElementById('date').value+'T00:00:00');
- date.setHours(Math.floor(hour),Math.round(hour%1*60));
-
- let alt=SunCalc.getPosition(date,lat,lon).altitude*180/Math.PI;
- if(alt<=0)return 0;
-
- // Illustrative time-based estimate.
- // Not actual measured roof shading.
- let midday=Math.max(0,100-Math.abs(12-hour)*3.3);
- return Math.min(98,Math.max(45,midday));
-}
-
-// PRODUCTION CALCULATION
-function calculate(){
- let rows=Math.max(1,+document.getElementById('rows').value);
- let cols=Math.max(1,+document.getElementById('cols').value);
- let watt=Math.max(1,+document.getElementById('watt').value);
-
  let count=rows*cols;
- let kw=count*watt/1000;
- let access=estimatedAccess();
+ let capacity=count*(+document.getElementById('watt').value)/1000;
 
- // Preliminary Nashik-specific planning assumption
- let specificYield=1500;
- let annual=kw*specificYield*(access/100);
+ document.getElementById('panelcount').innerText=count;
+ document.getElementById('capacity').innerText=
+ capacity.toFixed(2)+' kW';
 
- document.getElementById('access').innerText=access.toFixed(0)+'%';
- document.getElementById('capacity').innerText=kw.toFixed(2);
- document.getElementById('annual').innerText=Math.round(annual).toLocaleString('en-IN');
- document.getElementById('yield').innerText=specificYield+' kWh/kWp';
- document.getElementById('daily').innerText=Math.round(annual/365)+' kWh';
- document.getElementById('count').innerText=count;
+ document.getElementById('annual').innerText=
+ Math.round(capacity*1500)+' kWh';
 
- document.getElementById('energyA').innerText=
- Math.round(annual).toLocaleString('en-IN')+' kWh';
-
- document.getElementById('accessA').innerText=
- access.toFixed(0)+'% Estimated Access';
-
- document.getElementById('energyB').innerText=
- Math.round(annual*.90).toLocaleString('en-IN')+' kWh';
-
- document.getElementById('accessB').innerText=
- 'Alternative planning scenario';
-
- drawRoof();
- createChart(annual);
- sunAnalysis();
+ updateSun();
 }
 
-// MONTHLY OUTPUT
-function createChart(annual){
- let factors=[.75,.80,1.0,1.08,1.05,.80,.65,.68,.75,.95,.90,.82];
- let months=['Jan','Feb','Mar','Apr','May','Jun',
- 'Jul','Aug','Sep','Oct','Nov','Dec'];
+// ======================================
+// 10. TIME CONTROLS
+// ======================================
 
- let values=factors.map(v=>Math.round(annual*v/
- factors.reduce((a,b)=>a+b,0)));
-
- if(monthlyChart)monthlyChart.destroy();
-
- monthlyChart=new Chart(document.getElementById('chart'),{
-  type:'bar',
-  data:{
-   labels:months,
-   datasets:[{
-    label:'Estimated monthly kWh',
-    data:values,
-    backgroundColor:'#e69b39',
-    borderRadius:5
-   }]
-  },
-  options:{
-   responsive:true,
-   plugins:{legend:{display:false}},
-   scales:{y:{beginAtZero:true}}
-  }
- });
+function setTime(h){
+ document.getElementById('time').value=h;
+ updateSun();
 }
 
-// ANIMATION
-function startSun(){
- stopSun();
+document.getElementById('time').addEventListener('input',updateSun);
+
+function startAnimation(){
+
+ stopAnimation();
+
  timer=setInterval(()=>{
+
   let t=document.getElementById('time');
-  t.value=+t.value+.25;
-  if(+t.value>18)t.value=6;
-  sunAnalysis();
-  drawRoof();
- },500);
+
+  let next=+t.value+.15;
+
+  if(next>18)next=6;
+
+  t.value=next;
+
+  updateSun();
+
+ },250);
 }
 
-function stopSun(){
+function stopAnimation(){
  if(timer)clearInterval(timer);
  timer=null;
 }
 
-function showSection(id){
- document.getElementById(id).scrollIntoView({
-  behavior:'smooth',block:'start'
- });
-}
+// ======================================
+// 11. INITIALISE
+// ======================================
 
-// INITIALISE
+const now=new Date();
+
 document.getElementById('date').value=
- new Date().toLocaleDateString('en-CA');
+ now.getFullYear()+'-'+
+ String(now.getMonth()+1).padStart(2,'0')+'-'+
+ String(now.getDate()).padStart(2,'0');
 
-updateSite();
-calculate();
+setSite(lat,lon);
+
+updateSun();
 
 </script>
+
 </body>
 </html>
