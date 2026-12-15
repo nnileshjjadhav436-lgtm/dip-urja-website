@@ -1,297 +1,439 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D GPS Solar Shadow Map</title>
-    <!-- MapLibre GL JS (Open-source 3D Map Engine - No API Key Required) -->
-    <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body, html { width: 100%; height: 100%; overflow: hidden; background: #0f172a; }
-        #map { position: absolute; inset: 0; width: 100%; height: 100%; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIP URJA - Solar Shadow Analysis</title>
 
-        /* Control Panel */
-        #panel {
-            position: absolute; top: 12px; left: 12px; width: 350px; max-height: 92vh;
-            background: rgba(15, 23, 42, 0.94); color: #f8fafc;
-            border: 1px solid #334155; border-radius: 12px; padding: 14px;
-            overflow-y: auto; z-index: 10; box-shadow: 0 10px 25px rgba(0,0,0,0.6);
-        }
-        h2 { font-size: 15px; color: #38bdf8; margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
-        label { display: block; font-size: 11px; color: #cbd5e1; margin: 7px 0 3px; }
-        input[type="text"], input[type="date"], input[type="range"] {
-            width: 100%; padding: 7px 9px; background: #1e293b; border: 1px solid #475569;
-            border-radius: 6px; color: #fff; font-size: 13px;
-        }
-        .row { display: flex; gap: 6px; }
-        button {
-            width: 100%; padding: 9px; border: none; border-radius: 6px; font-weight: 600;
-            cursor: pointer; font-size: 12.5px; margin-top: 7px; transition: 0.15s;
-        }
-        .btn-gps { background: #0284c7; color: #fff; }
-        .btn-gps:hover { background: #0369a1; }
-        .btn-go { width: auto; margin-top: 0; padding: 7px 14px; background: #10b981; color: #fff; }
-        .btn-toggle { background: #334155; color: #e2e8f0; font-size: 11.5px; padding: 7px; }
+<link href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
 
-        #status {
-            margin-top: 8px; padding: 8px; border-radius: 6px; background: #1e293b;
-            font-size: 11.5px; color: #38bdf8; line-height: 1.4;
-        }
-
-        /* Sun & Shadow HUD */
-        #sun-hud {
-            position: absolute; top: 12px; right: 54px;
-            background: rgba(15, 23, 42, 0.92); color: #f8fafc;
-            border: 1px solid #334155; border-radius: 10px; padding: 10px 14px;
-            font-size: 12px; z-index: 10; text-align: right;
-        }
-        .gold { color: #facc15; font-weight: bold; }
-
-        #verdict {
-            margin-top: 10px; padding: 10px; border-radius: 8px;
-            background: #1e293b; border-left: 5px solid #22c55e; font-size: 12px; line-height: 1.4;
-        }
-
-        @media (max-width: 640px) {
-            #panel { width: calc(100vw - 20px); max-height: 46vh; top: auto; bottom: 10px; left: 10px; }
-            #sun-hud { top: 10px; left: 10px; right: 50px; text-align: left; display: flex; justify-content: space-between; font-size: 11px; }
-        }
-    </style>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#101827;color:white}
+header{padding:13px 18px;background:#102d46;
+display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;color:#54dfaa;font-size:19px}
+header small{color:#d5e5f2}
+#map{width:100%;height:65vh;min-height:400px}
+.controls{padding:15px;background:#17283b}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:13px}
+button,select,input{
+padding:10px;border:0;border-radius:5px;font-size:14px}
+button{background:#10a875;color:white;cursor:pointer;font-weight:bold}
+button:hover{background:#087e59}
+input,select{background:#fff;color:#111}
+label{font-size:13px;color:#b9d1e4}
+.control{display:flex;flex-direction:column;gap:5px}
+#info{padding:12px;background:#203c51;border-radius:6px;
+line-height:1.7;color:#e1f4ff}
+#status{color:#55e6ad}
+footer{text-align:center;padding:12px;color:#9eb5c9;font-size:12px}
+</style>
 </head>
+
 <body>
+
+<header>
+ <div>
+  <h2>DIP URJA POWER SOLUTIONS</h2>
+  <small>3D SOLAR SHADOW ANALYSIS SYSTEM</small>
+ </div>
+ <button onclick="getLocation()">📍 MY LOCATION</button>
+</header>
 
 <div id="map"></div>
 
-<div id="sun-hud">
-    <div>☀️ Altitude: <span id="hud-alt" class="gold">--°</span></div>
-    <div>🧭 Azimuth: <span id="hud-az" class="gold">--°</span></div>
-    <div>🕒 Time: <span id="hud-time" class="gold">12:00 PM</span></div>
+<div class="controls">
+
+ <div class="row">
+  <div class="control">
+   <label>Analysis Date</label>
+   <input type="date" id="date">
+  </div>
+
+  <div class="control">
+   <label>Time</label>
+   <input type="range" id="time" min="6" max="18" step="0.25" value="12">
+   <span id="timeText">12:00 PM</span>
+  </div>
+
+  <div class="control">
+   <label>Building / Roof Height (metres)</label>
+   <input type="number" id="height" value="15" min="1" max="200">
+  </div>
+
+  <div class="control">
+   <label>Solar Panel Rows</label>
+   <input type="number" id="rows" value="4" min="1" max="20">
+  </div>
+
+  <div class="control">
+   <label>Panels Per Row</label>
+   <input type="number" id="cols" value="5" min="1" max="30">
+  </div>
+ </div>
+
+ <div class="row">
+  <button onclick="setTime(8)">8 AM</button>
+  <button onclick="setTime(10)">10 AM</button>
+  <button onclick="setTime(12)">12 PM</button>
+  <button onclick="setTime(14)">2 PM</button>
+  <button onclick="setTime(16)">4 PM</button>
+  <button onclick="setTime(18)">6 PM</button>
+  <button onclick="placePanels()">☀ PLACE SOLAR PANELS</button>
+ </div>
+
+ <div class="row">
+  <button onclick="playSun()">▶ PLAY SUN MOVEMENT</button>
+  <button onclick="stopSun()">⏸ PAUSE</button>
+  <button onclick="analyse()">ANALYSE SUN POSITION</button>
+  <button onclick="clearPanels()">CLEAR PANELS</button>
+ </div>
+
+ <div id="info">
+  <b>Solar Survey Information</b><br>
+  <span id="status">Loading 3D map...</span><br>
+  Latitude: <span id="lat">--</span><br>
+  Longitude: <span id="lon">--</span><br>
+  Sunrise: <span id="sunrise">--</span><br>
+  Sunset: <span id="sunset">--</span><br>
+  Sun Altitude: <span id="altitude">--</span><br>
+  Sun Direction: <span id="direction">--</span><br>
+  Solar Panel Layout: <span id="layout">Not placed</span>
+ </div>
 </div>
 
-<div id="panel">
-    <h2>🛰️ 3D GPS Solar & Shadow Map</h2>
-
-    <button class="btn-gps" onclick="locateUserGPS()">📍 Use My Live GPS Location</button>
-
-    <label>Or Search Place / Paste Google Maps "Lat, Lon"</label>
-    <div class="row">
-        <input type="text" id="search-input" placeholder="e.g. Adgaon, Nashik or 20.0295, 73.8548">
-        <button class="btn-go" onclick="searchLocation()">Go</button>
-    </div>
-
-    <div class="row">
-        <button class="btn-toggle" onclick="toggleSatellite()">🛰️ Toggle Satellite / 3D Streets</button>
-    </div>
-
-    <div id="status">Tap "Use My Live GPS Location" or search your street above.</div>
-
-    <div class="row" style="margin-top: 6px;">
-        <div style="flex:1;">
-            <label>Date</label>
-            <input type="date" id="sim-date" onchange="updateSolar()">
-        </div>
-        <div style="flex:1;">
-            <label>Time: <span id="time-lbl" style="color:#38bdf8;font-weight:bold;">12:00 PM</span></label>
-            <input type="range" id="time-slider" min="6.5" max="18" step="0.25" value="12" oninput="updateSolar()">
-        </div>
-    </div>
-
-    <div id="verdict">
-        <strong id="v-title" style="color:#4ade80;">☀️ Sun Ray & Shadow Guide</strong>
-        <div id="v-desc" style="color:#cbd5e1;margin-top:3px;">
-            Yellow line shows the incoming sunbeam direction; dark polygon shows the shadow cast direction from nearby buildings.
-        </div>
-    </div>
-</div>
+<footer>
+DIP URJA POWER SOLUTIONS | NASHIK
+<br>Solar Site Survey & Shadow Simulation
+</footer>
 
 <script>
-    // Default center: Nashik, Maharashtra
-    let currentLat = 19.9975;
-    let currentLon = 73.7898;
-    let isSatellite = false;
-    let userMarker = null;
 
-    function setStatus(msg, isErr = false) {
-        const el = document.getElementById('status');
-        el.innerText = msg;
-        el.style.color = isErr ? '#f87171' : '#38bdf8';
+// IMPORTANT: ADD YOUR CESIUM ION ACCESS TOKEN
+Cesium.Ion.defaultAccessToken = "assets:limited-list, assets:read, geocode";
+
+const viewer = new Cesium.Viewer("map",{
+ animation:false,
+ timeline:false,
+ baseLayerPicker:true,
+ geocoder:true,
+ homeButton:true,
+ sceneModePicker:true,
+ navigationHelpButton:false,
+ terrainProvider: new Cesium.EllipsoidTerrainProvider()
+});
+
+viewer.scene.globe.enableLighting = true;
+viewer.scene.shadowMap.enabled = true;
+viewer.scene.shadowMap.softShadows = true;
+viewer.scene.light = new Cesium.SunLight();
+
+let latitude = 20.0059;
+let longitude = 73.7897;
+let panelEntities = [];
+let sunPathEntity = null;
+let playTimer = null;
+let buildingTiles = null;
+let roofSelected = false;
+
+const dateInput = document.getElementById("date");
+dateInput.value = new Date().toISOString().slice(0,10);
+
+// Load 3D buildings
+async function loadBuildings(){
+ try{
+  buildingTiles = await Cesium.createOsmBuildingsAsync();
+  buildingTiles.shadows = Cesium.ShadowMode.ENABLED;
+  viewer.scene.primitives.add(buildingTiles);
+  document.getElementById("status").innerText =
+   "3D buildings loaded. Click map to select rooftop.";
+ }catch(e){
+  console.error(e);
+  document.getElementById("status").innerText =
+   "3D buildings unavailable. Check Cesium access.";
+ }
+}
+
+// Set default camera
+viewer.camera.flyTo({
+ destination:Cesium.Cartesian3.fromDegrees(
+ longitude,latitude,1000
+ ),
+ orientation:{
+  heading:0,
+  pitch:Cesium.Math.toRadians(-45),
+  roll:0
+ }
+});
+
+loadBuildings();
+
+// GPS location
+function getLocation(){
+ if(!navigator.geolocation){
+  alert("GPS not supported");
+  return;
+ }
+
+ navigator.geolocation.getCurrentPosition(pos=>{
+  latitude=pos.coords.latitude;
+  longitude=pos.coords.longitude;
+
+  updateCoordinates();
+
+  viewer.camera.flyTo({
+   destination:Cesium.Cartesian3.fromDegrees(
+    longitude,latitude,600
+   ),
+   orientation:{
+    pitch:Cesium.Math.toRadians(-40),
+    heading:0,
+    roll:0
+   }
+  });
+
+  document.getElementById("status").innerText =
+   "GPS location successfully acquired. Click the rooftop.";
+ },err=>{
+  alert("Please allow location access in browser settings.");
+ });
+}
+
+function updateCoordinates(){
+ document.getElementById("lat").innerText=latitude.toFixed(6);
+ document.getElementById("lon").innerText=longitude.toFixed(6);
+}
+
+// Select rooftop by clicking the map
+viewer.screenSpaceEventHandler.setInputAction(function(click){
+
+ const ray=viewer.camera.getPickRay(click.position);
+ let position=viewer.scene.globe.pick(ray,viewer.scene);
+
+ const picked=viewer.scene.pick(click.position);
+
+ if(picked && Cesium.defined(picked.id) &&
+    picked.id.position){
+  position=viewer.scene.globe.pick(ray,viewer.scene);
+ }
+
+ if(!position) return;
+
+ const carto=Cesium.Cartographic.fromCartesian(position);
+ latitude=Cesium.Math.toDegrees(carto.latitude);
+ longitude=Cesium.Math.toDegrees(carto.longitude);
+
+ roofSelected=true;
+ updateCoordinates();
+
+ document.getElementById("status").innerText =
+ "Location selected. Enter roof height and place panels.";
+
+ viewer.camera.flyTo({
+  destination:Cesium.Cartesian3.fromDegrees(
+   longitude,latitude,450
+  ),
+  orientation:{
+   pitch:Cesium.Math.toRadians(-45),
+   heading:0,
+   roll:0
+  }
+ });
+
+},Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+// Sun calculation
+function getSunData(hour){
+ const date=new Date(dateInput.value+"T00:00:00");
+ date.setHours(Math.floor(hour));
+ date.setMinutes((hour%1)*60);
+
+ const sun=SunCalc.getPosition(date,latitude,longitude);
+
+ const altitude=Cesium.Math.toDegrees(sun.altitude);
+ let azimuth=(Cesium.Math.toDegrees(sun.azimuth)+180)%360;
+
+ const times=SunCalc.getTimes(date,latitude,longitude);
+
+ return {altitude,azimuth,date,times};
+}
+
+function formatTime(date){
+ return date.toLocaleTimeString("en-IN",{
+  hour:"2-digit",minute:"2-digit",hour12:true
+ });
+}
+
+// Update sunlight and clock
+function setTime(hour){
+ document.getElementById("time").value=hour;
+ updateSun();
+}
+
+function updateSun(){
+ const hour=parseFloat(document.getElementById("time").value);
+ const data=getSunData(hour);
+
+ document.getElementById("timeText").innerText=
+ formatTime(data.date);
+
+ viewer.clock.currentTime=Cesium.JulianDate.fromDate(data.date);
+
+ document.getElementById("altitude").innerText=
+ data.altitude.toFixed(2)+"°";
+
+ document.getElementById("direction").innerText=
+ data.azimuth.toFixed(1)+"° from North";
+
+ document.getElementById("sunrise").innerText=
+ formatTime(data.times.sunrise);
+
+ document.getElementById("sunset").innerText=
+ formatTime(data.times.sunset);
+
+ viewer.scene.requestRender();
+}
+
+document.getElementById("time").addEventListener("input",updateSun);
+dateInput.addEventListener("change",updateSun);
+
+// Solar panel layout
+function placePanels(){
+
+ clearPanels();
+
+ const rows=parseInt(document.getElementById("rows").value);
+ const cols=parseInt(document.getElementById("cols").value);
+ const height=parseFloat(document.getElementById("height").value);
+
+ if(rows<1 || cols<1 || height<0){
+  alert("Enter valid panel dimensions and height");
+  return;
+ }
+
+ const panelWidth=1.15;
+ const panelLength=2.25;
+ const gap=0.12;
+
+ const totalWidth=cols*(panelWidth+gap);
+ const totalLength=rows*(panelLength+gap);
+
+ // Approximate local offsets in metres
+ function offsetPoint(x,y){
+  const latOffset=y/111320;
+  const lonOffset=x/(111320*Math.cos(
+   Cesium.Math.toRadians(latitude)
+  ));
+
+  return Cesium.Cartesian3.fromDegrees(
+   longitude+lonOffset,
+   latitude+latOffset,
+   height
+  );
+ }
+
+ for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+
+   const x=c*(panelWidth+gap)-totalWidth/2;
+   const y=r*(panelLength+gap)-totalLength/2;
+
+   const p1=offsetPoint(x,y);
+   const p2=offsetPoint(x+panelWidth,y);
+   const p3=offsetPoint(x+panelWidth,y+panelLength);
+   const p4=offsetPoint(x,y+panelLength);
+
+   const entity=viewer.entities.add({
+    polygon:{
+     hierarchy:[p1,p2,p3,p4],
+     perPositionHeight:true,
+     material:Cesium.Color.DARKSLATEBLUE.withAlpha(0.95),
+     outline:true,
+     outlineColor:Cesium.Color.CYAN
     }
+   });
 
-    // Check if opened via file:// which blocks GPS in browsers
-    if (window.location.protocol === 'file:') {
-        setStatus("⚠️ Opened from local file:// — browser blocks GPS here. Run via localhost or HTTPS for live GPS, or paste Lat, Lon above.", true);
-    }
+   panelEntities.push(entity);
+  }
+ }
 
-    // Initialize MapLibre 3D Map using free OpenFreeMap Liberty Style (No API Key)
-    const map = new maplibregl.Map({
-        container: 'map',
-        style: 'https://tiles.openfreemap.org/styles/liberty',
-        center: [currentLon, currentLat],
-        zoom: 17.2,
-        pitch: 55,
-        bearing: -20,
-        antialias: true
-    });
+ document.getElementById("layout").innerText=
+ rows+" rows x "+cols+" panels ("+(rows*cols)+" panels)";
 
-    map.addControl(new maplibregl.NavigationControl(), 'top-right');
+ document.getElementById("status").innerText=
+ "Panel layout displayed. Check actual rooftop dimensions and height.";
 
-    // Add 3D Extruded Buildings + Satellite Layer + Sun Ray Overlay when map loads
-    map.on('load', () => {
-        // 1. Add ESRI World Imagery Satellite Layer (hidden by default, toggleable)
-        map.addSource('esri-sat', {
-            type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-            tileSize: 256
-        });
-        map.addLayer({
-            id: 'satellite-layer',
-            type: 'raster',
-            source: 'esri-sat',
-            layout: { visibility: 'none' }
-        });
+ viewer.camera.flyTo({
+  destination:Cesium.Cartesian3.fromDegrees(
+   longitude,latitude,Math.max(150,height*5)
+  ),
+  orientation:{
+   pitch:Cesium.Math.toRadians(-50),
+   heading:0,
+   roll:0
+  }
+ });
+}
 
-        // 2. Ensure 3D buildings layer is prominent and responds to sun light
-        const layers = map.getStyle().layers;
-        let labelLayerId;
-        for (const l of layers) {
-            if (l.type === 'symbol' && l.layout && l.layout['text-field']) {
-                labelLayerId = l.id;
-                break;
-            }
-        }
+function clearPanels(){
+ panelEntities.forEach(e=>viewer.entities.remove(e));
+ panelEntities=[];
+ document.getElementById("layout").innerText="Not placed";
+}
 
-        if (!map.getLayer('3d-buildings-custom') && map.getSource('openmaptiles')) {
-            map.addLayer({
-                id: '3d-buildings-custom',
-                source: 'openmaptiles',
-                'source-layer': 'building',
-                type: 'fill-extrusion',
-                minzoom: 14,
-                paint: {
-                    'fill-extrusion-color': '#cbd5e1',
-                    'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 10],
-                    'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-                    'fill-extrusion-opacity': 0.92
-                }
-            }, labelLayerId);
-        }
+// Analysis
+function analyse(){
+ updateSun();
 
-        // 3. Sun Beam & Shadow Direction Vector Overlay
-        map.addSource('sun-vectors', {
-            type: 'geojson',
-            data: { type: 'FeatureCollection', features: [] }
-        });
+ const hour=parseFloat(document.getElementById("time").value);
+ const data=getSunData(hour);
 
-        map.addLayer({
-            id: 'sun-beam-line',
-            type: 'line',
-            source: 'sun-vectors',
-            filter: ['==', ['get', 'kind'], 'sunbeam'],
-            paint: { 'line-color': '#facc15', 'line-width': 4, 'line-dasharray': [2, 1] }
-        });
+ if(data.altitude<=0){
+  alert("Sun is below the horizon. No direct sunlight.");
+  return;
+ }
 
-        map.addLayer({
-            id: 'shadow-dir-line',
-            type: 'line',
-            source: 'sun-vectors',
-            filter: ['==', ['get', 'kind'], 'shadow'],
-            paint: { 'line-color': '#020617', 'line-width': 6, 'line-opacity': 0.75 }
-        });
+ const shadowDirection=(data.azimuth+180)%360;
 
-        placeMarker(currentLat, currentLon);
-        updateSolar();
-    });
+ alert(
+  "SOLAR ANALYSIS\n\n"+
+  "Sun Altitude: "+data.altitude.toFixed(2)+" degrees\n"+
+  "Sun Azimuth: "+data.azimuth.toFixed(2)+" degrees\n"+
+  "Shadow Direction: "+shadowDirection.toFixed(2)+" degrees\n"+
+  "Date: "+dateInput.value+"\n"+
+  "Time: "+formatTime(data.date)+"\n\n"+
+  "3D shadows depend on available building geometry."
+ );
+}
 
-    function toggleSatellite() {
-        isSatellite = !isSatellite;
-        if (map.getLayer('satellite-layer')) {
-            map.setLayoutProperty('satellite-layer', 'visibility', isSatellite ? 'visible' : 'none');
-        }
-    }
+// Sun simulation
+function playSun(){
+ stopSun();
 
-    function placeMarker(lat, lon) {
-        currentLat = lat;
-        currentLon = lon;
-        if (userMarker) userMarker.remove();
-        userMarker = new maplibregl.Marker({ color: '#0284c7', draggable: true })
-            .setLngLat([lon, lat])
-            .addTo(map);
+ playTimer=setInterval(()=>{
+  let slider=document.getElementById("time");
+  let value=parseFloat(slider.value)+0.25;
 
-        userMarker.on('dragend', () => {
-            const pos = userMarker.getLngLat();
-            currentLat = pos.lat;
-            currentLon = pos.lng;
-            setStatus(`📍 Roof Marker Moved: ${currentLat.toFixed(6)}, ${currentLon.toFixed(6)}`);
-            updateSolar();
-        });
-    }
+  if(value>18)value=6;
 
-    // Click anywhere on the 3D map to move the proposed solar marker onto that roof
-    map.on('click', (e) => {
-        placeMarker(e.lngLat.lat, e.lngLat.lng);
-        setStatus(`🎯 Selected Building Roof: ${e.lngLat.lat.toFixed(6)}, ${e.lngLat.lng.toFixed(6)}`);
-        updateSolar();
-    });
+  slider.value=value;
+  updateSun();
+ },500);
+}
 
-    // --- LIVE GPS LOCATION ---
-    function locateUserGPS() {
-        if (!navigator.geolocation) {
-            setStatus("❌ GPS not supported by this browser.", true);
-            return;
-        }
-        setStatus("⏳ Acquiring GPS satellite fix... (Tap 'Allow' if prompted)");
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                const lat = pos.coords.latitude;
-                const lon = pos.coords.longitude;
-                setStatus(`✅ GPS Locked: ${lat.toFixed(6)}, ${lon.toFixed(6)} (±${Math.round(pos.coords.accuracy)}m)`);
-                placeMarker(lat, lon);
-                map.flyTo({ center: [lon, lat], zoom: 18, pitch: 58, duration: 1500 });
-                updateSolar();
-            },
-            (err) => {
-                setStatus(`❌ GPS Failed (${err.message}). Ensure Location is ON and page is opened via http://localhost or HTTPS.`, true);
-            },
-            { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-        );
-    }
+function stopSun(){
+ if(playTimer)clearInterval(playTimer);
+ playTimer=null;
+}
 
-    // --- SEARCH ADDRESS OR COORDINATES ---
-    async function searchLocation() {
-        const q = document.getElementById('search-input').value.trim();
-        if (!q) return;
+// Initialisation
+updateCoordinates();
+updateSun();
 
-        const m = q.match(/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/);
-        if (m) {
-            const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
-            placeMarker(lat, lon);
-            map.flyTo({ center: [lon, lat], zoom: 18, pitch: 58 });
-            setStatus(`📍 Jumped to ${lat.toFixed(6)}, ${lon.toFixed(6)}`);
-            updateSolar();
-            return;
-        }
-
-        setStatus(`🔍 Searching "${q}"...`);
-        try {
-            const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
-            const res = await resp.json();
-            if (res.length > 0) {
-                const lat = parseFloat(res[0].lat), lon = parseFloat(res[0].lon);
-                placeMarker(lat, lon);
-                map.flyTo({ center: [lon, lat], zoom: 18, pitch: 58 });
-                setStatus(`✅ Found: ${res[0].display_name.split(',').slice(0, 3).join(',')}`);
-                updateSolar();
-            } else {
-                setStatus("❌ Location not found. Paste Latitude, Longitude from Google Maps.", true);
-            }
-        } catch (e) {
-            setStatus("⚠️ Search failed. Check internet connection.", true);
-        }
-    }
-
-    // --- ASTRONOMICAL SUN POSITION & 3D LIGHT/SHADOW DIRECTION ---
-    function getSunPos(date, lat, lon) {
-        const rad = Math.PI / 180;
-        const jd = date.valueOf() / 86400000 - 0.5 + 2440588;
+</script>
+</body>
+</html>
