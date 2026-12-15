@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DIP URJA Solar Shadow Analysis</title>
+<title>DIP URJA - Solar Site Survey</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -12,36 +12,47 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f1f5f3;color:#273b36;font-family:Arial}
-header{background:#103d38;color:white;padding:16px;display:flex;
-justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.brand{font-size:21px;font-weight:bold;color:#65e2ad}
-.subtitle{font-size:12px;color:#d5e9df;margin-top:5px}
+body{margin:0;background:#f1f5f3;color:#263d35;font-family:Arial}
+header{background:#103d38;color:white;padding:17px;display:flex;
+justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.brand{font-size:22px;font-weight:bold;color:#65e2ad}
+.subtitle{font-size:12px;margin-top:5px}
 button{border:0;border-radius:6px;padding:11px 14px;
-background:#138b62;color:white;font-weight:bold;cursor:pointer;margin:3px}
-.secondary{background:#e8f2ec;color:#176c50}
-nav{padding:10px;background:white;display:flex;gap:5px;flex-wrap:wrap}
-nav button{background:#edf3ef;color:#3c6856;font-size:12px}
-.container{max-width:1550px;margin:auto;padding:15px}
+background:#12875f;color:white;font-weight:bold;cursor:pointer;margin:3px}
+.secondary{background:#e8f1eb;color:#17684c}
+.container{max-width:1500px;margin:auto;padding:15px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:15px}
-.card{background:white;padding:15px;border-radius:10px;margin-bottom:15px;border:1px solid #e3eae5}
+.card{background:white;padding:15px;border-radius:10px;
+border:1px solid #e2eae4;margin-bottom:15px}
 h3{font-size:16px;margin:0 0 13px}
-#map{height:550px;width:100%;border-radius:8px}
-.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}
-label{display:block;font-size:12px;color:#63766b;margin-bottom:6px}
-input,select{width:100%;padding:10px;border:1px solid #dce5df;border-radius:6px}
-.range{display:flex;gap:10px;align-items:center}
-.range input{padding:0}
+#map{height:520px;border-radius:8px}
+label{display:block;font-size:12px;color:#66776d;margin:10px 0 5px}
+input,select{width:100%;padding:10px;border:1px solid #dce4de;border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.metric{padding:13px;background:#f0f7f2;border-radius:8px}
-.metric strong{font-size:21px;color:#16865c;display:block}
-.metric small{font-size:11px;color:#63766c}
-#status{font-size:12px;line-height:1.7;color:#65766c}
-.legend{background:white;padding:10px;border-radius:7px;font-size:11px;line-height:1.9;margin-top:10px}
-.gps-status{padding:12px;background:#eef7f1;border-radius:8px;font-size:12px;line-height:1.8}
+.metric{background:#eff7f1;border-radius:8px;padding:13px}
+.metric strong{display:block;font-size:22px;color:#12865b}
+.metric small{font-size:11px;color:#62756a}
+#gpsinfo,#status{font-size:12px;line-height:1.8}
+#timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.hour{padding:9px 3px;border-radius:5px;text-align:center;font-size:11px}
+.light{background:#d5f3df;color:#145d38}
+.shade{background:#e5ddef;color:#563a71}
+.unknown{background:#eee;color:#555}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:9px;border-bottom:1px solid #e4e9e5;text-align:left}
+th{background:#eff5f0}
+.report{background:#f5f8f5;padding:12px;border-radius:8px}
 footer{text-align:center;padding:20px;color:#74847b;font-size:12px}
-@media(max-width:850px){.layout{grid-template-columns:1fr}#map{height:430px}}
-@media(max-width:500px){.controls{grid-template-columns:1fr 1fr}#map{height:380px}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}}
+@media(max-width:500px){.grid{grid-template-columns:1fr 1fr}#map{height:380px}}
+@media print{
+ header button,.controls,.no-print,footer{display:none!important}
+ body{background:white}
+ .layout{display:block}
+ .card{break-inside:avoid}
+ #map{height:350px}
+}
 </style>
 </head>
 
@@ -50,112 +61,116 @@ footer{text-align:center;padding:20px;color:#74847b;font-size:12px}
 <header>
  <div>
   <div class="brand">DIP URJA POWER SOLUTIONS</div>
-  <div class="subtitle">ADVANCED SOLAR SHADING & PRODUCTION ANALYSIS</div>
+  <div class="subtitle">SOLAR SITE SURVEY & SHADOW ANALYSIS</div>
  </div>
- <button onclick="getGPS()">📍 REFRESH MY GPS</button>
+ <button onclick="getGPS()">📍 DETECT MY LOCATION</button>
 </header>
 
-<nav>
- <button onclick="getGPS()">📍 DETECT LOCATION</button>
- <button onclick="loadBuildings()">🏢 LOAD BUILDINGS</button>
- <button onclick="updateSun()">☀️ UPDATE SUN</button>
- <button onclick="startAnimation()">▶ PLAY SUN PATH</button>
- <button class="secondary" onclick="stopAnimation()">⏸ PAUSE</button>
- <button class="secondary" onclick="window.print()">PRINT REPORT</button>
-</nav>
-
 <div class="container">
-<div class="layout">
 
+<div class="layout">
 <main>
 
 <div class="card">
- <h3>Satellite Map – Actual Location</h3>
-
+ <h3>1. Actual Satellite Location</h3>
  <div id="map"></div>
 
- <div class="legend">
-  🟦 Blue circle = GPS accuracy area<br>
-  🟧 Orange = Building footprints<br>
-  🟪 Purple = Calculated shadows<br>
-  🟩 Green/blue = Solar panel layout<br>
-  ☀️ Yellow = Sun direction
+ <div class="no-print">
+  <button onclick="getGPS()">📍 REFRESH GPS</button>
+  <button class="secondary" onclick="loadBuildings()">LOAD SURROUNDING BUILDINGS</button>
+  <p style="font-size:11px;color:#66776d">
+   Click the exact rooftop position on the map to select your installation site.
+  </p>
  </div>
 
- <br>
- <div class="gps-status" id="gpsinfo">
-  📍 Waiting for GPS location...
- </div>
-
- <p id="status">Please allow location permission in your browser.</p>
+ <div id="gpsinfo">Waiting for GPS...</div>
+ <div id="status">Select location and load building footprints.</div>
 </div>
 
 <div class="card">
- <h3>Building & Solar Parameters</h3>
+ <h3>2. Site & Building Details</h3>
 
- <div class="controls">
+ <div class="grid">
   <div>
-   <label>Building height (m)</label>
-   <input id="height" type="number" value="15" min="1">
+   <label>Target rooftop height (m)</label>
+   <input id="roofHeight" type="number" value="12" min="0" step=".5">
   </div>
   <div>
-   <label>Panel rows</label>
-   <input id="rows" type="number" value="4" min="1">
+   <label>Neighbour default height (m)</label>
+   <input id="defaultHeight" type="number" value="9" min="1">
   </div>
   <div>
-   <label>Panels per row</label>
-   <input id="cols" type="number" value="5" min="1">
+   <label>Building search radius</label>
+   <select id="radius">
+    <option value="200">200 m</option>
+    <option value="350" selected>350 m</option>
+    <option value="500">500 m</option>
+    <option value="750">750 m</option>
+   </select>
+  </div>
+  <div>
+   <label>Solar panels</label>
+   <input id="panels" type="number" value="20" min="1">
   </div>
   <div>
    <label>Panel wattage</label>
    <input id="watt" type="number" value="550">
   </div>
   <div>
-   <label>Default building height (m)</label>
-   <input id="defaultHeight" type="number" value="9">
-  </div>
-  <div>
-   <label>Search radius</label>
-   <select id="radius">
-    <option value="200">200 metres</option>
-    <option value="350" selected>350 metres</option>
-    <option value="500">500 metres</option>
-    <option value="750">750 metres</option>
-   </select>
+   <label>Roof parapet / panel clearance (m)</label>
+   <input id="clearance" type="number" value="1" min="0" step=".5">
   </div>
  </div>
 
- <br>
- <button onclick="loadBuildings()">LOAD BUILDINGS</button>
- <button onclick="placeSolar()">PLACE SOLAR PANELS</button>
+ <label>Customer / Project Name</label>
+ <input id="customer" placeholder="Enter customer name">
+
+ <label>Project Address</label>
+ <input id="address" placeholder="Enter building / site address">
+
+ <label>Analysis Date</label>
+ <input id="date" type="date">
+
+ <br><br>
+ <button onclick="loadBuildings()">REFRESH BUILDING DATA</button>
+ <button onclick="runAnalysis()">🔍 ANALYSE SHADOW HOURS</button>
 </div>
 
 <div class="card">
- <h3>☀️ Time-wise Shadow Movement</h3>
+ <h3>3. Sunlight & Shadow Timeline</h3>
+ <p style="font-size:12px;color:#66776d">
+ Green = Direct sunlight | Purple = Shadow | Grey = Outside daylight or unavailable data
+ </p>
 
- <label>Analysis date</label>
- <input type="date" id="date">
-
- <br><br>
- <label>Sun time – 6 AM to 6 PM</label>
-
- <div class="range">
-  <input type="range" id="time" min="6" max="18" step=".1" value="12">
-  <b id="clock">12:00 PM</b>
- </div>
+ <div id="timeline"></div>
 
  <br>
- <button onclick="setTime(8)">8 AM</button>
- <button onclick="setTime(10)">10 AM</button>
- <button onclick="setTime(12)">12 PM</button>
- <button onclick="setTime(14)">2 PM</button>
- <button onclick="setTime(16)">4 PM</button>
+ <h3>Hourly Details</h3>
+ <table>
+  <thead>
+   <tr>
+    <th>Time</th>
+    <th>Roof condition</th>
+    <th>Sun altitude</th>
+   </tr>
+  </thead>
+  <tbody id="hourTable">
+   <tr><td colspan="3">Run analysis to see results.</td></tr>
+  </tbody>
+ </table>
+</div>
 
- <div class="metrics" style="margin-top:15px">
-  <div class="metric"><strong id="alt">--</strong><small>Sun altitude</small></div>
-  <div class="metric"><strong id="az">--</strong><small>Sun azimuth</small></div>
-  <div class="metric"><strong id="sunrise">--</strong><small>Sunrise</small></div>
-  <div class="metric"><strong id="sunset">--</strong><small>Sunset</small></div>
+<div class="card">
+ <h3>4. Solar Installation Details</h3>
+ <div class="metrics">
+  <div class="metric">
+   <strong id="capacity">-- kW</strong>
+   <small>Proposed capacity</small>
+  </div>
+  <div class="metric">
+   <strong id="annual">-- kWh</strong>
+   <small>Indicative annual generation</small>
+  </div>
  </div>
 </div>
 
@@ -164,42 +179,77 @@ footer{text-align:center;padding:20px;color:#74847b;font-size:12px}
 <aside>
 
 <div class="card">
- <h3>Solar Access</h3>
- <div class="metrics">
-  <div class="metric"><strong id="access">--%</strong><small>Sun elevation indicator</small></div>
-  <div class="metric"><strong id="capacity">--</strong><small>Capacity kW</small></div>
- </div>
-</div>
-
-<div class="card">
- <h3>Shadow Information</h3>
- <div id="shadowinfo" style="font-size:12px;line-height:2">
- Waiting for calculation...
- </div>
-</div>
-
-<div class="card">
- <h3>Selected Site</h3>
- <div id="siteinfo" style="font-size:12px;line-height:2">
- GPS not detected
- </div>
-</div>
-
-<div class="card">
- <h3>Production Estimate</h3>
+ <h3>Site Location Report</h3>
  <div class="metric">
-  <strong id="annual">-- kWh</strong>
-  <small>Estimated annual generation</small>
+  <strong id="accuracy">--</strong>
+  <small>GPS accuracy (metres)</small>
+ </div>
+ <br>
+ <div id="locationDetails" style="font-size:12px;line-height:1.9">
+  Location not selected.
+ </div>
+</div>
+
+<div class="card">
+ <h3>5. Daily Shading Result</h3>
+ <div class="metrics">
+  <div class="metric">
+   <strong id="lightHours">--</strong>
+   <small>Direct sunlight hours</small>
+  </div>
+  <div class="metric">
+   <strong id="shadeHours">--</strong>
+   <small>Shadow hours</small>
+  </div>
+  <div class="metric">
+   <strong id="dayHours">--</strong>
+   <small>Daylight hours</small>
+  </div>
+  <div class="metric">
+   <strong id="shadePercent">--</strong>
+   <small>Shadow percentage</small>
+  </div>
+ </div>
+</div>
+
+<div class="card">
+ <h3>Sunrise / Sunset</h3>
+ <div class="metric">
+  <strong id="sunrise">--</strong>
+  <small>Sunrise</small>
  </div>
  <br>
  <div class="metric">
-  <strong id="panelcount">--</strong>
-  <small>Total solar panels</small>
+  <strong id="sunset">--</strong>
+  <small>Sunset</small>
  </div>
+</div>
+
+<div class="card">
+ <h3>Shadow Sources</h3>
+ <div id="sources" style="font-size:12px;line-height:1.9">
+  No analysis yet.
+ </div>
+</div>
+
+<div class="card no-print">
+ <h3>Survey Report</h3>
+ <button onclick="generateReport()">📄 GENERATE REPORT</button>
+ <button class="secondary" onclick="window.print()">🖨 PRINT / SAVE PDF</button>
+ <p style="font-size:11px;color:#68786d">
+  Generate the analysis first. Then print or save the report as PDF.
+ </p>
 </div>
 
 </aside>
 </div>
+
+<div class="card report" id="report" style="display:none">
+ <h2>DIP URJA POWER SOLUTIONS</h2>
+ <h3>SOLAR SITE SURVEY & SHADOW ANALYSIS REPORT</h3>
+ <div id="reportContent"></div>
+</div>
+
 </div>
 
 <footer>
@@ -209,25 +259,17 @@ SOLAR SURVEY • DESIGN • INSTALLATION • AMC
 
 <script>
 
-// ==========================================
-// 1. MAP INITIALISATION - NO FIXED LOCATION
-// ==========================================
+// =======================================
+// 1. MAP AND LOCATION
+// =======================================
 
-let lat=null;
-let lon=null;
-let gpsAccuracy=null;
+let lat=null,lon=null,gpsAccuracy=null;
+let buildings=[],shadowLayers=[];
+let siteMarker=null,accuracyCircle=null;
+let analysis=null;
+let selectedManually=false;
 
-let siteMarker=null;
-let accuracyCircle=null;
-let buildings=[];
-let shadowLayers=[];
-let panelLayers=[];
-let sunMarker=null;
-let sunLine=null;
-let sunPath=null;
-let timer=null;
-
-const map=L.map('map').setView([22.5,79],5);
+const map=L.map('map').setView([20,78],5);
 
 L.tileLayer(
 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -236,28 +278,25 @@ L.tileLayer(
  attribution:'Tiles © Esri'
 }).addTo(map);
 
-// ==========================================
-// 2. DISPLAY SELECTED LOCATION
-// ==========================================
-
-function setSite(a,b,accuracy=null){
+function setSite(a,b,accuracy=null,manual=false){
 
  lat=a;
  lon=b;
  gpsAccuracy=accuracy;
+ selectedManually=manual;
+ analysis=null;
 
  if(siteMarker)map.removeLayer(siteMarker);
  if(accuracyCircle)map.removeLayer(accuracyCircle);
 
  siteMarker=L.marker([lat,lon]).addTo(map)
- .bindPopup('DIP URJA – Selected Solar Installation Site')
+ .bindPopup('Selected Solar Installation Site')
  .openPopup();
 
  if(accuracy!==null){
   accuracyCircle=L.circle([lat,lon],{
    radius:accuracy,
    color:'#167de2',
-   weight:2,
    fillColor:'#167de2',
    fillOpacity:.12
   }).addTo(map);
@@ -265,127 +304,107 @@ function setSite(a,b,accuracy=null){
 
  map.setView([lat,lon],19);
 
- document.getElementById('siteinfo').innerHTML=
+ document.getElementById('accuracy').innerText=
+ accuracy===null?'Manual':accuracy.toFixed(1)+' m';
+
+ document.getElementById('gpsinfo').innerHTML=
+ '<b>Selected location</b><br>'+
+ 'Latitude: '+lat.toFixed(7)+'<br>'+
+ 'Longitude: '+lon.toFixed(7);
+
+ document.getElementById('locationDetails').innerHTML=
  'Latitude: '+lat.toFixed(7)+'<br>'+
  'Longitude: '+lon.toFixed(7)+'<br>'+
- 'GPS accuracy: '+
- (accuracy===null?'Manual selection':'±'+accuracy.toFixed(1)+' metres');
+ 'GPS accuracy: '+(accuracy===null?'Manual selection':'±'+accuracy.toFixed(1)+' m');
 
- if(document.getElementById('date').value){
-  updateSun();
- }
+ reverseAddress();
 }
-
-// ==========================================
-// 3. ACCURATE CURRENT GPS LOCATION
-// ==========================================
 
 function getGPS(){
 
  if(!navigator.geolocation){
-  alert('Your browser does not support GPS location.');
+  alert('GPS not supported.');
   return;
  }
 
  if(!window.isSecureContext){
-  alert('GPS requires HTTPS or localhost. Please open the website through a secure HTTPS address.');
+  alert('Use HTTPS or localhost to access GPS.');
   return;
  }
 
- document.getElementById('gpsinfo').innerHTML=
- '📍 Searching for your actual location...';
+ document.getElementById('gpsinfo').innerText='Detecting GPS...';
 
- document.getElementById('status').innerText=
- 'Requesting high accuracy GPS. Please wait...';
+ navigator.geolocation.getCurrentPosition(async p=>{
 
- navigator.geolocation.getCurrentPosition(
+  setSite(
+   p.coords.latitude,
+   p.coords.longitude,
+   p.coords.accuracy,
+   false
+  );
 
-  function(position){
+  document.getElementById('status').innerText=
+   'GPS detected. Loading site data...';
 
-   const p=position.coords;
+  await loadBuildings();
 
-   const accuracy=p.accuracy;
+ },err=>{
 
-   if(!Number.isFinite(p.latitude)||
-      !Number.isFinite(p.longitude)){
-    alert('Invalid GPS coordinates received.');
-    return;
-   }
+  const messages={
+   1:'Location permission denied.',
+   2:'GPS location unavailable.',
+   3:'GPS timed out. Try outdoors.'
+  };
 
-   setSite(p.latitude,p.longitude,accuracy);
+  alert(messages[err.code]||'GPS error');
 
-   document.getElementById('gpsinfo').innerHTML=
-    '<b>✅ GPS LOCATION DETECTED</b><br>'+
-    'Latitude: '+lat.toFixed(7)+'<br>'+
-    'Longitude: '+lon.toFixed(7)+'<br>'+
-    'Accuracy: ±'+accuracy.toFixed(1)+' metres<br>'+
-    'Altitude: '+
-    (p.altitude===null?'Not available':p.altitude.toFixed(1)+' m');
-
-   document.getElementById('status').innerHTML=
-    'GPS successfully detected. Loading nearby buildings...';
-
-   loadBuildings();
-  },
-
-  function(error){
-
-   let message='Unable to detect location.';
-
-   if(error.code===1)
-    message='Location permission denied. Allow location access in Chrome settings.';
-
-   if(error.code===2)
-    message='GPS position unavailable. Turn on device location and try again.';
-
-   if(error.code===3)
-    message='GPS request timed out. Try again outdoors.';
-
-   document.getElementById('gpsinfo').innerText='❌ '+message;
-   document.getElementById('status').innerText=message;
-
-   alert(message);
-
-  },
-
-  {
-   enableHighAccuracy:true,
-   timeout:60000,
-   maximumAge:0
-  }
- );
+ },{
+  enableHighAccuracy:true,
+  timeout:60000,
+  maximumAge:0
+ });
 }
 
-// ==========================================
-// 4. MANUAL MAP LOCATION
-// ==========================================
+// Manual site selection
 
-map.on('click',function(e){
-
- setSite(e.latlng.lat,e.latlng.lng,null);
-
+map.on('click',e=>{
+ setSite(e.latlng.lat,e.latlng.lng,null,true);
  document.getElementById('gpsinfo').innerHTML=
- '📍 Manually selected map location<br>'+
- 'GPS was not used for this selection.';
-
- document.getElementById('status').innerText=
- 'Manual location selected.';
-
+ 'Manually selected rooftop point. GPS accuracy not available.';
 });
 
-// ==========================================
-// 5. LOAD SURROUNDING BUILDINGS
-// ==========================================
+// Reverse address lookup (best-effort)
+
+async function reverseAddress(){
+
+ try{
+  const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+
+  lat+'&lon='+lon;
+
+  const response=await fetch(url);
+  if(!response.ok)return;
+
+  const data=await response.json();
+
+  if(data.display_name){
+   document.getElementById('address').value=data.display_name;
+  }
+ }catch(e){}
+}
+
+// =======================================
+// 2. LOAD BUILDINGS
+// =======================================
 
 async function loadBuildings(){
 
  if(lat===null||lon===null){
-  alert('Detect GPS location or select a map location first.');
+  alert('Select location first.');
   return;
  }
 
  document.getElementById('status').innerText=
- 'Loading nearby building footprints...';
+ 'Loading nearby buildings...';
 
  const radius=+document.getElementById('radius').value;
 
@@ -397,33 +416,31 @@ async function loadBuildings(){
  out body geom;
  `;
 
- const endpoints=[
+ const urls=[
  'https://overpass-api.de/api/interpreter',
  'https://overpass.kumi.systems/api/interpreter'
  ];
 
  let data=null;
 
- for(const url of endpoints){
+ for(const url of urls){
   try{
-   const response=await fetch(url,{
-    method:'POST',
-    body:query
-   });
-   if(!response.ok)continue;
-   data=await response.json();
+   const r=await fetch(url,{method:'POST',body:query});
+   if(!r.ok)continue;
+   data=await r.json();
    break;
   }catch(e){}
  }
 
  if(!data){
   document.getElementById('status').innerText=
-  'Building data service unavailable. Please retry.';
+  'Building data unavailable. Try again later.';
   return;
  }
 
  buildings.forEach(b=>map.removeLayer(b.layer));
- clearShadows();
+ shadowLayers.forEach(s=>map.removeLayer(s));
+ shadowLayers=[];
  buildings=[];
 
  data.elements.forEach(item=>{
@@ -434,18 +451,16 @@ async function loadBuildings(){
   const tags=item.tags||{};
 
   let height=0;
-  let source='Estimated default';
+  let source='Estimated';
 
   if(tags.height){
    height=parseFloat(tags.height);
-   if(Number.isFinite(height)&&height>0)
-    source='OSM height';
+   if(Number.isFinite(height)&&height>0)source='OSM height';
   }
 
   if((!height||!Number.isFinite(height))&&tags['building:levels']){
    height=parseFloat(tags['building:levels'])*3;
-   if(Number.isFinite(height)&&height>0)
-    source='Estimated from building levels';
+   if(Number.isFinite(height)&&height>0)source='Estimated from levels';
   }
 
   if(!height||!Number.isFinite(height)){
@@ -453,373 +468,533 @@ async function loadBuildings(){
   }
 
   const layer=L.polygon(points,{
-   color:'#f2a43c',
+   color:'#ed9e35',
    weight:2,
-   fillColor:'#e4a45b',
+   fillColor:'#ed9e35',
    fillOpacity:.10
   }).addTo(map);
 
   layer.bindPopup(
-   '<b>Building</b><br>'+
-   'Height: '+height+' m<br>'+
-   'Height source: '+source+'<br>'+
-   'OSM ID: '+item.id
+   'Building height: '+height+' m<br>'+
+   'Height source: '+source
   );
 
   buildings.push({
-   points:points,
-   height:height,
-   source:source,
-   layer:layer
+   points,
+   height,
+   source,
+   layer,
+   id:item.id
   });
  });
 
  document.getElementById('status').innerText=
  buildings.length+' building footprints loaded.';
 
- updateSun();
 }
 
-// ==========================================
-// 6. GEOGRAPHIC COORDINATE CONVERSION
-// ==========================================
+// =======================================
+// 3. GEOMETRY HELPERS
+// =======================================
 
 function movePoint(p,east,north){
 
- const newLat=p[0]+north/111320;
-
- const newLon=p[1]+east/
- (111320*Math.cos(p[0]*Math.PI/180));
-
- return [newLat,newLon];
+ return [
+  p[0]+north/111320,
+  p[1]+east/(111320*Math.cos(p[0]*Math.PI/180))
+ ];
 }
 
-// ==========================================
-// 7. CLEAR SHADOWS
-// ==========================================
+function pointInPolygon(point,polygon){
 
-function clearShadows(){
+ const x=point[1],y=point[0];
+ let inside=false;
 
- shadowLayers.forEach(s=>map.removeLayer(s));
- shadowLayers=[];
-}
+ for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
 
-// ==========================================
-// 8. CALCULATE SHADOW GEOMETRY
-// ==========================================
+  const xi=polygon[i][1],yi=polygon[i][0];
+  const xj=polygon[j][1],yj=polygon[j][0];
 
-function calculateShadow(building,sun){
+  const intersect=((yi>y)!==(yj>y))&&
+   (x<(xj-xi)*(y-yi)/(yj-yi)+xi);
 
- if(sun.altitude<=0)return null;
-
- const bearing=(sun.azimuth*180/Math.PI+180)%360;
- const shadowBearing=(bearing+180)%360;
- const angle=shadowBearing*Math.PI/180;
-
- let distance=building.height/Math.tan(sun.altitude);
- distance=Math.min(distance,500);
-
- const east=distance*Math.sin(angle);
- const north=distance*Math.cos(angle);
-
- const original=building.points;
-
- const shifted=original.map(p=>
-  movePoint(p,east,north)
- );
-
- return {
-  original:original,
-  shifted:shifted,
-  distance:distance
- };
-}
-
-// ==========================================
-// 9. DRAW CONTINUOUS SHADOW
-// ==========================================
-
-function drawBuildingShadow(building,sun){
-
- const result=calculateShadow(building,sun);
-
- if(!result)return;
-
- const group=L.layerGroup();
-
- const style={
-  color:'#51435f',
-  weight:.5,
-  fillColor:'#51435f',
-  fillOpacity:.48
- };
-
- L.polygon(result.shifted,style).addTo(group);
-
- const original=result.original;
- const shifted=result.shifted;
-
- for(let i=0;i<original.length;i++){
-
-  const next=(i+1)%original.length;
-
-  const quad=[
-   original[i],
-   original[next],
-   shifted[next],
-   shifted[i]
-  ];
-
-  L.polygon(quad,style).addTo(group);
+  if(intersect)inside=!inside;
  }
 
- group.addTo(map);
- shadowLayers.push(group);
+ return inside;
 }
 
-// ==========================================
-// 10. SUN ICON
-// ==========================================
+function distanceMetres(a,b){
 
-const sunIcon=L.divIcon({
- html:'<div style="font-size:34px;filter:drop-shadow(0 2px 3px #222)">☀️</div>',
- className:'',
- iconSize:[40,40],
- iconAnchor:[20,20]
-});
+ const dy=(a[0]-b[0])*111320;
+ const dx=(a[1]-b[1])*111320*
+ Math.cos(a[0]*Math.PI/180);
 
-// ==========================================
-// 11. SUN PATH
-// ==========================================
-
-function showSunPath(){
-
- if(sunPath)map.removeLayer(sunPath);
-
- let positions=[];
-
- const dateString=document.getElementById('date').value;
-
- for(let h=6;h<=18;h+=.25){
-
-  const d=new Date(dateString+'T00:00:00');
-
-  d.setHours(Math.floor(h),Math.round((h%1)*60));
-
-  const s=SunCalc.getPosition(d,lat,lon);
-
-  if(s.altitude<=0)continue;
-
-  const bearing=(s.azimuth*180/Math.PI+180)%360;
-  const rad=bearing*Math.PI/180;
-
-  positions.push(movePoint(
-   [lat,lon],
-   150*Math.sin(rad),
-   150*Math.cos(rad)
-  ));
- }
-
- if(positions.length>1){
-  sunPath=L.polyline(positions,{
-   color:'#ffc12e',
-   weight:4,
-   dashArray:'6,7'
-  }).addTo(map);
- }
+ return Math.sqrt(dx*dx+dy*dy);
 }
 
-// ==========================================
-// 12. UPDATE SUN AND SHADOWS
-// ==========================================
+// =======================================
+// 4. CALCULATE SHADOW AT ROOFTOP POINT
+// =======================================
 
-function updateSun(){
+function getShadowSources(target,sun,roofHeight){
 
- if(lat===null||lon===null)return;
+ if(sun.altitude<=0)return [];
 
- const hour=+document.getElementById('time').value;
+ const shadowBearing=(sun.azimuth*180/Math.PI+360)%360;
 
- const date=new Date(
-  document.getElementById('date').value+'T00:00:00'
- );
+ const direction=shadowBearing+180;
+ const rad=direction*Math.PI/180;
 
- date.setHours(Math.floor(hour),Math.round((hour%1)*60));
+ const eastDirection=Math.sin(rad);
+ const northDirection=Math.cos(rad);
 
- const sun=SunCalc.getPosition(date,lat,lon);
+ let results=[];
 
- const altitude=sun.altitude*180/Math.PI;
- const azimuth=(sun.azimuth*180/Math.PI+180)%360;
+ buildings.forEach(building=>{
 
- const shadowDirection=(azimuth+180)%360;
+  // A building with no footprint containing the target
+  // is treated as a possible external obstruction.
 
- const time=date.toLocaleTimeString('en-IN',{
-  hour:'2-digit',
-  minute:'2-digit'
+  if(pointInPolygon(target,building.points))return;
+
+  // Only structures higher than the panel plane can
+  // cast a direct geometric shadow onto this roof.
+
+  const relativeHeight=building.height-roofHeight;
+
+  if(relativeHeight<=0)return;
+
+  // Project the building shadow according to the
+  // height difference between obstruction and roof.
+
+  let length=relativeHeight/Math.tan(sun.altitude);
+
+  length=Math.min(length,1000);
+
+  const east=length*eastDirection;
+  const north=length*northDirection;
+
+  const shifted=building.points.map(p=>
+   movePoint(p,east,north)
+  );
+
+  // Test whether target rooftop point is within the
+  // projected building extrusion.
+
+  const original=building.points;
+
+  let blocked=pointInPolygon(target,shifted);
+
+  for(let i=0;i<original.length&&!blocked;i++){
+
+   const j=(i+1)%original.length;
+
+   const quad=[
+    original[i],
+    original[j],
+    shifted[j],
+    shifted[i]
+   ];
+
+   if(pointInPolygon(target,quad)){
+    blocked=true;
+   }
+  }
+
+  if(blocked){
+   results.push({
+    height:building.height,
+    source:building.source,
+    length:length,
+    id:building.id
+   });
+  }
+
  });
 
- document.getElementById('clock').innerText=time;
- document.getElementById('alt').innerText=altitude.toFixed(1)+'°';
- document.getElementById('az').innerText=azimuth.toFixed(1)+'°';
+ return results;
+}
 
- const times=SunCalc.getTimes(date,lat,lon);
+// =======================================
+// 5. RUN HOURLY ANALYSIS
+// =======================================
+
+function runAnalysis(){
+
+ if(lat===null||lon===null){
+  alert('Select your installation site first.');
+  return;
+ }
+
+ if(buildings.length===0){
+  alert('Load surrounding buildings first.');
+  return;
+ }
+
+ const dateString=document.getElementById('date').value;
+ const roofHeight=
+  +document.getElementById('roofHeight').value+
+  +document.getElementById('clearance').value;
+
+ if(!dateString){
+  alert('Select analysis date.');
+  return;
+ }
+
+ const date=new Date(dateString+'T12:00:00');
+
+ const sunTimes=SunCalc.getTimes(date,lat,lon);
 
  document.getElementById('sunrise').innerText=
- times.sunrise.toLocaleTimeString('en-IN',{
+ sunTimes.sunrise.toLocaleTimeString('en-IN',{
   hour:'2-digit',minute:'2-digit'
  });
 
  document.getElementById('sunset').innerText=
- times.sunset.toLocaleTimeString('en-IN',{
+ sunTimes.sunset.toLocaleTimeString('en-IN',{
   hour:'2-digit',minute:'2-digit'
  });
 
- clearShadows();
+ const target=[lat,lon];
 
- if(altitude>0){
-  buildings.forEach(building=>{
-   drawBuildingShadow(building,sun);
+ let samples=[];
+ let sources={};
+
+ const start=sunTimes.sunrise.getTime();
+ const end=sunTimes.sunset.getTime();
+
+ const step=15*60*1000;
+
+ // Sample from sunrise to sunset every 15 minutes.
+ // The selected rooftop point is tested against
+ // surrounding building shadows.
+
+ for(let t=start;t<end;t+=step){
+
+  const d=new Date(t);
+  const sun=SunCalc.getPosition(d,lat,lon);
+
+  if(sun.altitude<=0)continue;
+
+  const blocked=getShadowSources(target,sun,roofHeight);
+
+  const state=blocked.length?'SHADOW':'SUNLIGHT';
+
+  samples.push({
+   time:d,
+   altitude:sun.altitude*180/Math.PI,
+   state:state,
+   sources:blocked
+  });
+
+  blocked.forEach(s=>{
+   sources[s.id]=s;
   });
  }
 
- // Sun direction indicator on map
- const rad=azimuth*Math.PI/180;
-
- const sunPosition=movePoint(
-  [lat,lon],
-  150*Math.sin(rad),
-  150*Math.cos(rad)
- );
-
- if(sunMarker)map.removeLayer(sunMarker);
-
- sunMarker=L.marker(sunPosition,{
-  icon:sunIcon
- }).addTo(map);
-
- sunMarker.bindPopup('☀️ Sun direction: '+azimuth.toFixed(1)+'°');
-
- if(sunLine)map.removeLayer(sunLine);
-
- sunLine=L.polyline(
-  [[lat,lon],sunPosition],
-  {color:'#ffc12e',weight:3,dashArray:'5,6'}
- ).addTo(map);
-
- showSunPath();
-
- let average=0;
-
- if(buildings.length&&altitude>0){
-  average=buildings.reduce((sum,b)=>
-   sum+Math.min(500,b.height/Math.tan(sun.altitude)),0
-  )/buildings.length;
- }
-
- document.getElementById('shadowinfo').innerHTML=
- 'Time: <b>'+time+'</b><br>'+
- 'Sun altitude: '+altitude.toFixed(1)+'°<br>'+
- 'Sun azimuth: '+azimuth.toFixed(1)+'°<br>'+
- 'Shadow direction: '+shadowDirection.toFixed(1)+'°<br>'+
- 'Buildings analysed: '+buildings.length+'<br>'+
- 'Average theoretical shadow length: '+
- (altitude>0?average.toFixed(1)+' m':'Sun below horizon');
-
- document.getElementById('access').innerText=
- altitude>0?Math.min(100,altitude/70*100).toFixed(0)+'%':'0%';
-}
-
-// ==========================================
-// 13. SOLAR PANEL PLACEMENT
-// ==========================================
-
-function placeSolar(){
-
- if(lat===null||lon===null){
-  alert('Please detect location first.');
+ if(samples.length===0){
+  alert('No daylight samples available for this date.');
   return;
  }
 
- panelLayers.forEach(p=>map.removeLayer(p));
- panelLayers=[];
+ // Sum sample duration using 15-minute intervals.
+ let light=0,shade=0;
 
- const rows=Math.max(1,+document.getElementById('rows').value);
- const cols=Math.max(1,+document.getElementById('cols').value);
+ samples.forEach(s=>{
+  if(s.state==='SUNLIGHT')light+=.25;
+  else shade+=.25;
+ });
 
- const panelWidth=1.15;
- const panelLength=2.25;
- const gap=.20;
+ const daylight=light+shade;
 
- const latStep=(panelLength+gap)/111320;
- const lonStep=(panelWidth+gap)/
- (111320*Math.cos(lat*Math.PI/180));
+ // Build continuous sunlight/shadow intervals.
+ let intervals=[];
+ let current=null;
 
- for(let r=0;r<rows;r++){
-  for(let c=0;c<cols;c++){
+ samples.forEach((s,i)=>{
 
-   const centerLat=lat+(r-(rows-1)/2)*latStep;
-   const centerLon=lon+(c-(cols-1)/2)*lonStep;
+  if(!current||current.state!==s.state){
 
-   const panel=L.rectangle([
-    [centerLat-latStep/2,centerLon-lonStep/2],
-    [centerLat+latStep/2,centerLon+lonStep/2]
-   ],{
-    color:'#00ffff',
-    weight:2,
-    fillColor:'#15518a',
-    fillOpacity:.85
-   }).addTo(map);
+   if(current){
+    current.end=samples[i-1].time;
+    intervals.push(current);
+   }
 
-   panelLayers.push(panel);
+   current={
+    state:s.state,
+    start:s.time,
+    end:s.time
+   };
+  }else{
+   current.end=s.time;
   }
+
+ });
+
+ if(current){
+  current.end=samples[samples.length-1].time;
+  intervals.push(current);
  }
 
- const count=rows*cols;
- const capacity=count*+document.getElementById('watt').value/1000;
+ analysis={
+  date:dateString,
+  samples:samples,
+  intervals:intervals,
+  light:light,
+  shade:shade,
+  daylight:daylight,
+  sources:Object.values(sources),
+  roofHeight:roofHeight
+ };
 
- document.getElementById('panelcount').innerText=count;
- document.getElementById('capacity').innerText=capacity.toFixed(2)+' kW';
+ // Display totals
+
+ document.getElementById('lightHours').innerText=
+ light.toFixed(2)+' h';
+
+ document.getElementById('shadeHours').innerText=
+ shade.toFixed(2)+' h';
+
+ document.getElementById('dayHours').innerText=
+ daylight.toFixed(2)+' h';
+
+ document.getElementById('shadePercent').innerText=
+ daylight?(shade/daylight*100).toFixed(1)+'%':'--';
+
+ // Timeline
+
+ let timeline=document.getElementById('timeline');
+ timeline.innerHTML='';
+
+ samples.forEach((s,i)=>{
+
+  if(i%4!==0)return;
+
+  const box=document.createElement('div');
+
+  box.className='hour '+(s.state==='SUNLIGHT'?'light':'shade');
+
+  box.innerHTML=
+   s.time.toLocaleTimeString('en-IN',{
+    hour:'2-digit',minute:'2-digit'
+   })+'<br>'+
+   (s.state==='SUNLIGHT'?'☀️ LIGHT':'🌑 SHADE');
+
+  timeline.appendChild(box);
+ });
+
+ // Detailed hourly table
+
+ let tbody=document.getElementById('hourTable');
+ tbody.innerHTML='';
+
+ samples.forEach((s,i)=>{
+
+  if(i%4!==0)return;
+
+  const tr=document.createElement('tr');
+
+  tr.innerHTML=
+   '<td>'+s.time.toLocaleTimeString('en-IN',{
+    hour:'2-digit',minute:'2-digit'
+   })+'</td>'+
+   '<td><b>'+s.state+'</b></td>'+
+   '<td>'+s.altitude.toFixed(1)+'°</td>';
+
+  tbody.appendChild(tr);
+ });
+
+ // Source information
+
+ document.getElementById('sources').innerHTML=
+ analysis.sources.length?
+ analysis.sources.map(s=>
+  'Building ID '+s.id+'<br>'+
+  'Height: '+s.height+' m<br>'+
+  'Shadow length: '+s.length.toFixed(1)+' m<br>'+
+  'Height: '+s.source+'<hr>'
+ ).join(''):
+ 'No surrounding building shadows detected at the selected point during sampled daylight hours.';
+
+ // Solar capacity
+
+ const count=+document.getElementById('panels').value;
+ const watt=+document.getElementById('watt').value;
+ const capacity=count*watt/1000;
+
+ document.getElementById('capacity').innerText=
+ capacity.toFixed(2)+' kW';
 
  document.getElementById('annual').innerText=
- Math.round(capacity*1500).toLocaleString('en-IN')+' kWh';
+ Math.round(capacity*1500)+' kWh';
+
+ // Draw shadow map for a representative time:
+ // noon, or the closest sample to noon.
+
+ const noon=new Date(dateString+'T12:00:00');
+
+ let closest=samples.reduce((best,s)=>
+  Math.abs(s.time-noon)<Math.abs(best.time-noon)?s:best
+ );
+
+ drawMapShadows(closest);
+
+ document.getElementById('status').innerText=
+ 'Analysis completed. '+samples.length+
+ ' daylight samples evaluated at 15-minute intervals.';
 }
 
-// ==========================================
-// 14. TIME ANIMATION
-// ==========================================
+// =======================================
+// 6. DRAW SHADOW MAP FOR SELECTED TIME
+// =======================================
 
-function setTime(h){
- document.getElementById('time').value=h;
- updateSun();
+function drawMapShadows(sample){
+
+ shadowLayers.forEach(s=>map.removeLayer(s));
+ shadowLayers=[];
+
+ const sun=SunCalc.getPosition(sample.time,lat,lon);
+ const roofHeight=analysis.roofHeight;
+
+ buildings.forEach(b=>{
+
+  if(pointInPolygon([lat,lon],b.points))return;
+
+  const relativeHeight=b.height-roofHeight;
+  if(relativeHeight<=0||sun.altitude<=0)return;
+
+  const bearing=(sun.azimuth*180/Math.PI+360)%360;
+  const rad=(bearing+180)*Math.PI/180;
+
+  const distance=Math.min(
+   relativeHeight/Math.tan(sun.altitude),1000
+  );
+
+  const east=distance*Math.sin(rad);
+  const north=distance*Math.cos(rad);
+
+  const shifted=b.points.map(p=>movePoint(p,east,north));
+
+  const group=L.layerGroup();
+
+  L.polygon(shifted,{
+   color:'#54436d',
+   fillColor:'#54436d',
+   fillOpacity:.45,
+   weight:1
+  }).addTo(group);
+
+  for(let i=0;i<b.points.length;i++){
+
+   const j=(i+1)%b.points.length;
+
+   L.polygon([
+    b.points[i],b.points[j],shifted[j],shifted[i]
+   ],{
+    color:'#54436d',
+    fillColor:'#54436d',
+    fillOpacity:.45,
+    weight:1
+   }).addTo(group);
+  }
+
+  group.addTo(map);
+  shadowLayers.push(group);
+ });
+
 }
 
-document.getElementById('time').addEventListener('input',updateSun);
+// =======================================
+// 7. GENERATE REPORT
+// =======================================
 
-function startAnimation(){
+function generateReport(){
 
- stopAnimation();
+ if(!analysis){
+  alert('Please run shadow analysis first.');
+  return;
+ }
 
- timer=setInterval(()=>{
+ const customer=document.getElementById('customer').value||'Not provided';
+ const address=document.getElementById('address').value||'Not provided';
 
-  let slider=document.getElementById('time');
-  let next=+slider.value+.15;
+ const capacity=(
+  +document.getElementById('panels').value*
+  +document.getElementById('watt').value/1000
+ ).toFixed(2);
 
-  if(next>18)next=6;
+ const report=document.getElementById('reportContent');
 
-  slider.value=next;
-  updateSun();
+ let intervals=analysis.intervals.map(i=>
+  '<tr><td>'+i.start.toLocaleTimeString('en-IN',{
+   hour:'2-digit',minute:'2-digit'
+  })+'</td><td>'+i.end.toLocaleTimeString('en-IN',{
+   hour:'2-digit',minute:'2-digit'
+  })+'</td><td>'+i.state+'</td></tr>'
+ ).join('');
 
- },250);
+ report.innerHTML=`
+ <p><b>Project / Customer:</b> ${escapeHTML(customer)}</p>
+ <p><b>Address:</b> ${escapeHTML(address)}</p>
+ <p><b>Survey date:</b> ${analysis.date}</p>
+ <p><b>Latitude:</b> ${lat.toFixed(7)}</p>
+ <p><b>Longitude:</b> ${lon.toFixed(7)}</p>
+ <p><b>GPS accuracy:</b> ${gpsAccuracy===null?'Manual location':'±'+gpsAccuracy.toFixed(1)+' metres'}</p>
+ <p><b>Location selection:</b> ${selectedManually?'Manual map selection':'Device GPS'}</p>
+ <p><b>Target roof height including clearance:</b> ${analysis.roofHeight} m</p>
+
+ <h3>Daily Sunlight Result</h3>
+ <table>
+ <tr><th>Parameter</th><th>Result</th></tr>
+ <tr><td>Daylight duration sampled</td><td>${analysis.daylight.toFixed(2)} hours</td></tr>
+ <tr><td>Direct sunlight at selected point</td><td>${analysis.light.toFixed(2)} hours</td></tr>
+ <tr><td>Building shadow at selected point</td><td>${analysis.shade.toFixed(2)} hours</td></tr>
+ <tr><td>Shadow percentage</td><td>${(analysis.shade/analysis.daylight*100).toFixed(1)}%</td></tr>
+ <tr><td>Proposed solar capacity</td><td>${capacity} kW</td></tr>
+ <tr><td>Indicative annual generation</td><td>${Math.round(capacity*1500)} kWh</td></tr>
+ </table>
+
+ <h3>Sunlight / Shadow Periods</h3>
+ <table>
+ <tr><th>From</th><th>To</th><th>Condition</th></tr>
+ ${intervals}
+ </table>
+
+ <h3>Potential Shadow Sources</h3>
+ <table>
+ <tr><th>Building ID</th><th>Height</th><th>Shadow length</th><th>Height source</th></tr>
+ ${analysis.sources.map(s=>
+ '<tr><td>'+s.id+'</td><td>'+s.height+' m</td><td>'+
+ s.length.toFixed(1)+' m</td><td>'+s.source+'</td></tr>'
+ ).join('')}
+ </table>
+
+ <p><b>Method:</b> Solar position calculated using SunCalc. Nearby mapped building footprints and estimated or mapped heights are used for geometric shadow projection. The selected rooftop point is tested at 15-minute intervals.</p>
+
+ <p><b>Limitations:</b> This is a preliminary point-based shading study, not a complete roof-wide irradiance simulation. It does not include trees, terrain, parapets beyond the entered clearance, or all rooftop obstructions. Missing building heights are estimates. A single date does not establish annual shade performance. GPS accuracy and building data should be verified on site.</p>
+
+ <p><b>Prepared by:</b> DIP URJA POWER SOLUTIONS, Nashik</p>
+ <p><b>Report generated:</b> ${new Date().toLocaleString('en-IN')}</p>
+ `;
+
+ document.getElementById('report').style.display='block';
+
+ document.getElementById('report').scrollIntoView({
+  behavior:'smooth'
+ });
 }
 
-function stopAnimation(){
-
- if(timer)clearInterval(timer);
- timer=null;
+function escapeHTML(str){
+ return String(str).replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;',
+  '"':'&quot;',"'":'&#39;'
+ }[c]));
 }
 
-// ==========================================
-// 15. START APPLICATION
-// ==========================================
+// =======================================
+// 8. INITIALISE
+// =======================================
 
 const now=new Date();
 
@@ -828,12 +1003,8 @@ document.getElementById('date').value=
  String(now.getMonth()+1).padStart(2,'0')+'-'+
  String(now.getDate()).padStart(2,'0');
 
-document.getElementById('status').innerText=
-'Waiting for GPS permission...';
-
-// Automatically request current GPS
-window.addEventListener('load',function(){
- setTimeout(getGPS,500);
+window.addEventListener('load',()=>{
+ setTimeout(getGPS,700);
 });
 
 </script>
