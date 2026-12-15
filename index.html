@@ -1,947 +1,473 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DIP URJA POWER SOLUTIONS - UPS, Stabilizer &amp; EMI Sizer</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Arial, Helvetica, sans-serif;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Solar Site Survey & Shadow Analyzer</title>
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- SunCalc for exact Solar Azimuth & Elevation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { overflow: hidden; background: #0f172a; color: #f8fafc; }
+        #canvas-container { width: 100vw; height: 100vh; display: block; }
 
-    body {
-      background-color: #e2e8f0;
-      color: #0f172a;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
+        /* Control Panel */
+        #ui-panel {
+            position: absolute; top: 12px; left: 12px; width: 340px; max-height: 95vh;
+            background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+            border: 1px solid #334155; border-radius: 12px; padding: 16px;
+            overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        h2 { font-size: 16px; color: #38bdf8; margin-bottom: 10px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+        h3 { font-size: 13px; color: #94a3b8; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .control-group { margin-bottom: 10px; }
+        label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+        input[type="number"], input[type="date"], input[type="range"] {
+            width: 100%; padding: 6px 8px; background: #1e293b; border: 1px solid #475569;
+            border-radius: 6px; color: #fff; font-size: 13px;
+        }
+        .row { display: flex; gap: 8px; }
+        .row > div { flex: 1; }
 
-    /* HEADER */
-    .header {
-      background: #1a1a2e;
-      background: linear-gradient(135deg, #111827, #1e293b, #7f1d1d);
-      color: #ffffff;
-      text-align: center;
-      padding: 8px 10px;
-      border-bottom: 3px solid #d90429;
-    }
+        button {
+            width: 100%; padding: 9px; border: none; border-radius: 6px; font-weight: 600;
+            cursor: pointer; font-size: 13px; transition: 0.2s; margin-top: 6px;
+        }
+        .btn-gps { background: #0284c7; color: white; }
+        .btn-gps:hover { background: #0369a1; }
+        .btn-add { background: #10b981; color: white; }
+        .btn-add:hover { background: #059669; }
+        .btn-clear { background: #ef4444; color: white; font-size: 11px; padding: 6px; }
 
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-    }
+        /* Suitability Verdict Card */
+        #verdict-box {
+            margin-top: 12px; padding: 12px; border-radius: 8px;
+            background: #1e293b; border-left: 5px solid #22c55e;
+        }
+        .verdict-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+        .verdict-details { font-size: 12px; color: #cbd5e1; line-height: 1.4; }
 
-    .badge-top {
-      background: rgba(253, 224, 71, 0.16);
-      color: #fde047;
-      border: 1px solid #fde047;
-      padding: 2px 8px;
-      border-radius: 12px;
-      font-size: 10px;
-      font-weight: bold;
-    }
+        /* Compass & Sun HUD */
+        #sun-hud {
+            position: absolute; top: 12px; right: 12px;
+            background: rgba(15, 23, 42, 0.88); border: 1px solid #334155;
+            border-radius: 10px; padding: 12px 16px; text-align: right; font-size: 12px;
+        }
+        .sun-stat { margin-bottom: 4px; }
+        .highlight { color: #facc15; font-weight: bold; }
 
-    .brand-tag {
-      background: #d90429;
-      color: #ffffff;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-    }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-    }
-
-    .bolt-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #d90429;
-      border: 2px solid #fde047;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-    }
-
-    .header h1 {
-      font-size: 18px;
-      font-weight: 900;
-      color: #fde047;
-      letter-spacing: 0.5px;
-    }
-
-    .header p {
-      font-size: 10px;
-      color: #e2e8f0;
-      font-weight: bold;
-      margin-top: 2px;
-    }
-
-    /* TABS */
-    .tabs {
-      display: flex;
-      gap: 6px;
-      background: #ffffff;
-      padding: 4px;
-      margin: 6px 8px 0;
-      border-radius: 10px;
-      border: 1.5px solid #cbd5e1;
-    }
-
-    .tab {
-      flex: 1;
-      padding: 7px 4px;
-      border: none;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 900;
-      background: #f1f5f9;
-      color: #475569;
-    }
-
-    .tab.active {
-      background: #1e293b;
-      color: #fde047;
-    }
-
-    /* MAIN CONTENT */
-    .main-area {
-      flex: 1;
-      padding: 6px 8px;
-      max-width: 560px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .card {
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 8px 10px;
-      border: 1.5px solid #cbd5e1;
-    }
-
-    .card-title {
-      font-size: 11.5px;
-      font-weight: 900;
-      color: #1e293b;
-      text-transform: uppercase;
-      margin-bottom: 5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* CUSTOMER LEAD BAR */
-    .lead-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-    }
-
-    .lead-input {
-      width: 100%;
-      padding: 5px 8px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: bold;
-      color: #0f172a;
-      background: #f8fafc;
-    }
-
-    .lead-input.full {
-      grid-column: span 2;
-    }
-
-    /* APPLIANCES LIST */
-    #appContainer {
-      max-height: 140px;
-      overflow-y: auto;
-    }
-
-    .app-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 4px 0;
-      border-bottom: 1px solid #f1f5f9;
-    }
-
-    .app-row:last-child {
-      border-bottom: none;
-    }
-
-    .app-name {
-      font-size: 12px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-
-    .app-sub {
-      font-size: 10px;
-      color: #64748b;
-      font-weight: bold;
-    }
-
-    .stepper {
-      display: flex;
-      align-items: center;
-      background: #f1f5f9;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-    }
-
-    .step-btn {
-      width: 26px;
-      height: 23px;
-      border: none;
-      background: #ffffff;
-      font-size: 15px;
-      font-weight: 900;
-      color: #1e293b;
-    }
-
-    .step-val {
-      width: 25px;
-      text-align: center;
-      font-weight: 900;
-      font-size: 12.5px;
-    }
-
-    /* BILL INPUT */
-    .bill-wrap {
-      position: relative;
-      margin-bottom: 4px;
-    }
-
-    .bill-wrap span {
-      position: absolute;
-      left: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 18px;
-      font-weight: 900;
-      color: #1e293b;
-    }
-
-    .bill-input {
-      width: 100%;
-      padding: 6px 10px 6px 26px;
-      font-size: 19px;
-      font-weight: 900;
-      border: 2px solid #1e293b;
-      border-radius: 8px;
-      color: #1e293b;
-      background: #f8fafc;
-    }
-
-    /* BACKUP HOURS & BATTERY TYPE ROW */
-    .backup-grid {
-      display: flex;
-      gap: 6px;
-    }
-
-    .b-col {
-      flex: 1;
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 5px 6px;
-    }
-
-    .b-col label {
-      display: block;
-      font-size: 10px;
-      font-weight: 900;
-      color: #475569;
-      margin-bottom: 2px;
-    }
-
-    .b-col select {
-      width: 100%;
-      padding: 4px 5px;
-      border-radius: 6px;
-      border: 1.5px solid #1e293b;
-      font-size: 12px;
-      font-weight: 900;
-      color: #0f172a;
-      background: #ffffff;
-    }
-
-    /* RESULT CARD */
-    .result {
-      background: #111827;
-      color: #ffffff;
-      border-radius: 12px;
-      padding: 9px 10px;
-      border-top: 3px solid #d90429;
-    }
-
-    .res-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 5px;
-      margin-bottom: 6px;
-    }
-
-    .res-title {
-      font-size: 10.5px;
-      color: #cbd5e1;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-
-    .res-ups {
-      font-size: 21px;
-      font-weight: 900;
-      color: #fbbf24;
-      line-height: 1;
-    }
-
-    /* BATTERY HIGHLIGHT BOX */
-    .batt-hero {
-      background: rgba(217, 4, 41, 0.22);
-      border: 1.5px solid #f87171;
-      border-radius: 8px;
-      padding: 6px 8px;
-      text-align: center;
-      margin-bottom: 6px;
-    }
-
-    .batt-main {
-      font-size: 15px;
-      font-weight: 900;
-      color: #4ade80;
-    }
-
-    .batt-sub {
-      font-size: 10px;
-      color: #fde047;
-      font-weight: bold;
-      margin-top: 2px;
-    }
-
-    .res-grid {
-      display: flex;
-      gap: 6px;
-    }
-
-    .res-box {
-      flex: 1;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 5px 6px;
-      border-radius: 8px;
-      text-align: center;
-    }
-
-    .res-box-lbl {
-      font-size: 9.5px;
-      color: #94a3b8;
-      font-weight: bold;
-    }
-
-    .res-val {
-      font-size: 13.5px;
-      font-weight: 900;
-      color: #38bdf8;
-      margin: 2px 0;
-    }
-
-    .res-sub {
-      font-size: 9px;
-      color: #e2e8f0;
-      font-weight: bold;
-    }
-
-    /* MARKETING & EMI CALCULATOR CARD */
-    .emi-card {
-      background: #fffbeb;
-      border: 1.5px solid #f59e0b;
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-
-    .emi-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-
-    .emi-title {
-      font-size: 11.5px;
-      font-weight: 900;
-      color: #92400e;
-      text-transform: uppercase;
-    }
-
-    .stab-chk {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #1e293b;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .emi-inputs {
-      display: grid;
-      grid-template-columns: 1.2fr 0.9fr 0.9fr 1fr;
-      gap: 5px;
-      margin-bottom: 6px;
-    }
-
-    .emi-field label {
-      display: block;
-      font-size: 9.5px;
-      font-weight: 900;
-      color: #78350f;
-      margin-bottom: 2px;
-    }
-
-    .emi-field input, .emi-field select {
-      width: 100%;
-      padding: 4px 5px;
-      border: 1.5px solid #d97706;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-weight: 900;
-      color: #0f172a;
-      background: #ffffff;
-    }
-
-    .emi-banner {
-      background: #1e293b;
-      color: #ffffff;
-      border-radius: 8px;
-      padding: 6px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .emi-monthly {
-      font-size: 17px;
-      font-weight: 900;
-      color: #4ade80;
-    }
-
-    .emi-meta {
-      font-size: 10px;
-      color: #fde047;
-      font-weight: bold;
-      text-align: right;
-    }
-
-    /* MARKETING PITCH STRIP */
-    .pitch-strip {
-      background: #eff6ff;
-      border: 1px dashed #3b82f6;
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 10.5px;
-      color: #1e3a8a;
-      font-weight: bold;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* BOTTOM BAR */
-    .bottom-bar {
-      background: #ffffff;
-      padding: 6px 8px;
-      display: flex;
-      gap: 7px;
-      border-top: 1.5px solid #cbd5e1;
-    }
-
-    .btn-wa {
-      flex: 1;
-      background: #16a34a;
-      color: #ffffff;
-      border: none;
-      padding: 10px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 900;
-    }
-
-    .btn-rst {
-      background: #e2e8f0;
-      color: #0f172a;
-      border: none;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 800;
-    }
-  </style>
+        @media (max-width: 600px) {
+            #ui-panel { width: calc(100vw - 24px); max-height: 45vh; bottom: 12px; top: auto; }
+            #sun-hud { top: 10px; right: 10px; left: 10px; text-align: left; display: flex; justify-content: space-between; }
+        }
+    </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <div class="header">
-    <div class="header-top">
-      <span class="badge-top">🔋 Home UPS • Batteries • Stabilizer</span>
-      <span class="brand-tag">SALES PRO + EMI</span>
-    </div>
-    <div class="brand-row">
-      <div class="bolt-icon">⚡</div>
-      <h1>DIP URJA POWER SOLUTIONS</h1>
-    </div>
-    <p>Uninterrupted Backup, Stabilizer &amp; Instant EMI Estimator</p>
-  </div>
+<div id="canvas-container"></div>
 
-  <!-- MODE SWITCHER -->
-  <div class="tabs">
-    <button type="button" class="tab active" id="tabApp" onclick="setMode('app')">🔌 By Appliances</button>
-    <button type="button" class="tab" id="tabBill" onclick="setMode('bill')">📄 By Electric Bill</button>
-    <button type="button" class="tab" id="tabLead" onclick="toggleLead()">👤 Customer Info</button>
-  </div>
+<!-- Top-Right Sun Telemetry HUD -->
+<div id="sun-hud">
+    <div class="sun-stat">☀️ Sun Elevation: <span id="hud-alt" class="highlight">--°</span></div>
+    <div class="sun-stat">🧭 Sun Azimuth: <span id="hud-az" class="highlight">--°</span></div>
+    <div class="sun-stat">🕒 Solar Time: <span id="hud-time" class="highlight">12:00</span></div>
+</div>
 
-  <!-- MAIN AREA -->
-  <div class="main-area">
+<!-- Left Control Panel -->
+<div id="ui-panel">
+    <h2>☀️ 3D Solar Shadow Analyzer</h2>
 
-    <!-- COLLAPSIBLE CUSTOMER & SALES REP CARD -->
-    <div id="secLead" class="card" style="display:none; background:#f8fafc;">
-      <div class="card-title">
-        <span>Customer &amp; Sales Executive Details</span>
-        <span style="font-size:10px; color:#16a34a;">Auto-added to Quote</span>
-      </div>
-      <div class="lead-grid">
-        <input type="text" id="custName" class="lead-input" placeholder="Customer Name (Optional)" />
-        <input type="tel" id="custPhone" class="lead-input" placeholder="Customer WhatsApp No." />
-        <input type="text" id="salesRep" class="lead-input full" placeholder="Sales Executive Name (e.g. Dip Urja Team)" />
-      </div>
-    </div>
+    <!-- 1. GPS & Location -->
+    <button class="btn-gps" onclick="getGPSLocation()">📍 Enable & Use My GPS Location</button>
+    <div id="gps-status" style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Default: Nashik, India (19.9975° N, 73.7898° E)</div>
 
-    <!-- APPLIANCES CARD -->
-    <div id="secApp" class="card">
-      <div class="card-title">
-        <span>Select Backup Appliances</span>
-        <span id="loadBadge" style="color:#d90429;">Load: 580 W</span>
-      </div>
-      <div id="appContainer"></div>
-    </div>
-
-    <!-- ELECTRIC BILL CARD -->
-    <div id="secBill" class="card" style="display:none;">
-      <div class="card-title">
-        <span>Enter Monthly Electricity Bill (₹)</span>
-        <span id="billLoadBadge" style="color:#d90429;">Est. Backup: 650 W</span>
-      </div>
-      <div class="bill-wrap">
-        <span>₹</span>
-        <input type="number" id="billAmt" class="bill-input" value="4500" oninput="calc(true)" />
-      </div>
-      <div style="font-size:10px; color:#475569; font-weight:bold;">
-        *Calculates critical home backup load (Fans, Lights, TV, Wi-Fi) + Whole-House Stabilizer size.
-      </div>
-    </div>
-
-    <!-- BACKUP HOURS & BATTERY TYPE -->
-    <div class="card">
-      <div class="backup-grid">
-        <div class="b-col">
-          <label for="backupHrs">Backup Duration:</label>
-          <select id="backupHrs" onchange="calc(true)">
-            <option value="2">2 Hours Backup</option>
-            <option value="3" selected>3 Hours Backup</option>
-            <option value="4">4 Hours Backup</option>
-            <option value="5">5 Hours Backup</option>
-            <option value="6">6 Hours Backup</option>
-            <option value="8">8 Hours Backup</option>
-          </select>
-        </div>
-        <div class="b-col">
-          <label for="battPref">Battery Model / Ah:</label>
-          <select id="battPref" onchange="calc(true)">
-            <option value="auto" selected>Auto Tubular</option>
-            <option value="150">150 Ah Tubular</option>
-            <option value="180">180 Ah Tubular</option>
-            <option value="200">200 Ah Tubular</option>
-            <option value="li100">100 Ah Lithium (10Yr)</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- OUTPUT RESULT CARD -->
-    <div class="result">
-      <div class="res-top">
-        <div class="res-title">Recommended<br>Home UPS / Inverter</div>
-        <div class="res-ups" id="outUps">1100 VA / 12V</div>
-      </div>
-
-      <!-- BATTERY CONFIGURATION -->
-      <div class="batt-hero">
-        <div class="batt-main" id="outBattMain">1 Battery × 150 Ah (12V)</div>
-        <div class="batt-sub" id="outBattSub">Total Bank: 12V DC • 150 Ah • ~2.6 Hrs Backup</div>
-      </div>
-
-      <!-- STABILIZER & LOAD DETAILS -->
-      <div class="res-grid">
-        <div class="res-box">
-          <div class="res-box-lbl">Mainline Stabilizer</div>
-          <div class="res-val" id="outStab">4 kVA (90V–300V)</div>
-          <div class="res-sub">Full Home + UPS Protection</div>
-        </div>
-        <div class="res-box">
-          <div class="res-box-lbl">Running Backup Load</div>
-          <div class="res-val" id="outWatts">580 Watts</div>
-          <div class="res-sub" id="outPeakVa">Min. Load VA: 725 VA</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- MARKETING & EASY EMI CALCULATOR -->
-    <div class="emi-card">
-      <div class="emi-top">
-        <span class="emi-title">💳 Easy EMI &amp; Deal Price Estimator</span>
-        <label class="stab-chk">
-          <input type="checkbox" id="incStab" checked onchange="calc(true)" /> Add Stabilizer
-        </label>
-      </div>
-      <div class="emi-inputs">
-        <div class="emi-field">
-          <label for="estPrice">Est. Price (₹)</label>
-          <input type="number" id="estPrice" value="26500" oninput="calcEmiOnly()" />
-        </div>
-        <div class="emi-field">
-          <label for="downPct">Down Pay</label>
-          <select id="downPct" onchange="calcEmiOnly()">
-            <option value="0">0% (Zero)</option>
-            <option value="20" selected>20%</option>
-            <option value="30">30%</option>
-            <option value="50">50%</option>
-          </select>
-        </div>
-        <div class="emi-field">
-          <label for="emiMonths">Months</label>
-          <select id="emiMonths" onchange="calcEmiOnly()">
-            <option value="3">3 Mo</option>
-            <option value="6" selected>6 Mo</option>
-            <option value="9">9 Mo</option>
-            <option value="12">12 Mo</option>
-          </select>
-        </div>
-        <div class="emi-field">
-          <label for="emiRate">Interest</label>
-          <select id="emiRate" onchange="calcEmiOnly()">
-            <option value="0" selected>0% No-Cost</option>
-            <option value="12">12% p.a.</option>
-            <option value="14">14% p.a.</option>
-          </select>
-        </div>
-      </div>
-      <div class="emi-banner">
+    <div class="row" style="margin-top: 8px;">
         <div>
-          <div style="font-size:9.5px; color:#cbd5e1; font-weight:bold;">EASY MONTHLY EMI</div>
-          <div class="emi-monthly" id="outEmi">₹3,533 / mo</div>
+            <label>Latitude (°)</label>
+            <input type="number" id="lat" value="19.9975" step="0.0001" onchange="updateSimulation()">
         </div>
-        <div class="emi-meta">
-          <div id="outDownAmt">Down Payment: ₹5,300</div>
-          <div id="outLoanAmt">Loan Amount: ₹21,200</div>
+        <div>
+            <label>Longitude (°)</label>
+            <input type="number" id="lon" value="73.7898" step="0.0001" onchange="updateSimulation()">
         </div>
-      </div>
     </div>
 
-    <!-- SALES VALUE PITCH -->
-    <div class="pitch-strip">
-      <span>✅ 36–60 Mo Warranty • Pure Sine Wave</span>
-      <span>🚚 Free Home Installation</span>
+    <!-- 2. Date & Time Simulation -->
+    <h3>Sun Position & Time</h3>
+    <div class="row">
+        <div>
+            <label>Date</label>
+            <input type="date" id="sim-date" onchange="updateSimulation()">
+        </div>
+        <div>
+            <label>Target Roof Height (m)</label>
+            <input type="number" id="target-height" value="10" min="1" max="100" onchange="rebuildTargetBuilding()">
+        </div>
     </div>
 
-  </div>
+    <div class="control-group" style="margin-top: 8px;">
+        <label>Time of Day: <span id="time-label" style="color:#38bdf8; font-weight:bold;">12:00 PM</span></label>
+        <input type="range" id="time-slider" min="6" max="18.5" step="0.25" value="12" oninput="updateSimulation()">
+    </div>
 
-  <!-- BOTTOM ACTION BAR -->
-  <div class="bottom-bar">
-    <button type="button" class="btn-rst" onclick="resetAll()">Reset</button>
-    <button type="button" class="btn-wa" onclick="sendWA()">💬 Send Full Quote + EMI on WhatsApp</button>
-  </div>
+    <!-- 3. Nearby Obstacles / Neighboring Buildings -->
+    <h3>Add Neighboring Building / Obstacle</h3>
+    <div class="row">
+        <div>
+            <label>East/West Offset (m)</label>
+            <input type="number" id="obs-x" value="12" title="+ is East, - is West">
+        </div>
+        <div>
+            <label>South/North Offset (m)</label>
+            <input type="number" id="obs-z" value="14" title="+ is South, - is North">
+        </div>
+    </div>
+    <div class="row" style="margin-top: 6px;">
+        <div>
+            <label>Building Height (m)</label>
+            <input type="number" id="obs-h" value="18" min="1" max="150">
+        </div>
+        <div>
+            <label>Width/Depth (m)</label>
+            <input type="number" id="obs-w" value="10" min="2" max="50">
+        </div>
+    </div>
+    <button class="btn-add" onclick="addObstacle()">+ Place Neighboring Building</button>
+    <button class="btn-clear" onclick="clearObstacles()">Clear All Neighbor Buildings</button>
 
-  <script>
-    var mode = 'app';
+    <!-- 4. Suitability Analysis Output -->
+    <div id="verdict-box">
+        <div class="verdict-title" id="verdict-title">Analyzing Site...</div>
+        <div class="verdict-details" id="verdict-desc">Calculating solar window (8 AM – 4 PM)...</div>
+    </div>
+</div>
 
-    var baseApps = [
-      { n: 'Ceiling Fan', w: 75, q: 3 },
-      { n: 'LED Tube Light / Bulb', w: 20, q: 5 },
-      { n: 'LED TV', w: 100, q: 1 },
-      { n: 'Wi-Fi Router & Mobile Charger', w: 30, q: 1 },
-      { n: 'Refrigerator (Inverter Fridge)', w: 150, q: 1 },
-      { n: 'Desktop Computer / Laptop', w: 150, q: 0 },
-      { n: 'Washing Machine', w: 500, q: 0 },
-      { n: 'Water Pump / Motor (1 HP)', w: 750, q: 0 }
-    ];
-    var apps = JSON.parse(JSON.stringify(baseApps));
+<script>
+    // --- 1. THREE.JS SCENE SETUP ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+    scene.fog = new THREE.FogExp2(0x0f172a, 0.004);
 
-    function toggleLead() {
-      var el = document.getElementById('secLead');
-      var btn = document.getElementById('tabLead');
-      if (el.style.display === 'none') {
-        el.style.display = 'block';
-        btn.className = 'tab active';
-      } else {
-        el.style.display = 'none';
-        btn.className = 'tab';
-      }
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(35, 35, 45);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    // Ground Grid & Compass Directions
+    const groundGeo = new THREE.PlaneGeometry(160, 160);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const gridHelper = new THREE.GridHelper(160, 32, 0x334155, 0x1e293b);
+    scene.add(gridHelper);
+
+    // Compass Labels (North = -Z, South = +Z, East = +X, West = -X)
+    function createDirectionLabel(text, x, z, color) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128; canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = color;
+        ctx.font = 'bold 36px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, 64, 45);
+        const tex = new THREE.CanvasTexture(canvas);
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
+        sprite.position.set(x, 2, z);
+        sprite.scale.set(10, 5, 1);
+        scene.add(sprite);
     }
+    createDirectionLabel('NORTH', 0, -72, '#ef4444');
+    createDirectionLabel('SOUTH', 0, 72, '#38bdf8');
+    createDirectionLabel('EAST', 72, 0, '#94a3b8');
+    createDirectionLabel('WEST', -72, 0, '#94a3b8');
 
-    function setMode(m) {
-      mode = m;
-      document.getElementById('tabApp').className  = (m === 'app')  ? 'tab active' : 'tab';
-      document.getElementById('tabBill').className = (m === 'bill') ? 'tab active' : 'tab';
-      document.getElementById('secApp').style.display  = (m === 'app')  ? 'block' : 'none';
-      document.getElementById('secBill').style.display = (m === 'bill') ? 'block' : 'none';
-      if (m === 'app') drawApps();
-      calc(true);
-    }
+    // Ambient & Sun Directional Light
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+    scene.add(ambientLight);
 
-    function drawApps() {
-      var html = '';
-      for (var i = 0; i < apps.length; i++) {
-        html += '<div class="app-row">' +
-          '<div><div class="app-name">' + apps[i].n + '</div>' +
-          '<div class="app-sub">' + apps[i].w + ' Watts each</div></div>' +
-          '<div class="stepper">' +
-          '<button type="button" class="step-btn" onclick="stepQty(' + i + ', -1)">-</button>' +
-          '<div class="step-val">' + apps[i].q + '</div>' +
-          '<button type="button" class="step-btn" onclick="stepQty(' + i + ', 1)">+</button>' +
-          '</div></div>';
-      }
-      document.getElementById('appContainer').innerHTML = html;
-    }
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.3);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    const d = 65;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 250;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
 
-    function stepQty(i, d) {
-      apps[i].q = Math.max(0, apps[i].q + d);
-      drawApps();
-      calc(true);
-    }
+    // Visible 3D Sun Sphere & Path Line
+    const sunSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(2.5, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+    );
+    scene.add(sunSphere);
 
-    function calc(updatePrice) {
-      var backupHrs = parseFloat(document.getElementById('backupHrs').value) || 3;
-      var battPref  = document.getElementById('battPref').value;
-      var incStab   = document.getElementById('incStab').checked;
+    let sunPathLine = null;
 
-      var runningWatts = 0;
-      var houseTotalKw = 2.5;
+    // --- 2. PROPOSED BUILDING & SOLAR PANELS ---
+    let targetGroup = new THREE.Group();
+    scene.add(targetGroup);
+    let panelSamplePoints = []; // Local points on panels to test shadow raycasting
 
-      if (mode === 'app') {
-        for (var i = 0; i < apps.length; i++) {
-          runningWatts += apps[i].q * apps[i].w;
+    function rebuildTargetBuilding() {
+        while(targetGroup.children.length > 0) targetGroup.remove(targetGroup.children[0]);
+        panelSamplePoints = [];
+
+        const h = parseFloat(document.getElementById('target-height').value) || 10;
+        const w = 10, depth = 10;
+
+        // Building Structure
+        const bldg = new THREE.Mesh(
+            new THREE.BoxGeometry(w, h, depth),
+            new THREE.MeshStandardMaterial({ color: 0x475569 })
+        );
+        bldg.position.y = h / 2;
+        bldg.castShadow = true;
+        bldg.receiveShadow = true;
+        targetGroup.add(bldg);
+
+        // Solar Panel Array on Roof (Tilted South for Northern Hemisphere, North for Southern)
+        const lat = parseFloat(document.getElementById('lat').value) || 20;
+        const tiltRad = Math.min(Math.abs(lat), 35) * (Math.PI / 180);
+        const tiltSign = lat >= 0 ? 1 : -1;
+
+        const panelMat = new THREE.MeshStandardMaterial({
+            color: 0x1d4ed8, roughness: 0.25, metalness: 0.7
+        });
+
+        for (let row = -2.5; row <= 2.5; row += 2.5) {
+            for (let col = -3; col <= 3; col += 2) {
+                const panel = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 2.1), panelMat);
+                panel.position.set(col, h + 0.6, row);
+                panel.rotation.x = tiltSign * tiltRad;
+                panel.castShadow = true;
+                panel.receiveShadow = true;
+                targetGroup.add(panel);
+
+                // Record world-space center of each panel for shadow raycast testing
+                panelSamplePoints.push(new THREE.Vector3(col, h + 0.75, row));
+            }
         }
-        document.getElementById('loadBadge').innerText = 'Load: ' + runningWatts + ' W';
-        houseTotalKw = Math.max(2.5, (runningWatts / 1000) * 2.2);
-      } else {
-        var bill = parseFloat(document.getElementById('billAmt').value) || 0;
-        var monthlyUnits = bill / 8.5;
-        runningWatts = Math.max(300, Math.round((monthlyUnits / 30 / 8) * 1000 * 0.65));
-        if (bill === 0) runningWatts = 0;
-        document.getElementById('billLoadBadge').innerText = 'Est. Backup: ' + runningWatts + ' W';
-        houseTotalKw = Math.max(2.5, (monthlyUnits / 150) * 1.5);
-      }
-
-      // 1. UPS VA Sizing
-      var reqVa = Math.ceil(runningWatts / 0.8);
-      var upsModel = '900 VA';
-      var sysVolt = 12;
-      var battCount = 1;
-      var upsPrice = 5500;
-
-      if (reqVa <= 700) {
-        upsModel = '900 VA'; sysVolt = 12; battCount = 1; upsPrice = 5500;
-      } else if (reqVa <= 900) {
-        upsModel = '1100 VA'; sysVolt = 12; battCount = 1; upsPrice = 6500;
-      } else if (reqVa <= 1250) {
-        upsModel = '1500 VA'; sysVolt = 24; battCount = 2; upsPrice = 9500;
-      } else if (reqVa <= 1700) {
-        upsModel = '2 kVA'; sysVolt = 24; battCount = 2; upsPrice = 13500;
-      } else if (reqVa <= 2500) {
-        upsModel = '3 kVA'; sysVolt = 48; battCount = 4; upsPrice = 24000;
-      } else if (reqVa <= 4200) {
-        upsModel = '5 kVA'; sysVolt = 48; battCount = 4; upsPrice = 38000;
-      } else if (reqVa <= 6200) {
-        upsModel = '7.5 kVA'; sysVolt = 96; battCount = 8; upsPrice = 58000;
-      } else {
-        upsModel = '10 kVA'; sysVolt = 120; battCount = 10; upsPrice = 75000;
-      }
-
-      // 2. Battery Sizing
-      var isLithium = (battPref === 'li100');
-      var dod = isLithium ? 0.90 : 0.80;
-      var eff = isLithium ? 0.92 : 0.85;
-
-      var totalWhNeeded = runningWatts * backupHrs;
-      var reqAhPerBatt = totalWhNeeded / (battCount * 12 * dod * eff);
-
-      if (!isLithium && battPref === 'auto' && reqAhPerBatt > 220 && battCount === 1) {
-        battCount = 2; sysVolt = 24; upsModel = '1500 VA'; upsPrice = 9500;
-        reqAhPerBatt = totalWhNeeded / (battCount * 12 * dod * eff);
-      }
-
-      var chosenAh = 150;
-      var unitBattPrice = 13500;
-      var battLabelType = 'Tubular';
-
-      if (isLithium) {
-        chosenAh = 100;
-        unitBattPrice = 24000;
-        battLabelType = 'Lithium LiFePO4';
-      } else if (battPref !== 'auto') {
-        chosenAh = parseInt(battPref, 10);
-        unitBattPrice = (chosenAh === 150) ? 13500 : (chosenAh === 180 ? 15500 : 17200);
-      } else {
-        if (reqAhPerBatt <= 150) { chosenAh = 150; unitBattPrice = 13500; }
-        else if (reqAhPerBatt <= 180) { chosenAh = 180; unitBattPrice = 15500; }
-        else { chosenAh = 200; unitBattPrice = 17200; }
-      }
-
-      if (!isLithium && battPref === 'auto' && reqAhPerBatt > 220 && battCount === 2) {
-        battCount = 4; sysVolt = 48; upsModel = '3 kVA'; upsPrice = 24000;
-        reqAhPerBatt = totalWhNeeded / (battCount * 12 * dod * eff);
-        if (reqAhPerBatt <= 150) { chosenAh = 150; unitBattPrice = 13500; }
-        else if (reqAhPerBatt <= 180) { chosenAh = 180; unitBattPrice = 15500; }
-        else { chosenAh = 200; unitBattPrice = 17200; }
-      }
-
-      var actualBackupHrs = runningWatts > 0
-        ? ((battCount * 12 * chosenAh * dod * eff) / runningWatts).toFixed(1)
-        : '0.0';
-
-      // 3. Mainline Stabilizer Sizing
-      var stabSize = '3 kVA';
-      var stabPrice = 5500;
-      if (houseTotalKw <= 2.4) { stabSize = '3 kVA'; stabPrice = 5500; }
-      else if (houseTotalKw <= 3.3) { stabSize = '4 kVA'; stabPrice = 6800; }
-      else if (houseTotalKw <= 4.2) { stabSize = '5 kVA'; stabPrice = 8500; }
-      else if (houseTotalKw <= 6.2) { stabSize = '7.5 kVA'; stabPrice = 12500; }
-      else { stabSize = '10 kVA'; stabPrice = 16500; }
-
-      // Update System UI
-      document.getElementById('outUps').innerText = upsModel + ' / ' + sysVolt + 'V';
-      document.getElementById('outBattMain').innerText =
-        battCount + (battCount === 1 ? ' Battery × ' : ' Batteries × ') + chosenAh + ' Ah ' + battLabelType + ' (12V)';
-      document.getElementById('outBattSub').innerText =
-        'Bank: ' + sysVolt + 'V DC • ' + (battCount * chosenAh) + ' Ah Total • ~' + actualBackupHrs + ' Hrs Backup';
-      document.getElementById('outStab').innerText = incStab ? (stabSize + ' (90V–300V)') : 'Not Included';
-      document.getElementById('outWatts').innerText = runningWatts + ' Watts';
-      document.getElementById('outPeakVa').innerText = 'Min. Load VA: ' + reqVa + ' VA';
-
-      // Auto-update Estimated System Price
-      if (updatePrice) {
-        var totalEst = runningWatts > 0
-          ? (upsPrice + (battCount * unitBattPrice) + (incStab ? stabPrice : 0))
-          : 0;
-        document.getElementById('estPrice').value = totalEst;
-      }
-      calcEmiOnly();
+        evaluateSuitability();
     }
 
-    function calcEmiOnly() {
-      var price   = parseFloat(document.getElementById('estPrice').value) || 0;
-      var downPct = parseFloat(document.getElementById('downPct').value) || 0;
-      var months  = parseInt(document.getElementById('emiMonths').value, 10) || 6;
-      var ratePa  = parseFloat(document.getElementById('emiRate').value) || 0;
+    // --- 3. OBSTACLE / NEIGHBORING BUILDINGS ---
+    const obstacles = [];
 
-      var downAmt = Math.round((price * downPct) / 100);
-      var loanAmt = Math.max(0, price - downAmt);
+    function addObstacle(customX, customZ, customH, customW) {
+        const x = customX !== undefined ? customX : parseFloat(document.getElementById('obs-x').value);
+        const z = customZ !== undefined ? customZ : parseFloat(document.getElementById('obs-z').value);
+        const h = customH !== undefined ? customH : parseFloat(document.getElementById('obs-h').value);
+        const w = customW !== undefined ? customW : parseFloat(document.getElementById('obs-w').value);
 
-      var emi = 0;
-      if (loanAmt > 0) {
-        if (ratePa === 0) {
-          emi = Math.round(loanAmt / months);
+        const obsMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(w, h, w),
+            new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.8 })
+        );
+        obsMesh.position.set(x, h / 2, z);
+        obsMesh.castShadow = true;
+        obsMesh.receiveShadow = true;
+        scene.add(obsMesh);
+        obstacles.push(obsMesh);
+
+        evaluateSuitability();
+    }
+
+    function clearObstacles() {
+        obstacles.forEach(m => scene.remove(m));
+        obstacles.length = 0;
+        evaluateSuitability();
+    }
+
+    // --- 4. GPS GEOLOCATION ---
+    function getGPSLocation() {
+        const status = document.getElementById('gps-status');
+        if (!navigator.geolocation) {
+            status.innerText = "❌ Geolocation is not supported by your browser.";
+            return;
+        }
+        status.innerText = "⏳ Acquiring GPS coordinates...";
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude.toFixed(5);
+                const lon = pos.coords.longitude.toFixed(5);
+                document.getElementById('lat').value = lat;
+                document.getElementById('lon').value = lon;
+                status.innerText = `✅ GPS Locked: ${lat}°, ${lon}° (±${Math.round(pos.coords.accuracy)}m)`;
+                rebuildTargetBuilding();
+                updateSimulation();
+            },
+            (err) => {
+                status.innerText = `⚠️ GPS Error: ${err.message}. Enter coordinates manually.`;
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    }
+
+    // --- 5. ASTRONOMICAL SUN POSITION & PATH ---
+    function sunAnglesToVector(altitude, azimuth, radius = 75) {
+        // SunCalc azimuth: 0 = South, + = West, - = East
+        // Scene coords: +Z = South, -Z = North, +X = East, -X = West
+        const y = radius * Math.sin(altitude);
+        const horiz = radius * Math.cos(altitude);
+        const x = -horiz * Math.sin(azimuth);
+        const z = horiz * Math.cos(azimuth);
+        return new THREE.Vector3(x, y, z);
+    }
+
+    function updateSimulation() {
+        const lat = parseFloat(document.getElementById('lat').value) || 20;
+        const lon = parseFloat(document.getElementById('lon').value) || 73.8;
+        const dateStr = document.getElementById('sim-date').value;
+        const hourFloat = parseFloat(document.getElementById('time-slider').value);
+
+        const hrs = Math.floor(hourFloat);
+        const mins = Math.round((hourFloat - hrs) * 60);
+        const ampm = hrs >= 12 ? 'PM' : 'AM';
+        const dispHr = hrs > 12 ? hrs - 12 : (hrs === 0 ? 12 : hrs);
+        const timeFormatted = `${dispHr}:${mins.toString().padStart(2, '0')} ${ampm}`;
+        document.getElementById('time-label').innerText = timeFormatted;
+        document.getElementById('hud-time').innerText = timeFormatted;
+
+        const baseDate = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
+        baseDate.setHours(hrs, mins, 0, 0);
+
+        const sunPos = SunCalc.getPosition(baseDate, lat, lon);
+        const altDeg = (sunPos.altitude * 180 / Math.PI).toFixed(1);
+        // Convert SunCalc azimuth (from South) to Compass Bearing (0° = North, 90° = East, 180° = South, 270° = West)
+        const compassAz = (((sunPos.azimuth * 180 / Math.PI) + 180) % 360).toFixed(1);
+
+        document.getElementById('hud-alt').innerText = `${altDeg}°`;
+        document.getElementById('hud-az').innerText = `${compassAz}°`;
+
+        const vec = sunAnglesToVector(sunPos.altitude, sunPos.azimuth, 75);
+        sunSphere.position.copy(vec);
+        sunLight.position.copy(vec);
+
+        // Adjust light intensity when sun is below horizon
+        if (sunPos.altitude <= 0) {
+            sunLight.intensity = 0;
+            scene.background = new THREE.Color(0x020617);
         } else {
-          var r = (ratePa / 12) / 100;
-          var factor = Math.pow(1 + r, months);
-          emi = Math.round((loanAmt * r * factor) / (factor - 1));
+            sunLight.intensity = 1.3;
+            scene.background = new THREE.Color(0x0f172a);
         }
-      }
 
-      document.getElementById('outEmi').innerText = '₹' + emi.toLocaleString('en-IN') + ' / mo';
-      document.getElementById('outDownAmt').innerText = 'Down Pay: ₹' + downAmt.toLocaleString('en-IN');
-      document.getElementById('outLoanAmt').innerText = 'Finance: ₹' + loanAmt.toLocaleString('en-IN');
+        drawSunArc(baseDate, lat, lon);
+        evaluateSuitability();
     }
 
-    function resetAll() {
-      if (mode === 'app') {
-        apps = JSON.parse(JSON.stringify(baseApps));
-        drawApps();
-      } else {
-        document.getElementById('billAmt').value = 4500;
-      }
-      document.getElementById('backupHrs').value = '3';
-      document.getElementById('battPref').value = 'auto';
-      document.getElementById('incStab').checked = true;
-      document.getElementById('downPct').value = '20';
-      document.getElementById('emiMonths').value = '6';
-      document.getElementById('emiRate').value = '0';
-      calc(true);
+    function drawSunArc(dateObj, lat, lon) {
+        if (sunPathLine) scene.remove(sunPathLine);
+        const points = [];
+        for (let h = 5.5; h <= 19; h += 0.25) {
+            const d = new Date(dateObj);
+            d.setHours(Math.floor(h), (h % 1) * 60, 0, 0);
+            const pos = SunCalc.getPosition(d, lat, lon);
+            if (pos.altitude > 0) {
+                points.push(sunAnglesToVector(pos.altitude, pos.azimuth, 75));
+            }
+        }
+        if (points.length > 1) {
+            const geo = new THREE.BufferGeometry().setFromPoints(points);
+            const mat = new THREE.LineDashedMaterial({ color: 0xfacc15, dashSize: 2, gapSize: 1 });
+            sunPathLine = new THREE.Line(geo, mat);
+            sunPathLine.computeLineDistances();
+            scene.add(sunPathLine);
+        }
     }
 
-    function sendWA() {
-      var custName  = document.getElementById('custName').value.trim();
-      var custPhone = document.getElementById('custPhone').value.replace(/\D/g, '');
-      var salesRep  = document.getElementById('salesRep').value.trim();
+    // --- 6. RAYCAST SHADOW & SUITABILITY CALCULATOR ---
+    function evaluateSuitability() {
+        const lat = parseFloat(document.getElementById('lat').value) || 20;
+        const lon = parseFloat(document.getElementById('lon').value) || 73.8;
+        const dateStr = document.getElementById('sim-date').value;
+        const baseDate = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
 
-      var ups   = document.getElementById('outUps').innerText;
-      var bMain = document.getElementById('outBattMain').innerText;
-      var bSub  = document.getElementById('outBattSub').innerText;
-      var stab  = document.getElementById('outStab').innerText;
-      var load  = document.getElementById('outWatts').innerText;
+        const raycaster = new THREE.Raycaster();
+        let totalChecks = 0;
+        let shadedHits = 0;
 
-      var price  = parseFloat(document.getElementById('estPrice').value) || 0;
-      var emiTxt = document.getElementById('outEmi').innerText;
-      var downTx = document.getElementById('outDownAmt').innerText;
-      var months = document.getElementById('emiMonths').value;
-      var rate   = document.getElementById('emiRate').value;
+        // Check peak solar generation window: 8:00 AM to 4:00 PM in 30-minute steps
+        for (let h = 8; h <= 16; h += 0.5) {
+            const d = new Date(baseDate);
+            d.setHours(Math.floor(h), (h % 1) * 60, 0, 0);
+            const sunPos = SunCalc.getPosition(d, lat, lon);
+            if (sunPos.altitude <= 0.05) continue;
 
-      var greeting = custName ? ("Hello *" + custName + "*, here is your customized quote:\n\n") : "";
+            const sunDir = sunAnglesToVector(sunPos.altitude, sunPos.azimuth, 1).normalize();
 
-      var msg = "⚡ *DIP URJA POWER SOLUTIONS* ⚡\n" +
-                "*Home UPS, Battery & Stabilizer Proposal*\n\n" +
-                greeting +
-                "🔌 *Backup Load:* " + load + "\n" +
-                "🔋 *Recommended UPS:* *" + ups + "*\n" +
-                "🪫 *Battery Bank:* *" + bMain + "*\n" +
-                "⏱️ *Backup Details:* " + bSub + "\n" +
-                "🛡️ *Mainline Stabilizer:* *" + stab + "*\n\n" +
-                "💰 *Estimated Package:* *₹" + price.toLocaleString('en-IN') + "*\n" +
-                "💳 *Easy EMI Option:* *" + emiTxt + "* (" + months + " Months @ " + rate + "%)\n" +
-                "💵 *" + downTx + "*\n\n" +
-                "✅ Pure Sine Wave Technology | Free Installation\n" +
-                (salesRep ? ("👤 *Prepared by:* " + salesRep + "\n") : "") +
-                "📞 Call/WhatsApp us to book your installation today!";
+            for (const pt of panelSamplePoints) {
+                totalChecks++;
+                raycaster.set(pt, sunDir);
+                const hits = raycaster.intersectObjects(obstacles, false);
+                if (hits.length > 0) {
+                    shadedHits++;
+                }
+            }
+        }
 
-      var waUrl = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
-      if (custPhone.length >= 10) {
-        var fullNum = (custPhone.length === 10) ? ("91" + custPhone) : custPhone;
-        waUrl = "https://api.whatsapp.com/send?phone=" + fullNum + "&text=" + encodeURIComponent(msg);
-      }
-      window.location.href = waUrl;
+        const shadingPct = totalChecks > 0 ? ((shadedHits / totalChecks) * 100).toFixed(1) : 0;
+        const box = document.getElementById('verdict-box');
+        const title = document.getElementById('verdict-title');
+        const desc = document.getElementById('verdict-desc');
+
+        if (shadingPct < 5) {
+            box.style.borderLeftColor = '#22c55e';
+            title.style.color = '#4ade80';
+            title.innerText = `✅ HIGHLY SUITABLE (${shadingPct}% Shading)`;
+            desc.innerText = `Clear solar access between 8 AM – 4 PM. Minimal to zero shadow obstruction from neighboring structures.`;
+        } else if (shadingPct < 20) {
+            box.style.borderLeftColor = '#f59e0b';
+            title.style.color = '#fbbf24';
+            title.innerText = `⚠️ MODERATELY SUITABLE (${shadingPct}% Shading)`;
+            desc.innerText = `Partial shadow detected during morning/evening hours. Consider elevating panel mounting structures or using microinverters.`;
+        } else {
+            box.style.borderLeftColor = '#ef4444';
+            title.style.color = '#f87171';
+            title.innerText = `❌ NOT SUITABLE (${shadingPct}% Shading)`;
+            desc.innerText = `Heavy shadow obstruction from neighboring buildings during peak sun hours. Energy yield will be severely reduced.`;
+        }
     }
 
-    drawApps();
-    calc(true);
-  </script>
+    // --- 7. INITIALIZE DEFAULTS & ANIMATION LOOP ---
+    document.getElementById('sim-date').valueAsDate = new Date();
+    rebuildTargetBuilding();
+    // Place one default neighboring building to demonstrate shadow casting immediately
+    addObstacle(14, 15, 19, 10);
+    updateSimulation();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+    animate();
+</script>
 </body>
 </html>
