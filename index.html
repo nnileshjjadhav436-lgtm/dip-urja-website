@@ -3,27 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Real-World 3D Solar Map & Shadow Analyzer</title>
+    <title>3D Solar Building & Shadow Analyzer Pro</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { overflow: hidden; background: #0f172a; color: #f8fafc; }
+        body { overflow: hidden; background: #090d16; color: #f8fafc; }
         #canvas-container { width: 100vw; height: 100vh; display: block; }
 
         #ui-panel {
-            position: absolute; top: 12px; left: 12px; width: 350px; max-height: 95vh;
-            background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
-            border: 1px solid #334155; border-radius: 12px; padding: 16px;
-            overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.6); z-index: 10;
+            position: absolute; top: 12px; left: 12px; width: 365px; max-height: 95vh;
+            background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(10px);
+            border: 1px solid #334155; border-radius: 12px; padding: 15px;
+            overflow-y: auto; box-shadow: 0 12px 30px rgba(0,0,0,0.7); z-index: 20;
         }
         h2 { font-size: 16px; color: #38bdf8; margin-bottom: 10px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
-        h3 { font-size: 12px; color: #94a3b8; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.5px; }
-        
-        label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 3px; }
-        input[type="number"], input[type="date"], input[type="range"] {
-            width: 100%; padding: 6px 8px; background: #1e293b; border: 1px solid #475569;
+        h3 { font-size: 11px; color: #94a3b8; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.6px; }
+
+        label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 3px; }
+        input[type="text"], input[type="number"], input[type="date"], input[type="range"] {
+            width: 100%; padding: 7px 9px; background: #1e293b; border: 1px solid #475569;
             border-radius: 6px; color: #fff; font-size: 13px;
         }
         .row { display: flex; gap: 8px; margin-bottom: 6px; }
@@ -31,38 +31,45 @@
 
         button {
             width: 100%; padding: 9px; border: none; border-radius: 6px; font-weight: 600;
-            cursor: pointer; font-size: 13px; transition: 0.2s; margin-top: 6px;
+            cursor: pointer; font-size: 12.5px; transition: 0.2s; margin-top: 6px;
         }
         .btn-gps { background: #0284c7; color: white; }
         .btn-gps:hover { background: #0369a1; }
+        .btn-search { background: #2563eb; color: white; margin-top: 0; width: auto; padding: 7px 12px; }
         .btn-load { background: #10b981; color: white; }
         .btn-load:hover { background: #059669; }
-        .btn-add { background: #6366f1; color: white; font-size: 12px; padding: 7px; }
+        .btn-draw { background: #8b5cf6; color: white; }
+        .btn-draw.active { background: #ef4444; animation: pulse 1.2s infinite; }
 
-        #status-msg { font-size: 11px; color: #38bdf8; margin-top: 6px; line-height: 1.4; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
+
+        #status-msg {
+            font-size: 11.5px; color: #38bdf8; margin-top: 8px; padding: 7px 9px;
+            background: rgba(30, 41, 59, 0.8); border-radius: 6px; line-height: 1.4;
+        }
 
         #verdict-box {
             margin-top: 12px; padding: 12px; border-radius: 8px;
             background: #1e293b; border-left: 5px solid #22c55e;
         }
-        .verdict-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+        .verdict-title { font-weight: bold; font-size: 13.5px; margin-bottom: 4px; }
         .verdict-details { font-size: 12px; color: #cbd5e1; line-height: 1.4; }
 
         #sun-hud {
             position: absolute; top: 12px; right: 12px;
-            background: rgba(15, 23, 42, 0.88); border: 1px solid #334155;
-            border-radius: 10px; padding: 12px 16px; text-align: right; font-size: 12px; z-index: 10;
+            background: rgba(15, 23, 42, 0.9); border: 1px solid #334155;
+            border-radius: 10px; padding: 12px 16px; text-align: right; font-size: 12px; z-index: 20;
         }
         .sun-stat { margin-bottom: 4px; }
         .highlight { color: #facc15; font-weight: bold; }
 
         .hint-bar {
-            position: absolute; bottom: 10px; right: 12px; background: rgba(15,23,42,0.8);
-            padding: 6px 12px; border-radius: 6px; font-size: 11px; color: #94a3b8;
+            position: absolute; bottom: 12px; right: 12px; background: rgba(15,23,42,0.88);
+            border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; font-size: 11.5px; color: #cbd5e1;
         }
 
-        @media (max-width: 600px) {
-            #ui-panel { width: calc(100vw - 24px); max-height: 46vh; bottom: 12px; top: auto; }
+        @media (max-width: 640px) {
+            #ui-panel { width: calc(100vw - 20px); max-height: 48vh; bottom: 10px; top: auto; left: 10px; }
             #sun-hud { top: 10px; right: 10px; left: 10px; text-align: left; display: flex; justify-content: space-between; }
             .hint-bar { display: none; }
         }
@@ -73,41 +80,51 @@
 <div id="canvas-container"></div>
 
 <div id="sun-hud">
-    <div class="sun-stat">☀️ Elevation: <span id="hud-alt" class="highlight">--°</span></div>
-    <div class="sun-stat">🧭 Azimuth: <span id="hud-az" class="highlight">--°</span></div>
-    <div class="sun-stat">🕒 Time: <span id="hud-time" class="highlight">12:00 PM</span></div>
+    <div class="sun-stat">☀️ Sun Elevation: <span id="hud-alt" class="highlight">--°</span></div>
+    <div class="sun-stat">🧭 Sun Azimuth: <span id="hud-az" class="highlight">--°</span></div>
+    <div class="sun-stat">🕒 Solar Time: <span id="hud-time" class="highlight">12:00 PM</span></div>
 </div>
 
-<div class="hint-bar">💡 Click any 3D building to select it as YOUR target solar roof</div>
+<div class="hint-bar">🖱️ Left-Click any 3D building to select it as YOUR solar roof | Right-Click to pan</div>
 
 <div id="ui-panel">
-    <h2>🛰️ Real-World 3D Solar Map</h2>
+    <h2>🛰️ 3D Solar Structure & Shadow Map</h2>
 
-    <!-- 1. Live GPS -->
-    <button class="btn-gps" onclick="getGPSLocation()">📍 Enable & Lock My GPS Location</button>
+    <!-- 1. GPS + Search Bar -->
+    <button class="btn-gps" onclick="detectLocationSmart()">📍 Auto-Detect My GPS Location</button>
+
+    <div style="margin-top: 8px;">
+        <label>Search Address, Area, or Paste "Lat, Lon"</label>
+        <div class="row" style="margin-bottom: 0;">
+            <input type="text" id="search-input" placeholder="e.g. Adgaon, Nashik or 20.02, 73.85">
+            <button class="btn-search" onclick="searchPlace()">Go</button>
+        </div>
+    </div>
+
     <div class="row" style="margin-top: 8px;">
         <div>
             <label>Latitude (°)</label>
-            <input type="number" id="lat" value="19.9975" step="0.00001">
+            <input type="number" id="lat" value="20.029500" step="0.000001">
         </div>
         <div>
             <label>Longitude (°)</label>
-            <input type="number" id="lon" value="73.7898" step="0.00001">
+            <input type="number" id="lon" value="73.854800" step="0.000001">
         </div>
     </div>
-    <button class="btn-load" onclick="loadRealWorldMap()">🌍 Load Satellite Map & 3D Buildings</button>
-    <div id="status-msg">Ready. Click GPS or Load Map to fetch real buildings.</div>
+    <button class="btn-load" onclick="loadRealWorldScene()">🌍 Load Satellite & 3D Buildings</button>
 
-    <!-- 2. Sun & Roof Height Tuning -->
-    <h3>Sun Simulation & Target Roof</h3>
+    <div id="status-msg">Initializing 3D environment...</div>
+
+    <!-- 2. Building Height & Sun Time -->
+    <h3>Selected Building & Sun Position</h3>
     <div class="row">
+        <div>
+            <label>Selected Height (m)</label>
+            <input type="number" id="selected-height" value="10" min="2" max="200" onchange="updateSelectedHeight()">
+        </div>
         <div>
             <label>Date</label>
             <input type="date" id="sim-date" onchange="updateSun()">
-        </div>
-        <div>
-            <label>My Building Height (m)</label>
-            <input type="number" id="target-height" value="10" min="2" max="150" onchange="updateTargetHeight()">
         </div>
     </div>
 
@@ -116,39 +133,33 @@
         <input type="range" id="time-slider" min="6" max="18.5" step="0.25" value="12" oninput="updateSun()">
     </div>
 
-    <!-- 3. Manual Override if OSM lacks a new building -->
-    <h3>Missing Neighbor Building? Add Manually</h3>
+    <!-- 3. Custom Building Trace Tool -->
+    <h3>Trace Exact Building Footprint on Satellite</h3>
     <div class="row">
         <div>
-            <label>East(+)/West(-) m</label>
-            <input type="number" id="obs-x" value="15">
+            <label>New Building Height (m)</label>
+            <input type="number" id="draw-height" value="12" min="2" max="150">
         </div>
-        <div>
-            <label>South(+)/North(-) m</label>
-            <input type="number" id="obs-z" value="15">
-        </div>
-        <div>
-            <label>Height (m)</label>
-            <input type="number" id="obs-h" value="18">
+        <div style="display:flex; align-items:flex-end;">
+            <button id="btn-draw-mode" class="btn-draw" style="margin-top:0;" onclick="toggleDrawMode()">✏️ Trace Roof on Map</button>
         </div>
     </div>
-    <button class="btn-add" onclick="addManualObstacle()">+ Add Custom Building Block</button>
 
-    <!-- 4. Shadow Suitability Verdict -->
+    <!-- 4. Shadow Analysis Result -->
     <div id="verdict-box">
-        <div class="verdict-title" id="verdict-title">Waiting for Map Data...</div>
-        <div class="verdict-details" id="verdict-desc">Load a GPS location to analyze real-world shadows from 8:00 AM to 4:00 PM.</div>
+        <div class="verdict-title" id="verdict-title">Analyzing Site...</div>
+        <div class="verdict-details" id="verdict-desc">Checking shadows from 8:00 AM to 4:00 PM...</div>
     </div>
 </div>
 
 <script>
-    // --- 1. THREE.JS SCENE & RENDERER ---
+    // --- 1. THREE.JS SCENE SETUP ---
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1120);
+    scene.background = new THREE.Color(0x090d16);
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 2000);
-    camera.position.set(0, 95, 110);
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 2500);
+    camera.position.set(0, 110, 125);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -158,4 +169,558 @@
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.maxPolarAngle = Math.PI / 2 - 0.05; // Prevent camera
+    controls.maxPolarAngle = Math.PI / 2 - 0.04;
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.4);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    const sb = 200;
+    sunLight.shadow.camera.left = -sb;
+    sunLight.shadow.camera.right = sb;
+    sunLight.shadow.camera.top = sb;
+    sunLight.shadow.camera.bottom = -sb;
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 600;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const sunSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(5, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+    );
+    scene.add(sunSphere);
+
+    // GPS Center Pin Marker
+    const pinGroup = new THREE.Group();
+    const pinHead = new THREE.Mesh(new THREE.SphereGeometry(1.5, 16, 16), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+    pinHead.position.y = 26;
+    const pinStick = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 26), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+    pinStick.position.y = 13;
+    pinGroup.add(pinHead, pinStick);
+    scene.add(pinGroup);
+
+    // Scene Layers
+    const mapTilesGroup = new THREE.Group();
+    const buildingsGroup = new THREE.Group();
+    const panelsGroup = new THREE.Group();
+    const drawMarkersGroup = new THREE.Group();
+    scene.add(mapTilesGroup, buildingsGroup, panelsGroup, drawMarkersGroup);
+
+    let sunPathLine = null;
+    let buildingMeshes = [];
+    let selectedBuilding = null;
+    let panelTestPoints = [];
+
+    // Compass Markers
+    function createLabel(text, x, z, color) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128; canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = color; ctx.font = 'bold 34px Arial'; ctx.textAlign = 'center';
+        ctx.fillText(text, 64, 45);
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas) }));
+        sprite.position.set(x, 5, z); sprite.scale.set(16, 8, 1);
+        scene.add(sprite);
+    }
+    createLabel('NORTH', 0, -175, '#ef4444');
+    createLabel('SOUTH', 0, 175, '#38bdf8');
+    createLabel('EAST', 175, 0, '#cbd5e1');
+    createLabel('WEST', -175, 0, '#cbd5e1');
+
+    // --- 2. SMART LOCATION DETECTION (GPS + NETWORK + IP FALLBACK) ---
+    function setStatus(msg, isError = false) {
+        const el = document.getElementById('status-msg');
+        el.innerText = msg;
+        el.style.color = isError ? '#f87171' : '#38bdf8';
+    }
+
+    function detectLocationSmart() {
+        setStatus("⏳ Requesting device GPS...");
+        if (!navigator.geolocation) {
+            fallbackToIPLocation("Browser has no GPS API.");
+            return;
+        }
+
+        // First try High-Accuracy GPS (8s timeout)
+        navigator.geolocation.getCurrentPosition(
+            (pos) => applyCoordinates(pos.coords.latitude, pos.coords.longitude, `GPS Locked (±${Math.round(pos.coords.accuracy)}m)`),
+            () => {
+                setStatus("⏳ High-accuracy GPS timed out. Trying Wi-Fi/Cell location...");
+                // Second try Standard Network Geolocation
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => applyCoordinates(pos.coords.latitude, pos.coords.longitude, `Network Location Locked (±${Math.round(pos.coords.accuracy)}m)`),
+                    () => fallbackToIPLocation("Browser blocked GPS permission (use HTTPS or Search bar)."),
+                    { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+                );
+            },
+            { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+        );
+    }
+
+    async function fallbackToIPLocation(reason) {
+        setStatus(`⚠️ ${reason} Detecting approximate city via IP...`);
+        try {
+            const res = await fetch('https://ipapi.co/json/');
+            const data = await res.json();
+            if (data.latitude && data.longitude) {
+                applyCoordinates(data.latitude, data.longitude, `Approximate IP Location (${data.city}). Use Search bar to pinpoint your exact building.`);
+            } else {
+                setStatus("⚠️ Could not auto-detect location. Enter your address or Lat/Lon above.", true);
+            }
+        } catch (e) {
+            setStatus("⚠️ Offline or GPS blocked. Please enter your address or Lat/Lon manually.", true);
+        }
+    }
+
+    async function searchPlace() {
+        const q = document.getElementById('search-input').value.trim();
+        if (!q) return;
+
+        // Check if user pasted raw coordinates like "20.0295, 73.8548"
+        const coordMatch = q.match(/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/);
+        if (coordMatch) {
+            applyCoordinates(parseFloat(coordMatch[1]), parseFloat(coordMatch[2]), "Coordinates Applied");
+            return;
+        }
+
+        setStatus(`🔍 Searching for "${q}"...`);
+        try {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+            const results = await resp.json();
+            if (results && results.length > 0) {
+                applyCoordinates(parseFloat(results[0].lat), parseFloat(results[0].lon), `Found: ${results[0].display_name.split(',').slice(0,3).join(',')}`);
+            } else {
+                setStatus("❌ Location not found. Try a nearby landmark or paste Lat, Lon.", true);
+            }
+        } catch (e) {
+            setStatus("⚠️ Search failed. Check internet connection.", true);
+        }
+    }
+
+    function applyCoordinates(lat, lon, sourceLabel) {
+        document.getElementById('lat').value = lat.toFixed(6);
+        document.getElementById('lon').value = lon.toFixed(6);
+        setStatus(`✅ ${sourceLabel} (${lat.toFixed(5)}, ${lon.toFixed(5)})`);
+        loadRealWorldScene();
+    }
+
+    // --- 3. GEO-PROJECTION & SATELLITE IMAGERY ---
+    function latLonToMeters(lat, lon, originLat, originLon) {
+        const R = 6378137;
+        const dLat = (lat - originLat) * Math.PI / 180;
+        const dLon = (lon - originLon) * Math.PI / 180;
+        return {
+            x: dLon * R * Math.cos(originLat * Math.PI / 180),
+            z: -dLat * R
+        };
+    }
+
+    function loadSatelliteTiles(lat, lon) {
+        while(mapTilesGroup.children.length > 0) mapTilesGroup.remove(mapTilesGroup.children[0]);
+
+        const zoom = 18;
+        const n = Math.pow(2, zoom);
+        const latRad = lat * Math.PI / 180;
+        const centerX = Math.floor((lon + 180) / 360 * n);
+        const centerY = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
+
+        function tileToLatLon(tx, ty, z) {
+            const num = Math.pow(2, z);
+            const lonDeg = tx / num * 360 - 180;
+            const lRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * ty / num)));
+            return { lat: lRad * 180 / Math.PI, lon: lonDeg };
+        }
+
+        const loader = new THREE.TextureLoader();
+        loader.setCrossOrigin('anonymous');
+
+        // Load 3x3 high-res satellite tiles (~450m x 450m area)
+        for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+                const tx = centerX + dx;
+                const ty = centerY + dy;
+                const nw = tileToLatLon(tx, ty, zoom);
+                const se = tileToLatLon(tx + 1, ty + 1, zoom);
+                const pNW = latLonToMeters(nw.lat, nw.lon, lat, lon);
+                const pSE = latLonToMeters(se.lat, se.lon, lat, lon);
+
+                const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${tx}`;
+                loader.load(url, (tex) => {
+                    const plane = new THREE.Mesh(
+                        new THREE.PlaneGeometry(Math.abs(pSE.x - pNW.x), Math.abs(pSE.z - pNW.z)),
+                        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })
+                    );
+                    plane.rotation.x = -Math.PI / 2;
+                    plane.position.set((pNW.x + pSE.x) / 2, 0, (pNW.z + pSE.z) / 2);
+                    plane.receiveShadow = true;
+                    mapTilesGroup.add(plane);
+                });
+            }
+        }
+    }
+
+    // --- 4. MULTI-MIRROR 3D BUILDING LOADER (OPENSTREETMAP) ---
+    async function fetchOverpassWithFallback(query) {
+        const endpoints = [
+            "https://overpass-api.de/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+        ];
+        for (const url of endpoints) {
+            try {
+                const controller = new AbortController();
+                const id = setTimeout(() => controller.abort(), 9000);
+                const resp = await fetch(`${url}?data=${encodeURIComponent(query)}`, { signal: controller.signal });
+                clearTimeout(id);
+                if (resp.ok) return await resp.json();
+            } catch (e) { /* Try next mirror */ }
+        }
+        throw new Error("All 3D map mirrors timed out");
+    }
+
+    async function loadRealWorldScene() {
+        const lat = parseFloat(document.getElementById('lat').value);
+        const lon = parseFloat(document.getElementById('lon').value);
+        if (isNaN(lat) || isNaN(lon)) return;
+
+        loadSatelliteTiles(lat, lon);
+
+        while(buildingsGroup.children.length > 0) buildingsGroup.remove(buildingsGroup.children[0]);
+        while(panelsGroup.children.length > 0) panelsGroup.remove(panelsGroup.children[0]);
+        buildingMeshes = [];
+        selectedBuilding = null;
+
+        setStatus("🏗️ Fetching 3D building structures around your location...");
+
+        const query = `[out:json][timeout:12];(way["building"](around:180,${lat},${lon}););out body;>;out skel qt;`;
+
+        try {
+            const data = await fetchOverpassWithFallback(query);
+            const nodes = {};
+            data.elements.forEach(el => { if (el.type === 'node') nodes[el.id] = { lat: el.lat, lon: el.lon }; });
+
+            const ways = data.elements.filter(el => el.type === 'way' && el.tags && el.tags.building);
+            let closestDist = Infinity;
+            let closestMesh = null;
+
+            ways.forEach(way => {
+                const pts = [];
+                way.nodes.forEach(nid => {
+                    if (nodes[nid]) {
+                        const m = latLonToMeters(nodes[nid].lat, nodes[nid].lon, lat, lon);
+                        pts.push(new THREE.Vector2(m.x, m.z));
+                    }
+                });
+                if (pts.length < 3) return;
+
+                let height = 9.5; // Default ~3 stories if height tag is missing
+                if (way.tags.height) height = parseFloat(way.tags.height) || 9.5;
+                else if (way.tags['building:levels']) height = (parseFloat(way.tags['building:levels']) || 3) * 3.2;
+
+                const mesh = createExtrudedBuilding(pts, height);
+                buildingsGroup.add(mesh);
+                buildingMeshes.push(mesh);
+
+                mesh.geometry.computeBoundingBox();
+                const center = new THREE.Vector3();
+                mesh.geometry.boundingBox.getCenter(center);
+                const dist = Math.hypot(center.x, center.z);
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closestMesh = mesh;
+                }
+            });
+
+            if (closestMesh && closestDist < 40) {
+                selectTargetBuilding(closestMesh);
+                setStatus(`✅ Loaded ${ways.length} 3D buildings! Your building is highlighted in blue.`);
+            } else {
+                // Create a starter building at pin if OSM hasn't mapped this building yet
+                const defaultPts = [
+                    new THREE.Vector2(-6, -6), new THREE.Vector2(6, -6),
+                    new THREE.Vector2(6, 6), new THREE.Vector2(-6, 6)
+                ];
+                const starter = createExtrudedBuilding(defaultPts, 10);
+                buildingsGroup.add(starter);
+                buildingMeshes.push(starter);
+                selectTargetBuilding(starter);
+                setStatus(`ℹ️ Loaded ${ways.length} nearby buildings. Use "Trace Roof on Map" to outline your exact roof shape on the satellite image.`);
+            }
+            updateSun();
+
+        } catch (err) {
+            const fallbackPts = [
+                new THREE.Vector2(-6, -6), new THREE.Vector2(6, -6),
+                new THREE.Vector2(6, 6), new THREE.Vector2(-6, 6)
+            ];
+            const starter = createExtrudedBuilding(fallbackPts, 10);
+            buildingsGroup.add(starter);
+            buildingMeshes.push(starter);
+            selectTargetBuilding(starter);
+            setStatus("⚠️ 3D building server busy—satellite ground loaded. Use 'Trace Roof on Map' to outline your building & neighbors.");
+            updateSun();
+        }
+    }
+
+    function createExtrudedBuilding(points2D, height) {
+        const shape = new THREE.Shape(points2D);
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
+        geo.rotateX(Math.PI / 2);
+        geo.translate(0, height, 0);
+
+        const mat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.userData = { height: height, points2D: points2D };
+
+        // Add crisp architectural wireframe edges so 3D structure shape is clearly visible
+        const edges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(geo),
+            new THREE.LineBasicMaterial({ color: 0x1e293b })
+        );
+        mesh.add(edges);
+        return mesh;
+    }
+
+    // --- 5. SELECT BUILDING & GENERATE SOLAR PANELS ---
+    function selectTargetBuilding(mesh) {
+        if (selectedBuilding) selectedBuilding.material.color.setHex(0x94a3b8);
+        selectedBuilding = mesh;
+        selectedBuilding.material.color.setHex(0x0284c7);
+        document.getElementById('selected-height').value = Math.round(mesh.userData.height);
+
+        buildSolarPanelsOnRoof(mesh);
+        evaluateSuitability();
+    }
+
+    function updateSelectedHeight() {
+        if (!selectedBuilding) return;
+        const newH = parseFloat(document.getElementById('selected-height').value) || 10;
+        const pts = selectedBuilding.userData.points2D;
+        const idx = buildingMeshes.indexOf(selectedBuilding);
+        buildingsGroup.remove(selectedBuilding);
+
+        const rebuilt = createExtrudedBuilding(pts, newH);
+        buildingsGroup.add(rebuilt);
+        if (idx !== -1) buildingMeshes[idx] = rebuilt;
+        selectTargetBuilding(rebuilt);
+    }
+
+    function buildSolarPanelsOnRoof(mesh) {
+        while(panelsGroup.children.length > 0) panelsGroup.remove(panelsGroup.children[0]);
+        panelTestPoints = [];
+
+        mesh.geometry.computeBoundingBox();
+        const box = mesh.geometry.boundingBox;
+        const roofY = box.max.y;
+
+        const lat = parseFloat(document.getElementById('lat').value) || 20;
+        const tiltRad = Math.min(Math.abs(lat), 30) * (Math.PI / 180);
+        const tiltSign = lat >= 0 ? 1 : -1;
+
+        const panelMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.2, metalness: 0.85 });
+        const downRay = new THREE.Raycaster();
+
+        for (let x = box.min.x + 1.2; x <= box.max.x - 1.2; x += 2.3) {
+            for (let z = box.min.z + 1.2; z <= box.max.z - 1.2; z += 2.3) {
+                downRay.set(new THREE.Vector3(x, roofY + 5, z), new THREE.Vector3(0, -1, 0));
+                const hit = downRay.intersectObject(mesh, false);
+                if (hit.length > 0) {
+                    const panel = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 1.9), panelMat);
+                    panel.position.set(x, roofY + 0.45, z);
+                    panel.rotation.x = tiltSign * tiltRad;
+                    panel.castShadow = true;
+                    panel.receiveShadow = true;
+                    panelsGroup.add(panel);
+
+                    panelTestPoints.push(new THREE.Vector3(x, roofY + 0.65, z));
+                }
+            }
+        }
+    }
+
+    // --- 6. INTERACTIVE ROOF TRACING ON SATELLITE MAP ---
+    let isDrawing = false;
+    let drawnPoints = [];
+
+    function toggleDrawMode() {
+        isDrawing = !isDrawing;
+        const btn = document.getElementById('btn-draw-mode');
+        if (isDrawing) {
+            drawnPoints = [];
+            while(drawMarkersGroup.children.length > 0) drawMarkersGroup.remove(drawMarkersGroup.children[0]);
+            btn.classList.add('active');
+            btn.innerText = "✅ Finish Building Shape";
+            setStatus("✏️ Click corners of a building on the satellite image, then click 'Finish Building Shape'.");
+        } else {
+            btn.classList.remove('active');
+            btn.innerText = "✏️ Trace Roof on Map";
+            if (drawnPoints.length >= 3) {
+                const h = parseFloat(document.getElementById('draw-height').value) || 12;
+                const newBldg = createExtrudedBuilding(drawnPoints, h);
+                buildingsGroup.add(newBldg);
+                buildingMeshes.push(newBldg);
+                selectTargetBuilding(newBldg);
+                setStatus(`✅ Created exact 3D building (${h}m tall). Click another building if this was a neighbor.`);
+            } else {
+                setStatus("ℹ️ Tracing cancelled (need at least 3 corners).");
+            }
+            while(drawMarkersGroup.children.length > 0) drawMarkersGroup.remove(drawMarkersGroup.children[0]);
+            drawnPoints = [];
+        }
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+
+        if (isDrawing) {
+            const pt = new THREE.Vector3();
+            raycaster.ray.intersectPlane(groundPlane, pt);
+            if (pt) {
+                drawnPoints.push(new THREE.Vector2(pt.x, pt.z));
+                const dot = new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+                dot.position.set(pt.x, 0.5, pt.z);
+                drawMarkersGroup.add(dot);
+            }
+            return;
+        }
+
+        const hits = raycaster.intersectObjects(buildingMeshes, false);
+        if (hits.length > 0) selectTargetBuilding(hits[0].object);
+    });
+
+    // --- 7. SUN POSITION & REAL-WORLD SHADOW ANALYSIS ---
+    function sunAnglesToVector(altitude, azimuth, radius = 180) {
+        const y = radius * Math.sin(altitude);
+        const horiz = radius * Math.cos(altitude);
+        return new THREE.Vector3(-horiz * Math.sin(azimuth), y, horiz * Math.cos(azimuth));
+    }
+
+    function updateSun() {
+        const lat = parseFloat(document.getElementById('lat').value) || 20;
+        const lon = parseFloat(document.getElementById('lon').value) || 73.8;
+        const dateStr = document.getElementById('sim-date').value;
+        const hourFloat = parseFloat(document.getElementById('time-slider').value);
+
+        const hrs = Math.floor(hourFloat);
+        const mins = Math.round((hourFloat - hrs) * 60);
+        const ampm = hrs >= 12 ? 'PM' : 'AM';
+        const dispHr = hrs > 12 ? hrs - 12 : (hrs === 0 ? 12 : hrs);
+        const timeFormatted = `${dispHr}:${mins.toString().padStart(2, '0')} ${ampm}`;
+        document.getElementById('time-label').innerText = timeFormatted;
+        document.getElementById('hud-time').innerText = timeFormatted;
+
+        const baseDate = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
+        baseDate.setHours(hrs, mins, 0, 0);
+
+        const sunPos = SunCalc.getPosition(baseDate, lat, lon);
+        document.getElementById('hud-alt').innerText = `${(sunPos.altitude * 180 / Math.PI).toFixed(1)}°`;
+        document.getElementById('hud-az').innerText = `${(((sunPos.azimuth * 180 / Math.PI) + 180) % 360).toFixed(1)}°`;
+
+        const vec = sunAnglesToVector(sunPos.altitude, sunPos.azimuth, 180);
+        sunSphere.position.copy(vec);
+        sunLight.position.copy(vec);
+        sunLight.intensity = sunPos.altitude <= 0 ? 0 : 1.4;
+
+        drawSunArc(baseDate, lat, lon);
+        evaluateSuitability();
+    }
+
+    function drawSunArc(dateObj, lat, lon) {
+        if (sunPathLine) scene.remove(sunPathLine);
+        const points = [];
+        for (let h = 6; h <= 18.5; h += 0.25) {
+            const d = new Date(dateObj);
+            d.setHours(Math.floor(h), (h % 1) * 60, 0, 0);
+            const pos = SunCalc.getPosition(d, lat, lon);
+            if (pos.altitude > 0) points.push(sunAnglesToVector(pos.altitude, pos.azimuth, 180));
+        }
+        if (points.length > 1) {
+            const geo = new THREE.BufferGeometry().setFromPoints(points);
+            const mat = new THREE.LineDashedMaterial({ color: 0xfacc15, dashSize: 3, gapSize: 2 });
+            sunPathLine = new THREE.Line(geo, mat);
+            sunPathLine.computeLineDistances();
+            scene.add(sunPathLine);
+        }
+    }
+
+    function evaluateSuitability() {
+        if (panelTestPoints.length === 0) return;
+
+        const lat = parseFloat(document.getElementById('lat').value) || 20;
+        const lon = parseFloat(document.getElementById('lon').value) || 73.8;
+        const dateStr = document.getElementById('sim-date').value;
+        const baseDate = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
+
+        const neighbors = buildingMeshes.filter(b => b !== selectedBuilding);
+        const shadowRay = new THREE.Raycaster();
+        let totalChecks = 0, shadedHits = 0;
+
+        for (let h = 8; h <= 16; h += 0.5) {
+            const d = new Date(baseDate);
+            d.setHours(Math.floor(h), (h % 1) * 60, 0, 0);
+            const sunPos = SunCalc.getPosition(d, lat, lon);
+            if (sunPos.altitude <= 0.05) continue;
+
+            const sunDir = sunAnglesToVector(sunPos.altitude, sunPos.azimuth, 1).normalize();
+            for (const pt of panelTestPoints) {
+                totalChecks++;
+                shadowRay.set(pt, sunDir);
+                if (shadowRay.intersectObjects(neighbors, false).length > 0) shadedHits++;
+            }
+        }
+
+        const shadingPct = totalChecks > 0 ? ((shadedHits / totalChecks) * 100).toFixed(1) : 0;
+        const box = document.getElementById('verdict-box');
+        const title = document.getElementById('verdict-title');
+        const desc = document.getElementById('verdict-desc');
+
+        if (shadingPct < 5) {
+            box.style.borderLeftColor = '#22c55e';
+            title.style.color = '#4ade80';
+            title.innerText = `✅ SUITABLE FOR SOLAR (${shadingPct}% Shadow Loss)`;
+            desc.innerText = `Clear solar access from 8:00 AM – 4:00 PM across ${panelTestPoints.length} panel modules (~${(panelTestPoints.length * 0.55).toFixed(1)} kW capacity).`;
+        } else if (shadingPct < 20) {
+            box.style.borderLeftColor = '#f59e0b';
+            title.style.color = '#fbbf24';
+            title.innerText = `⚠️ PARTIALLY SHADED (${shadingPct}% Shadow Loss)`;
+            desc.innerText = `Adjacent structures cast partial shadows. Elevate mounting frame or use microinverters/optimizers.`;
+        } else {
+            box.style.borderLeftColor = '#ef4444';
+            title.style.color = '#f87171';
+            title.innerText = `❌ NOT SUITABLE (${shadingPct}% Shadow Loss)`;
+            desc.innerText = `Severe shadow obstruction from taller nearby structures during peak solar generation hours.`;
+        }
+    }
+
+    // --- INIT ---
+    document.getElementById('sim-date').valueAsDate = new Date();
+    detectLocationSmart();
+    loadRealWorldScene();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+    animate();
+</script>
+</body>
+</html>
