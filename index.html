@@ -3,128 +3,853 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>App C - Customer Support</title>
-    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <title>Shading & Production Analysis — Solar Design Studio</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-        body {
-            background: #f8fafc; color: #0f172a; min-height: 100vh;
-            display: flex; align-items: center; justify-content: center; padding: 20px;
+        :root {
+            --bg-main: #f8f7f4;
+            --card-bg: #ffffff;
+            --border: #e5e2dc;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --accent-orange: #ea580c;
+            --accent-amber: #f59e0b;
+            --accent-green: #16a34a;
+            --accent-blue: #0284c7;
         }
-        .box {
-            width: 100%; max-width: 400px; background: #ffffff;
-            border: 1px solid #cbd5e1; border-radius: 16px; padding: 24px;
-            text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg-main); color: var(--text-dark); padding: 14px; }
+
+        .app-shell {
+            max-width: 1320px; margin: 0 auto; background: var(--card-bg);
+            border: 1px solid var(--border); border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); overflow: hidden;
         }
-        h2 { font-size: 20px; margin-bottom: 8px; }
-        p { font-size: 13px; color: #475569; margin-bottom: 16px; line-height: 1.4; }
-        label { display: block; text-align: left; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
-        input {
-            width: 100%; padding: 12px; border: 1px solid #94a3b8;
-            border-radius: 8px; font-size: 16px; margin-bottom: 16px; text-align: center;
-            font-weight: bold;
+
+        /* Header & Location Bar */
+        .top-header {
+            padding: 18px 22px; border-bottom: 1px solid var(--border);
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+            background: linear-gradient(to right, #ffffff, #faf8f5);
         }
-        .status {
-            padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700;
-            background: #e2e8f0; color: #334155; margin-bottom: 16px;
+        .title-block h1 { font-size: 22px; font-weight: 700; color: #0f172a; }
+        .title-block p { font-size: 13px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; }
+
+        .location-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .location-controls input {
+            padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 8px;
+            font-size: 13px; width: 235px; background: #fff; color: #0f172a;
         }
-        .status.live { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
-        button {
-            width: 100%; padding: 14px; border: none; border-radius: 10px;
-            font-size: 15px; font-weight: 700; cursor: pointer;
+        .btn {
+            padding: 8px 13px; border: none; border-radius: 8px; font-weight: 600;
+            font-size: 12.5px; cursor: pointer; transition: 0.15s;
         }
-        .btn-start { background: #0284c7; color: #fff; }
-        .btn-stop { background: #dc2626; color: #fff; display: none; }
-        .note { font-size: 11.5px; color: #64748b; margin-top: 14px; }
+        .btn-gps { background: #0284c7; color: #fff; }
+        .btn-gps:hover { background: #0369a1; }
+        .btn-go { background: #ea580c; color: #fff; }
+        .btn-go:hover { background: #c2410c; }
+        .btn-maptype { background: #334155; color: #fff; }
+        .btn-maptype:hover { background: #1e293b; }
+
+        /* Feature Pills Bar */
+        .pills-bar {
+            display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 22px;
+            background: #faf9f6; border-bottom: 1px solid var(--border);
+        }
+        .pill {
+            padding: 6px 14px; border-radius: 999px; background: #fff;
+            border: 1px solid var(--border); font-size: 12.5px; font-weight: 600;
+            color: #475569; display: flex; align-items: center; gap: 6px;
+        }
+        .pill span { color: var(--accent-orange); }
+
+        /* Main 3-Column Workspace */
+        .workspace {
+            display: grid; grid-template-columns: 235px 1fr 290px;
+            gap: 16px; padding: 18px 22px;
+        }
+        @media (max-width: 1024px) { .workspace { grid-template-columns: 1fr; } }
+
+        /* Left Sidebar: Shade Sources & Roof Planes */
+        .side-card {
+            background: #faf9f6; border: 1px solid var(--border);
+            border-radius: 12px; padding: 14px; margin-bottom: 14px;
+        }
+        .side-card h3 { font-size: 13.5px; font-weight: 700; margin-bottom: 10px; color: #1e293b; }
+        .toggle-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 7px 6px; border-bottom: 1px solid #ece9e2; font-size: 12.5px; cursor: pointer;
+        }
+        .toggle-item:last-child { border-bottom: none; }
+        .toggle-left { display: flex; align-items: center; gap: 8px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+        .plane-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 6px 4px; font-size: 12px;
+        }
+        .badge-num {
+            width: 18px; height: 18px; border-radius: 50%; color: #fff;
+            font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+            margin-right: 6px;
+        }
+
+        /* Center Roof Canvas & Time Slider */
+        .canvas-wrapper {
+            position: relative; border-radius: 14px; overflow: hidden;
+            border: 1px solid #cbd5e1; background: #1e293b; min-height: 450px;
+            display: flex; flex-direction: column;
+        }
+        #roofCanvas { width: 100%; height: 460px; display: block; cursor: grab; }
+        #roofCanvas:active { cursor: grabbing; }
+
+        .sim-toolbar {
+            background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+            padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center;
+            justify-content: space-between; gap: 12px; font-size: 12.5px;
+        }
+        .sim-toolbar input[type="range"] { width: 170px; accent-color: #f59e0b; }
+        .heatmap-legend {
+            position: absolute; top: 12px; right: 12px;
+            background: rgba(15, 23, 42, 0.88); color: #fff; padding: 8px 12px;
+            border-radius: 8px; font-size: 11px; backdrop-filter: blur(4px);
+            pointer-events: none;
+        }
+        .grad-bar {
+            width: 120px; height: 8px; border-radius: 4px; margin-top: 4px;
+            background: linear-gradient(to right, #1d4ed8, #10b981, #facc15, #ea580c);
+        }
+        .map-hint {
+            position: absolute; top: 12px; left: 12px;
+            background: rgba(15, 23, 42, 0.85); color: #e2e8f0; padding: 6px 10px;
+            border-radius: 8px; font-size: 11px; pointer-events: none;
+        }
+
+        /* Right Analytics Column */
+        .metric-box {
+            background: #faf9f6; border: 1px solid var(--border);
+            border-radius: 12px; padding: 14px; margin-bottom: 12px;
+        }
+        .metric-header { font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+
+        /* Circular Gauge */
+        .gauge-wrap { display: flex; flex-direction: column; align-items: center; padding: 4px 0; }
+        .gauge-ring {
+            width: 104px; height: 104px; border-radius: 50%;
+            background: conic-gradient(#ea580c 0% 88%, #e2e8f0 88% 100%);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .gauge-inner {
+            width: 82px; height: 82px; border-radius: 50%; background: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; font-weight: 800; color: #0f172a;
+        }
+        .gauge-caption { text-align: center; margin-top: 8px; font-size: 12px; }
+
+        /* Monthly Bar Chart */
+        .bar-chart {
+            display: flex; align-items: flex-end; justify-content: space-between;
+            height: 85px; padding-top: 12px; gap: 4px; border-bottom: 1px solid #cbd5e1;
+        }
+        .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+        .bar-fill {
+            width: 100%; background: linear-gradient(to top, #ea580c, #f59e0b);
+            border-radius: 3px 3px 0 0; transition: height 0.3s;
+        }
+        .bar-lbl { font-size: 9.5px; color: var(--text-muted); margin-top: 4px; }
+
+        /* Production Numbers */
+        .big-kwh { font-size: 24px; font-weight: 800; color: #0f172a; margin: 4px 0 8px; }
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11.5px; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+        .stat-grid span { display: block; color: var(--text-muted); font-size: 10.5px; }
+        .stat-grid strong { color: #0f172a; font-size: 12.5px; }
+
+        /* Bottom Comparison & Approval Footer */
+        .bottom-bar {
+            padding: 14px 22px 20px; border-top: 1px solid var(--border);
+            display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: center;
+            background: #faf9f6;
+        }
+        @media (max-width: 800px) { .bottom-bar { grid-template-columns: 1fr; } }
+
+        .layout-options { display: flex; gap: 12px; flex-wrap: wrap; }
+        .opt-card {
+            flex: 1; min-width: 210px; background: #fff; border: 2px solid var(--border);
+            border-radius: 10px; padding: 10px 14px; cursor: pointer; transition: 0.15s;
+            display: flex; justify-content: space-between; align-items: center;
+            user-select: none;
+        }
+        .opt-card:hover { border-color: #94a3b8; }
+        .opt-card.active { border-color: #16a34a; background: #f0fdf4; }
+        .opt-title { font-weight: 700; font-size: 13px; }
+        .opt-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+        .ready-card {
+            background: #fff; border: 1.5px solid #fed7aa; border-radius: 12px;
+            padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+        }
+        .ready-icon {
+            width: 38px; height: 38px; border-radius: 10px; background: #fff7ed;
+            color: #ea580c; display: flex; align-items: center; justify-content: center;
+            font-size: 20px; font-weight: bold; flex-shrink: 0;
+        }
+        #status-toast { font-size: 12px; color: #0284c7; margin-top: 5px; font-weight: 500; }
     </style>
 </head>
 <body>
 
-<div class="box">
-    <h2>Customer Diagnostic App (App C)</h2>
-    <p>Share live camera &amp; audio with Admin. No video preview is displayed on this phone.</p>
-
-    <div class="status" id="status-box">Status: Offline (Not Sharing)</div>
-
-    <div id="code-area">
-        <label>Session Code (Must match App B)</label>
-        <input type="text" id="room-code" value="SOLAR-101">
+<div class="app-shell">
+    <!-- Top Header & Location Bar -->
+    <div class="top-header">
+        <div class="title-block">
+            <h1>Shading &amp; Production Analysis</h1>
+            <p>☀️ Evaluate roof solar access, obstacle shadows, and expected energy production before installation.</p>
+            <div id="status-toast">🛰️ Loading Satellite Map for Nashik (20.0295° N, 73.8548° E)...</div>
+        </div>
+        <div class="location-controls">
+            <button type="button" class="btn btn-gps" id="btn-gps">📍 Use My Location</button>
+            <input type="text" id="loc-input" placeholder="Enter address or Lat, Lon (e.g. 20.0295, 73.8548)">
+            <button type="button" class="btn btn-go" id="btn-search">Load Location</button>
+            <button type="button" class="btn btn-maptype" id="btn-mapmode">🗺️ Satellite / Street</button>
+        </div>
     </div>
 
-    <button type="button" class="btn-start" id="btn-start">Allow &amp; Start Session</button>
-    <button type="button" class="btn-stop" id="btn-stop">Stop Monitoring Session</button>
+    <!-- Navigation Feature Pills -->
+    <div class="pills-bar">
+        <div class="pill"><span>🌳</span> Shade Sources</div>
+        <div class="pill"><span>☀️</span> Solar Access</div>
+        <div class="pill"><span>📐</span> Roof Planes</div>
+        <div class="pill"><span>📊</span> Monthly Output</div>
+        <div class="pill"><span>⚡</span> Production Estimate</div>
+    </div>
 
-    <div class="note" id="log">Tap Start and allow Camera &amp; Microphone permissions.</div>
+    <!-- Main 3-Column Studio -->
+    <div class="workspace">
+        <!-- Left Column: Shade Sources & Roof Planes -->
+        <div>
+            <div class="side-card">
+                <h3>Shade Sources</h3>
+                <label class="toggle-item">
+                    <span class="toggle-left"><span class="dot" style="background:#16a34a;"></span> Trees (West/South)</span>
+                    <input type="checkbox" id="chk-trees" checked>
+                </label>
+                <label class="toggle-item">
+                    <span class="toggle-left"><span class="dot" style="background:#f59e0b;"></span> HVAC / Water Tanks</span>
+                    <input type="checkbox" id="chk-hvac" checked>
+                </label>
+                <label class="toggle-item">
+                    <span class="toggle-left"><span class="dot" style="background:#64748b;"></span> Parapet Walls</span>
+                    <input type="checkbox" id="chk-parapet" checked>
+                </label>
+                <label class="toggle-item">
+                    <span class="toggle-left"><span class="dot" style="background:#dc2626;"></span> Neighbor Building</span>
+                    <input type="checkbox" id="chk-neighbor" checked>
+                </label>
+            </div>
+
+            <div class="side-card">
+                <h3>Roof Planes</h3>
+                <div class="plane-row">
+                    <span><span class="badge-num" style="background:#ea580c;">1</span>South Plane (High Access)</span>
+                    <strong id="p1-val">95%</strong>
+                </div>
+                <div class="plane-row">
+                    <span><span class="badge-num" style="background:#f59e0b;">2</span>West Plane (Good Access)</span>
+                    <strong id="p2-val">89%</strong>
+                </div>
+                <div class="plane-row">
+                    <span><span class="badge-num" style="background:#10b981;">3</span>East Plane (Moderate)</span>
+                    <strong id="p3-val">84%</strong>
+                </div>
+                <div class="plane-row">
+                    <span><span class="badge-num" style="background:#0284c7;">4</span>North Plane (Low Access)</span>
+                    <strong id="p4-val">72%</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Column: Interactive Roof Heatmap & Shadow View -->
+        <div class="canvas-wrapper">
+            <div class="map-hint" id="map-badge">🛰️ Live Satellite View (Drag map to align roof)</div>
+            <div class="heatmap-legend">
+                <div>Solar Irradiance Access</div>
+                <div class="grad-bar"></div>
+                <div style="display:flex; justify-content:space-between; font-size:9.5px; margin-top:2px;">
+                    <span>Shaded</span><span>Moderate</span><span>Peak Sun</span>
+                </div>
+            </div>
+
+            <canvas id="roofCanvas"></canvas>
+
+            <div class="sim-toolbar">
+                <div>
+                    <strong>🕒 Sun Time:</strong> <span id="time-display" style="color:#facc15; font-weight:bold;">11:30 AM</span>
+                    &nbsp;|&nbsp; <strong>☀️ Altitude:</strong> <span id="alt-display" style="color:#38bdf8;">62°</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span>7 AM</span>
+                    <input type="range" id="time-slider" min="7" max="17.5" step="0.25" value="11.5">
+                    <span>5:30 PM</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Solar Access Gauge, Monthly Output & Production Estimate -->
+        <div>
+            <div class="metric-box">
+                <div class="metric-header">☀️ Solar Access</div>
+                <div class="gauge-wrap">
+                    <div class="gauge-ring" id="gauge-ring">
+                        <div class="gauge-inner" id="access-pct">88%</div>
+                    </div>
+                    <div class="gauge-caption">
+                        <strong id="access-label" style="color:#16a34a;">Good Solar Access</strong>
+                        <div id="access-sub" style="color:#64748b; font-size:11px;">Minimal shading impact</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-box">
+                <div class="metric-header">📊 Monthly Output (kWh)</div>
+                <div class="bar-chart" id="monthly-bars"></div>
+            </div>
+
+            <div class="metric-box" style="margin-bottom:0;">
+                <div class="metric-header">⚡ Production Estimate</div>
+                <div style="font-size:11px; color:#64748b;">Annual Energy Production</div>
+                <div class="big-kwh" id="annual-kwh">12,650 kWh</div>
+                <div class="stat-grid">
+                    <div><span>Specific Yield</span><strong id="spec-yield">1,130 kWh/kWp</strong></div>
+                    <div><span>Performance Ratio</span><strong>84%</strong></div>
+                    <div><span>System Capacity</span><strong id="sys-cap">11.20 kW DC</strong></div>
+                    <div><span>Annual Bill Offset</span><strong id="bill-save" style="color:#16a34a;">₹1,01,200 / yr</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Layout Comparison & Approval Footer -->
+    <div class="bottom-bar">
+        <div>
+            <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:8px;">Layout Comparison (Click to switch design)</div>
+            <div class="layout-options">
+                <div class="opt-card active" id="opt-a">
+                    <div>
+                        <div class="opt-title">Option A <span style="color:#16a34a; font-size:11px;">(Max Output • 28 Panels)</span></div>
+                        <div class="opt-sub" id="opt-a-sub">12,650 kWh • 88% Access</div>
+                    </div>
+                    <div id="opt-a-check" style="color:#16a34a; font-weight:bold; font-size:18px;">✔</div>
+                </div>
+                <div class="opt-card" id="opt-b">
+                    <div>
+                        <div class="opt-title">Option B <span style="color:#0284c7; font-size:11px;">(Shade-Free • 22 Panels)</span></div>
+                        <div class="opt-sub" id="opt-b-sub">10,850 kWh • 94% Access</div>
+                    </div>
+                    <div id="opt-b-check" style="color:#94a3b8; font-weight:bold; font-size:18px;">○</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ready-card" id="ready-card">
+            <div class="ready-icon" id="ready-icon">🛡️</div>
+            <div>
+                <div style="font-weight:700; font-size:14px; color:#0f172a;" id="ready-title">Evaluated &amp; Ready</div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;" id="ready-desc">
+                    Design performance and shading loss analyzed. Ready for proposal &amp; installation.
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
-    let peer = null;
-    let localStream = null;
+document.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById('roofCanvas');
+    const ctx = canvas.getContext('2d');
 
-    const btnStart = document.getElementById('btn-start');
-    const btnStop = document.getElementById('btn-stop');
-    const statusBox = document.getElementById('status-box');
-    const log = document.getElementById('log');
+    let lat = 20.0295, lon = 73.8548;
+    let activeLayout = 'A';
+    let mapStyle = 'satellite'; // 'satellite' or 'street'
+    let mapTiles = []; // 3x3 grid of loaded map tiles
+    let mapOffsetX = 0, mapOffsetY = 0; // Allow user to drag satellite map underneath roof
 
-    btnStart.addEventListener('click', async () => {
-        const code = document.getElementById('room-code').value.trim().toUpperCase();
-        if (!code) {
-            log.innerText = 'Please enter a Session Code.';
+    const obstacles = {
+        trees: true,
+        hvac: true,
+        parapet: true,
+        neighbor: true
+    };
+
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const monthWeights = [0.082, 0.086, 0.098, 0.102, 0.104, 0.074, 0.062, 0.064, 0.076, 0.088, 0.083, 0.081];
+
+    function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(rect.width, 320);
+        canvas.height = 460;
+        drawRoofScene();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // --- 1. MULTI-TILE SATELLITE & STREET MAP LOADER (3x3 Grid at Zoom 18) ---
+    function loadMapTiles(latitude, longitude) {
+        mapTiles = [];
+        mapOffsetX = 0;
+        mapOffsetY = 0;
+        const z = 18;
+        const n = Math.pow(2, z);
+        const latRad = latitude * Math.PI / 180;
+        const centerX = Math.floor((longitude + 180) / 360 * n);
+        const centerY = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
+
+        const toast = document.getElementById('status-toast');
+        let loadedCount = 0;
+
+        for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+                const tx = centerX + dx;
+                const ty = centerY + dy;
+                const img = new Image();
+
+                const primaryUrl = mapStyle === 'satellite'
+                    ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`
+                    : `https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`;
+
+                const fallbackUrl = `https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`;
+
+                img.onload = () => {
+                    loadedCount++;
+                    if (loadedCount === 1) {
+                        toast.style.color = '#16a34a';
+                        toast.innerText = `✅ Map Loaded (${latitude.toFixed(5)}° N, ${longitude.toFixed(5)}° E) — Drag map to center your roof`;
+                    }
+                    drawRoofScene();
+                };
+                img.onerror = () => {
+                    if (img.src !== fallbackUrl) {
+                        img.src = fallbackUrl;
+                    }
+                };
+                img.src = primaryUrl;
+                mapTiles.push({ img, dx, dy });
+            }
+        }
+    }
+
+    // --- 2. SUN POSITION & SHADOW VECTOR ---
+    function getSunAngles() {
+        const hr = parseFloat(document.getElementById('time-slider').value);
+        const hInt = Math.floor(hr);
+        const mInt = Math.round((hr - hInt) * 60);
+        const ampm = hInt >= 12 ? 'PM' : 'AM';
+        const dispH = hInt > 12 ? hInt - 12 : (hInt === 0 ? 12 : hInt);
+        document.getElementById('time-display').innerText = `${dispH}:${mInt.toString().padStart(2,'0')} ${ampm}`;
+
+        const dayProgress = (hr - 6.5) / 11.5;
+        const altitudeDeg = Math.max(8, Math.sin(dayProgress * Math.PI) * 74);
+        document.getElementById('alt-display').innerText = `${altitudeDeg.toFixed(0)}°`;
+
+        const shadowX = (dayProgress - 0.5) * 95;
+        const shadowY = -18 - (1 - Math.sin(dayProgress * Math.PI)) * 28;
+        return { altitudeDeg, shadowX, shadowY };
+    }
+
+    // --- 3. ANALYTICS & LAYOUT COMPARISON (OPTION A vs OPTION B) ---
+    function recalculateAnalytics() {
+        let penalty = 0;
+        if (obstacles.trees) penalty += 4.5;
+        if (obstacles.hvac) penalty += 2.5;
+        if (obstacles.parapet) penalty += 1.5;
+        if (obstacles.neighbor) penalty += 5.5;
+
+        const accA = Math.max(58, Math.round(99 - penalty));
+        const kwhA = Math.round(11.20 * 1380 * (accA / 100));
+
+        // Option B places 22 panels only on the highest-access unshaded zones
+        const accB = Math.max(66, Math.round(100 - penalty * 0.45));
+        const kwhB = Math.round(8.80 * 1380 * (accB / 100));
+
+        document.getElementById('opt-a-sub').innerText = `${kwhA.toLocaleString()} kWh • ${accA}% Access`;
+        document.getElementById('opt-b-sub').innerText = `${kwhB.toLocaleString()} kWh • ${accB}% Access`;
+
+        const accessPct = activeLayout === 'A' ? accA : accB;
+        const panelsCount = activeLayout === 'A' ? 28 : 22;
+        const kwDC = (panelsCount * 0.40).toFixed(2);
+        const specificYield = Math.round(1380 * (accessPct / 100));
+        const annualKwh = activeLayout === 'A' ? kwhA : kwhB;
+        const annualSavings = Math.round(annualKwh * 8);
+
+        // Update Circular Gauge
+        document.getElementById('access-pct').innerText = `${accessPct}%`;
+        const ringColor = accessPct >= 85 ? '#ea580c' : (accessPct >= 75 ? '#f59e0b' : '#dc2626');
+        document.getElementById('gauge-ring').style.background = `conic-gradient(${ringColor} 0% ${accessPct}%, #e2e8f0 ${accessPct}% 100%)`;
+
+        const accLabel = document.getElementById('access-label');
+        const accSub = document.getElementById('access-sub');
+        if (accessPct >= 85) {
+            accLabel.style.color = '#16a34a';
+            accLabel.innerText = activeLayout === 'B' ? 'Optimal Shade-Free Access' : 'Good Solar Access';
+            accSub.innerText = activeLayout === 'B' ? 'Option B avoids shaded roof edges' : 'Minimal shading impact';
+        } else if (accessPct >= 75) {
+            accLabel.style.color = '#d97706';
+            accLabel.innerText = 'Moderate Solar Access';
+            accSub.innerText = 'Partial obstacle shading';
+        } else {
+            accLabel.style.color = '#dc2626';
+            accLabel.innerText = 'High Shading Loss';
+            accSub.innerText = 'Try Option B or raise mounting racks';
+        }
+
+        // Update Roof Plane Numbers
+        document.getElementById('p1-val').innerText = `${Math.min(99, accessPct + 5)}%`;
+        document.getElementById('p2-val').innerText = `${accessPct}%`;
+        document.getElementById('p3-val').innerText = `${Math.max(62, accessPct - 4)}%`;
+        document.getElementById('p4-val').innerText = activeLayout === 'B' ? 'Skipped (0 Panels)' : `${Math.max(50, accessPct - 15)}%`;
+
+        // Update Production Estimate
+        document.getElementById('annual-kwh').innerText = `${annualKwh.toLocaleString()} kWh`;
+        document.getElementById('spec-yield').innerText = `${specificYield.toLocaleString()} kWh/kWp`;
+        document.getElementById('sys-cap').innerText = `${kwDC} kW DC`;
+        document.getElementById('bill-save').innerText = `₹${annualSavings.toLocaleString()} / yr`;
+
+        // Update Monthly Bar Chart
+        const barsContainer = document.getElementById('monthly-bars');
+        barsContainer.innerHTML = '';
+        monthWeights.forEach((w, idx) => {
+            const mKwh = Math.round(annualKwh * w);
+            const heightPct = Math.min(100, Math.round((w / 0.11) * 100));
+            const col = document.createElement('div');
+            col.className = 'bar-col';
+            col.title = `${months[idx]}: ${mKwh} kWh`;
+            col.innerHTML = `<div class="bar-fill" style="height:${heightPct}%;"></div><div class="bar-lbl">${months[idx]}</div>`;
+            barsContainer.appendChild(col);
+        });
+
+        // Update Ready Card
+        const readyTitle = document.getElementById('ready-title');
+        const readyDesc = document.getElementById('ready-desc');
+        readyTitle.innerText = `Option ${activeLayout} — Evaluated & Ready`;
+        readyDesc.innerText = `${panelsCount} panels (${kwDC} kW DC) • ${accessPct}% solar access • ${annualKwh.toLocaleString()} kWh/yr estimated generation.`;
+    }
+
+    // --- 4. DRAW MAP TILES, ROOF HEATMAP, PANELS & DYNAMIC SHADOWS ---
+    function drawRoofScene() {
+        const W = canvas.width;
+        const H = canvas.height;
+        const cx = W / 2;
+        const cy = H / 2;
+        const sun = getSunAngles();
+
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Draw 3x3 Satellite / Street Map Grid
+        const tileSize = 256;
+        let anyTileDrawn = false;
+        mapTiles.forEach(t => {
+            if (t.img.complete && t.img.naturalWidth > 0) {
+                const drawX = cx - tileSize / 2 + t.dx * tileSize + mapOffsetX;
+                const drawY = cy - tileSize / 2 + t.dy * tileSize + mapOffsetY;
+                ctx.drawImage(t.img, drawX, drawY, tileSize, tileSize);
+                anyTileDrawn = true;
+            }
+        });
+
+        if (!anyTileDrawn) {
+            // Clean aerial fallback if offline
+            ctx.fillStyle = '#2d3b2d';
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(cx - 210, 0, 62, H);
+        } else {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+            ctx.fillRect(0, 0, W, H);
+        }
+
+        // 2. Building Ground Shadow
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+        ctx.beginPath();
+        ctx.roundRect(cx - 135 + sun.shadowX * 0.7, cy - 145 + sun.shadowY * 0.7, 270, 290, 8);
+        ctx.fill();
+
+        // 3. Main Roof Geometry
+        const roofPoly = [
+            { x: cx - 125, y: cy - 135 },
+            { x: cx + 125, y: cy - 135 },
+            { x: cx + 125, y: cy + 55 },
+            { x: cx + 75,  y: cy + 55 },
+            { x: cx + 75,  y: cy + 145 },
+            { x: cx - 75,  y: cy + 145 },
+            { x: cx - 75,  y: cy + 85 },
+            { x: cx - 125, y: cy + 85 }
+        ];
+
+        ctx.save();
+        ctx.beginPath();
+        roofPoly.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.clip();
+
+        // Solar Irradiance Heatmap Overlay
+        const heatGrad = ctx.createLinearGradient(cx - 120, cy - 120, cx + 130, cy + 140);
+        heatGrad.addColorStop(0.0, 'rgba(234, 88, 12, 0.88)');
+        heatGrad.addColorStop(0.38, 'rgba(245, 158, 11, 0.86)');
+        heatGrad.addColorStop(0.68, 'rgba(16, 185, 129, 0.84)');
+        heatGrad.addColorStop(1.0, 'rgba(29, 78, 216, 0.86)');
+        ctx.fillStyle = heatGrad;
+        ctx.fillRect(cx - 140, cy - 150, 280, 310);
+
+        // Roof Ridge Lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 125, cy - 135); ctx.lineTo(cx, cy - 25);
+        ctx.moveTo(cx + 125, cy - 135); ctx.lineTo(cx, cy - 25);
+        ctx.moveTo(cx, cy - 25); ctx.lineTo(cx, cy + 145);
+        ctx.moveTo(cx - 125, cy + 85); ctx.lineTo(cx, cy + 10);
+        ctx.moveTo(cx + 125, cy + 55); ctx.lineTo(cx, cy + 10);
+        ctx.stroke();
+
+        if (obstacles.parapet) {
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+            ctx.lineWidth = 8;
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        roofPoly.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.stroke();
+
+        // 4. Solar Panel Arrays (Distinct visual layouts for Option A vs Option B)
+        function drawPanelArray(startX, startY, cols, rows, panelW, panelH) {
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const px = startX + c * (panelW + 3);
+                    const py = startY + r * (panelH + 3);
+
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.5)';
+                    ctx.fillRect(px + 2, py + 2, panelW, panelH);
+
+                    ctx.fillStyle = activeLayout === 'A' ? '#0f294a' : '#064e3b';
+                    ctx.fillRect(px, py, panelW, panelH);
+
+                    ctx.strokeStyle = activeLayout === 'A' ? '#93c5fd' : '#6ee7b7';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(px, py, panelW, panelH);
+                }
+            }
+        }
+
+        if (activeLayout === 'A') {
+            // Option A: 28 Panels (Max Capacity across all 4 planes)
+            drawPanelArray(cx - 72, cy - 118, 4, 2, 33, 21); // 8 panels
+            drawPanelArray(cx - 112, cy - 35, 2, 3, 22, 34); // 6 panels
+            drawPanelArray(cx + 62, cy - 75, 2, 4, 24, 30);  // 8 panels
+            drawPanelArray(cx - 56, cy + 62, 3, 2, 34, 22);  // 6 panels
+        } else {
+            // Option B: 22 Panels (Concentrated on high-sun South & West planes, avoiding shaded East/North edges)
+            drawPanelArray(cx - 88, cy - 122, 5, 2, 32, 22); // 10 panels
+            drawPanelArray(cx - 114, cy - 42, 2, 3, 24, 34); // 6 panels
+            drawPanelArray(cx - 56, cy + 48, 3, 2, 34, 22);  // 6 panels
+        }
+
+        // 5. HVAC / Water Tanks
+        if (obstacles.hvac) {
+            const units = [
+                { x: cx + 8, y: cy - 48, w: 22, h: 22 },
+                { x: cx + 14, y: cy - 12, w: 24, h: 20 }
+            ];
+            units.forEach(u => {
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.6)';
+                ctx.fillRect(u.x + sun.shadowX * 0.25, u.y + sun.shadowY * 0.25, u.w, u.h);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(u.x, u.y, u.w, u.h);
+                ctx.strokeStyle = '#475569';
+                ctx.strokeRect(u.x, u.y, u.w, u.h);
+                ctx.fillStyle = '#334155';
+                ctx.beginPath(); ctx.arc(u.x + u.w / 2, u.y + u.h / 2, 6, 0, Math.PI * 2); ctx.fill();
+            });
+        }
+
+        // 6. Trees Casting Shadows
+        if (obstacles.trees) {
+            const trees = [
+                { x: cx - 175, y: cy + 35, r: 34 },
+                { x: cx + 170, y: cy - 60, r: 30 },
+                { x: cx - 135, y: cy + 165, r: 32 }
+            ];
+            trees.forEach(t => {
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+                ctx.beginPath();
+                ctx.arc(t.x + sun.shadowX * 0.65, t.y + sun.shadowY * 0.65, t.r, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#15803d';
+                ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath(); ctx.arc(t.x - 6, t.y - 6, t.r * 0.65, 0, Math.PI * 2); ctx.fill();
+            });
+        }
+
+        // 7. Neighboring Building Shadow
+        if (obstacles.neighbor) {
+            const nbX = cx + 185, nbY = cy + 65;
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.58)';
+            ctx.fillRect(nbX + sun.shadowX * 0.9, nbY + sun.shadowY * 0.9, 85, 130);
+
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(nbX, nbY, 85, 130);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.strokeRect(nbX, nbY, 85, 130);
+        }
+
+        // 8. Roof Plane Number Badges
+        const badges = [
+            { n: '1', x: cx - 55, y: cy - 65, c: '#ea580c' },
+            { n: '2', x: cx - 75, y: cy + 25, c: '#f59e0b' },
+            { n: '3', x: cx + 45, y: cy - 20, c: '#10b981' },
+            { n: '4', x: cx + 15, y: cy + 115, c: '#0284c7' }
+        ];
+        badges.forEach(b => {
+            ctx.fillStyle = b.c;
+            ctx.beginPath(); ctx.arc(b.x, b.y, 11, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Segoe UI'; ctx.textAlign = 'center';
+            ctx.fillText(b.n, b.x, b.y + 4);
+        });
+    }
+
+    // --- 5. INTERACTIVE CONTROLS ---
+    // Option A & Option B Layout Switcher
+    function setActiveOption(option) {
+        activeLayout = option;
+        const cardA = document.getElementById('opt-a');
+        const cardB = document.getElementById('opt-b');
+        const chkA = document.getElementById('opt-a-check');
+        const chkB = document.getElementById('opt-b-check');
+
+        if (option === 'A') {
+            cardA.classList.add('active');
+            cardB.classList.remove('active');
+            chkA.innerText = '✔'; chkA.style.color = '#16a34a';
+            chkB.innerText = '○'; chkB.style.color = '#94a3b8';
+        } else {
+            cardB.classList.add('active');
+            cardA.classList.remove('active');
+            chkB.innerText = '✔'; chkB.style.color = '#16a34a';
+            chkA.innerText = '○'; chkA.style.color = '#94a3b8';
+        }
+        recalculateAnalytics();
+        drawRoofScene();
+    }
+
+    document.getElementById('opt-a').addEventListener('click', () => setActiveOption('A'));
+    document.getElementById('opt-b').addEventListener('click', () => setActiveOption('B'));
+
+    // Drag Satellite Map under Roof to align exact building
+    let draggingMap = false, lastX = 0, lastY = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+        draggingMap = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+    });
+    window.addEventListener('pointermove', (e) => {
+        if (!draggingMap) return;
+        mapOffsetX += e.clientX - lastX;
+        mapOffsetY += e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        drawRoofScene();
+    });
+    window.addEventListener('pointerup', () => { draggingMap = false; });
+
+    // Time Slider & Shade Toggles
+    document.getElementById('time-slider').addEventListener('input', drawRoofScene);
+    ['trees', 'hvac', 'parapet', 'neighbor'].forEach(key => {
+        document.getElementById('chk-' + key).addEventListener('change', (e) => {
+            obstacles[key] = e.target.checked;
+            recalculateAnalytics();
+            drawRoofScene();
+        });
+    });
+
+    // Toggle Satellite vs Street Map
+    document.getElementById('btn-mapmode').addEventListener('click', () => {
+        mapStyle = mapStyle === 'satellite' ? 'street' : 'satellite';
+        document.getElementById('map-badge').innerText = mapStyle === 'satellite'
+            ? '🛰️ Live Satellite View (Drag map to align roof)'
+            : '🗺️ Street Map View (Drag map to align roof)';
+        loadMapTiles(lat, lon);
+    });
+
+    // GPS Button
+    document.getElementById('btn-gps').addEventListener('click', () => {
+        const toast = document.getElementById('status-toast');
+        if (window.location.protocol === 'file:') {
+            toast.style.color = '#dc2626';
+            toast.innerText = '⚠️ Browser blocks GPS on file:// URLs. Run via http://localhost or enter address/coordinates in the box.';
+            return;
+        }
+        toast.innerText = '⏳ Acquiring GPS location...';
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                lat = pos.coords.latitude;
+                lon = pos.coords.longitude;
+                toast.style.color = '#16a34a';
+                toast.innerText = `✅ GPS Locked: ${lat.toFixed(5)}° N, ${lon.toFixed(5)}° E`;
+                loadMapTiles(lat, lon);
+            },
+            (err) => {
+                toast.style.color = '#dc2626';
+                toast.innerText = `❌ GPS Error: ${err.message}. Enter coordinates manually.`;
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    });
+
+    // Search / Enter Location Button
+    document.getElementById('btn-search').addEventListener('click', async () => {
+        const val = document.getElementById('loc-input').value.trim();
+        const toast = document.getElementById('status-toast');
+        if (!val) return;
+
+        const match = val.match(/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/);
+        if (match) {
+            lat = parseFloat(match[1]);
+            lon = parseFloat(match[2]);
+            toast.style.color = '#0284c7';
+            toast.innerText = `📍 Location Loaded: ${lat.toFixed(5)}° N, ${lon.toFixed(5)}° E`;
+            loadMapTiles(lat, lon);
             return;
         }
 
+        toast.innerText = `🔍 Searching "${val}"...`;
         try {
-            log.innerText = 'Requesting Camera & Microphone...';
-            // Capture rear camera + mic (No <video> preview element on customer screen)
-            localStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'environment' },
-                audio: true
-            });
-
-            log.innerText = 'Connecting to cloud relay...';
-            peer = new Peer('CUST-' + code);
-
-            peer.on('open', () => {
-                statusBox.classList.add('live');
-                statusBox.innerText = '🔴 MONITORING ACTIVE — Live Feed Shared';
-                btnStart.style.display = 'none';
-                document.getElementById('code-area').style.display = 'none';
-                btnStop.style.display = 'block';
-                log.innerText = 'Connected! Waiting for App B (Admin) to view feed...';
-            });
-
-            // Answer incoming call from App B (Backend/Admin) and send live stream
-            peer.on('call', (call) => {
-                call.answer(localStream);
-                log.innerText = '🔴 Admin (App B) is currently viewing your live feed.';
-            });
-
-            peer.on('error', (err) => {
-                log.innerText = 'Connection Notice: ' + err.message;
-            });
-
-        } catch (err) {
-            log.innerText = 'Permission Error: ' + err.message + ' (Enable Camera & Mic in App Settings)';
+            const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(val)}`);
+            const res = await resp.json();
+            if (res.length > 0) {
+                lat = parseFloat(res[0].lat);
+                lon = parseFloat(res[0].lon);
+                toast.style.color = '#16a34a';
+                toast.innerText = `✅ Found: ${res[0].display_name.split(',').slice(0, 2).join(',')} (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+                loadMapTiles(lat, lon);
+            } else {
+                toast.style.color = '#dc2626';
+                toast.innerText = '❌ Address not found. Paste Latitude, Longitude from Google Maps.';
+            }
+        } catch (e) {
+            toast.style.color = '#dc2626';
+            toast.innerText = '⚠️ Offline mode — enter Latitude, Longitude manually.';
         }
     });
 
-    // Customer stops session and turns off camera/mic immediately
-    btnStop.addEventListener('click', () => {
-        if (localStream) {
-            localStream.getTracks().forEach(t => t.stop());
-            localStream = null;
-        }
-        if (peer) {
-            peer.destroy();
-            peer = null;
-        }
-        statusBox.classList.remove('live');
-        statusBox.innerText = 'Status: Session Stopped';
-        btnStop.style.display = 'none';
-        btnStart.style.display = 'block';
-        document.getElementById('code-area').style.display = 'block';
-        log.innerText = 'Session stopped. Camera and microphone are off.';
-    });
+    // Initialize Map & Metrics Immediately on Startup
+    loadMapTiles(lat, lon);
+    recalculateAnalytics();
+    resizeCanvas();
+});
 </script>
 </body>
 </html>
