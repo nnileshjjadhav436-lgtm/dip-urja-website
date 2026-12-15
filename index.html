@@ -3,364 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Solar Building & Shadow Analyzer</title>
+    <title>3D Solar Building & Full-Day Shadow Studio</title>
+    <!-- Three.js WebGL Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        html, body { width: 100%; height: 100%; overflow: hidden; background: #090e1a; color: #f8fafc; }
-        #sceneCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #070b14; color: #f8fafc; }
+        #webgl-container { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; cursor: grab; }
+        #webgl-container:active { cursor: grabbing; }
 
-        #ui-panel {
-            position: fixed; top: 12px; left: 12px; width: 340px; max-height: 92vh;
-            background: rgba(15, 23, 42, 0.95); border: 1px solid #334155;
-            border-radius: 12px; padding: 14px; overflow-y: auto;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.85); z-index: 50;
+        /* Left Control Panel */
+        #control-panel {
+            position: fixed; top: 12px; left: 12px; width: 355px; max-height: 94vh;
+            background: rgba(15, 23, 42, 0.93); backdrop-filter: blur(12px);
+            border: 1px solid #334155; border-radius: 14px; padding: 15px;
+            overflow-y: auto; box-shadow: 0 14px 35px rgba(0, 0, 0, 0.8); z-index: 30;
         }
-        h2 { font-size: 15px; color: #38bdf8; margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
-        h3 { font-size: 11px; color: #94a3b8; margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        h2 { font-size: 15.5px; color: #38bdf8; margin-bottom: 10px; border-bottom: 1px solid #334155; padding-bottom: 7px; display: flex; align-items: center; gap: 6px; }
+        h3 { font-size: 11px; color: #94a3b8; margin: 12px 0 5px; text-transform: uppercase; letter-spacing: 0.6px; }
         label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 3px; }
         input[type="text"], input[type="number"], input[type="date"], input[type="range"] {
-            width: 100%; padding: 6px 8px; background: #1e293b; border: 1px solid #475569;
-            border-radius: 6px; color: #fff; font-size: 13px;
+            width: 100%; padding: 7px 9px; background: #1e293b; border: 1px solid #475569;
+            border-radius: 7px; color: #fff; font-size: 12.5px; outline: none;
         }
+        input:focus { border-color: #38bdf8; }
         .row { display: flex; gap: 7px; margin-bottom: 6px; }
         .row > div { flex: 1; }
 
         button {
-            width: 100%; padding: 9px; border: none; border-radius: 6px; font-weight: 600;
-            cursor: pointer; font-size: 12.5px; margin-top: 5px;
+            width: 100%; padding: 9px; border: none; border-radius: 7px; font-weight: 600;
+            cursor: pointer; font-size: 12.5px; transition: 0.15s; margin-top: 5px;
         }
-        .btn-gps { background: #0284c7; color: #fff; }
-        .btn-load { background: #10b981; color: #fff; }
-        .btn-search { width: auto; margin-top: 0; padding: 6px 14px; background: #2563eb; color: #fff; }
-        .btn-draw { background: #8b5cf6; color: #fff; margin-top: 0; }
+        .btn-gps { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+        .btn-gps:hover { filter: brightness(1.1); }
+        .btn-go { width: auto; margin-top: 0; padding: 7px 14px; background: #2563eb; color: #fff; }
+        .btn-load { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+        .btn-draw { background: #7c3aed; color: #fff; margin-top: 0; }
         .btn-draw.active { background: #ef4444; }
-        .btn-reset { background: #475569; color: #fff; font-size: 11px; padding: 6px; }
+        .btn-play { background: #334155; color: #facc15; margin-top: 0; width: auto; padding: 6px 12px; }
 
-        #status-msg {
-            font-size: 11.5px; color: #38bdf8; margin-top: 7px; padding: 7px;
-            background: #1e293b; border-radius: 6px; line-height: 1.35;
+        #status-bar {
+            font-size: 11.5px; color: #38bdf8; margin-top: 8px; padding: 8px;
+            background: rgba(30, 41, 59, 0.9); border-radius: 7px; line-height: 1.4;
         }
-        #verdict-box {
-            margin-top: 10px; padding: 10px; border-radius: 8px;
+
+        /* Verdict Card */
+        #verdict-card {
+            margin-top: 11px; padding: 11px; border-radius: 9px;
             background: #1e293b; border-left: 5px solid #22c55e;
         }
-        .verdict-title { font-weight: bold; font-size: 13px; margin-bottom: 3px; }
-        .verdict-details { font-size: 11.5px; color: #cbd5e1; line-height: 1.35; }
+        .v-title { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+        .v-desc { font-size: 11.5px; color: #cbd5e1; line-height: 1.4; }
 
+        /* Top-Right Telemetry HUD */
         #sun-hud {
             position: fixed; top: 12px; right: 12px;
-            background: rgba(15, 23, 42, 0.92); border: 1px solid #334155;
-            border-radius: 10px; padding: 10px 14px; text-align: right; font-size: 12px; z-index: 50;
+            background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px);
+            border: 1px solid #334155; border-radius: 12px; padding: 11px 15px;
+            text-align: right; font-size: 12px; z-index: 30;
         }
-        .highlight { color: #facc15; font-weight: bold; }
+        .hud-val { color: #facc15; font-weight: 700; }
+
+        .controls-hint {
+            position: fixed; bottom: 12px; right: 12px;
+            background: rgba(15, 23, 42, 0.85); border: 1px solid #334155;
+            padding: 7px 12px; border-radius: 8px; font-size: 11px; color: #94a3b8; z-index: 30;
+        }
 
         @media (max-width: 640px) {
-            #ui-panel { width: calc(100vw - 20px); max-height: 45vh; bottom: 10px; top: auto; left: 10px; }
-            #sun-hud { top: 10px; right: 10px; left: 10px; text-align: left; display: flex; justify-content: space-between; font-size: 11px; }
-        }
-    </style>
-</head>
-<body>
-
-<canvas id="sceneCanvas"></canvas>
-
-<div id="sun-hud">
-    <div>☀️ Sun Altitude: <span id="hud-alt" class="highlight">60.0°</span></div>
-    <div>🧭 Sun Direction: <span id="hud-az" class="highlight">180.0°</span></div>
-    <div>🕒 Solar Time: <span id="hud-time" class="highlight">12:00 PM</span></div>
-</div>
-
-<div id="ui-panel">
-    <h2>☀️ 3D Solar Building & Shadow Map</h2>
-
-    <button type="button" id="btn-gps" class="btn-gps">📍 Use My Live GPS Location</button>
-
-    <div style="margin-top: 7px;">
-        <label>Search Area or Paste "Lat, Lon"</label>
-        <div class="row" style="margin-bottom: 0;">
-            <input type="text" id="search-box" placeholder="e.g. Adgaon, Nashik or 20.0295, 73.8548">
-            <button type="button" id="btn-search" class="btn-search">Go</button>
-        </div>
-    </div>
-
-    <div class="row" style="margin-top: 7px;">
-        <div>
-            <label>Latitude (°)</label>
-            <input type="number" id="lat" value="20.029500" step="0.000001">
-        </div>
-        <div>
-            <label>Longitude (°)</label>
-            <input type="number" id="lon" value="73.854800" step="0.000001">
-        </div>
-    </div>
-    <button type="button" id="btn-load" class="btn-load">🛰️ Load Satellite & Real Buildings</button>
-
-    <div id="status-msg">3D View Active! Drag to rotate, pinch/scroll to zoom.</div>
-
-    <h3>Trace Exact Roof or Neighbor on Satellite</h3>
-    <div class="row">
-        <div>
-            <label>Floors (1 Floor = 3.2m)</label>
-            <input type="number" id="draw-floors" value="3" min="1" max="50">
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-            <button type="button" id="btn-draw" class="btn-draw">✏️ Trace My Roof</button>
-        </div>
-    </div>
-
-    <h3>Sun Time & Building Height</h3>
-    <div class="row">
-        <div>
-            <label>Building Height (m)</label>
-            <input type="number" id="sel-height" value="10" min="2" max="150">
-        </div>
-        <div>
-            <label>Date</label>
-            <input type="date" id="sim-date">
-        </div>
-    </div>
-
-    <div>
-        <label>Time of Day: <span id="time-label" style="color:#38bdf8; font-weight:bold;">12:00 PM</span></label>
-        <input type="range" id="time-slider" min="6.5" max="18" step="0.25" value="12">
-    </div>
-
-    <button type="button" id="btn-reset" class="btn-reset">🔄 Reset 3D Camera & Default Buildings</button>
-
-    <div id="verdict-box">
-        <div class="verdict-title" id="verdict-title">Analyzing Solar Window...</div>
-        <div class="verdict-details" id="verdict-desc">Evaluating shadows from 8:00 AM to 4:00 PM...</div>
-    </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const canvas = document.getElementById('sceneCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let W = 800, H = 600;
-    function resizeCanvas() {
-        W = canvas.width = window.innerWidth || document.documentElement.clientWidth || 800;
-        H = canvas.height = window.innerHeight || document.documentElement.clientHeight || 600;
-    }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    // Camera State
-    let camYaw = 0.62;
-    let camPitch = 0.72;
-    let camZoom = 6.2;
-    let panX = 0, panZ = 0;
-
-    // Default 3D Buildings (Your Building + Taller Neighbor to show real shadow casting immediately)
-    let satelliteTiles = [];
-    let buildings = [];
-    let selectedBuildingId = 'my_building';
-    let sunVector = { x: 0.35, y: 0.80, z: 0.48 };
-    let sunArcPoints = [];
-
-    let isTracing = false;
-    let tracePoints = [];
-
-    function initDefaultBuildings() {
-        buildings = [
-            {
-                id: 'my_building',
-                poly: [{x: -7, z: -6}, {x: 7, z: -6}, {x: 7, z: 6}, {x: -7, z: 6}],
-                height: 10
-            },
-            {
-                id: 'neighbor_building',
-                poly: [{x: 13, z: 6}, {x: 23, z: 6}, {x: 23, z: 16}, {x: 13, z: 16}],
-                height: 18
-            }
-        ];
-        selectedBuildingId = 'my_building';
-        document.getElementById('sel-height').value = 10;
-        camYaw = 0.62; camPitch = 0.72; camZoom = 6.2; panX = 0; panZ = 0;
-    }
-
-    function setStatus(msg, isErr = false) {
-        const el = document.getElementById('status-msg');
-        el.innerText = msg;
-        el.style.color = isErr ? '#f87171' : '#38bdf8';
-    }
-
-    // --- SOLAR POSITION MATH ---
-    function calcSunPosition(date, lat, lon) {
-        const rad = Math.PI / 180;
-        const jd = date.valueOf() / 86400000 - 0.5 + 2440588;
-        const d = jd - 2451545;
-        const M = (357.5291 + 0.98560028 * d) * rad;
-        const C = (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M)) * rad;
-        const L = M + C + 102.9372 * rad + Math.PI;
-        const dec = Math.asin(Math.sin(L) * Math.sin(23.4397 * rad));
-        const ra = Math.atan2(Math.sin(L) * Math.cos(23.4397 * rad), Math.cos(L));
-        const gmst = (280.16 + 360.9856235 * d) * rad;
-        const H_angle = gmst + lon * rad - ra;
-        const phi = lat * rad;
-        const altitude = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H_angle));
-        const azimuth = Math.atan2(Math.sin(H_angle), Math.cos(H_angle) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
-        return { altitude, azimuth };
-    }
-
-    function sunAnglesToDir(alt, az) {
-        const y = Math.sin(alt);
-        const horiz = Math.cos(alt);
-        return { x: -horiz * Math.sin(az), y: y, z: horiz * Math.cos(az) };
-    }
-
-    // --- 3D PROJECTION ---
-    function project3D(x, y, z) {
-        const dx = x - panX;
-        const dz = z - panZ;
-        const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
-        const rx = dx * cosY - dz * sinY;
-        const rz = dx * sinY + dz * cosY;
-        return {
-            x: W / 2 + rx * camZoom,
-            y: H / 2 + (rz * Math.sin(camPitch) - y * Math.cos(camPitch)) * camZoom,
-            depth: rz
-        };
-    }
-
-    function unprojectGround(screenX, screenY) {
-        const rx = (screenX - W / 2) / camZoom;
-        const rz = (screenY - H / 2) / (camZoom * Math.sin(camPitch));
-        const cosY = Math.cos(-camYaw), sinY = Math.sin(-camYaw);
-        return {
-            x: rx * cosY - rz * sinY + panX,
-            z: rx * sinY + rz * cosY + panZ
-        };
-    }
-
-    // --- SATELLITE IMAGERY & BUILDINGS ---
-    function latLonToMeters(lat, lon, oLat, oLon) {
-        const R = 6378137;
-        return {
-            x: ((lon - oLon) * Math.PI / 180) * R * Math.cos(oLat * Math.PI / 180),
-            z: -((lat - oLat) * Math.PI / 180) * R
-        };
-    }
-
-    function loadSatelliteTiles(lat, lon) {
-        satelliteTiles = [];
-        const zoom = 18;
-        const n = Math.pow(2, zoom);
-        const latRad = lat * Math.PI / 180;
-        const cx = Math.floor((lon + 180) / 360 * n);
-        const cy = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
-
-        function tileToLatLon(tx, ty) {
-            const num = Math.pow(2, zoom);
-            const lonDeg = tx / num * 360 - 180;
-            const lRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * ty / num)));
-            return { lat: lRad * 180 / Math.PI, lon: lonDeg };
-        }
-
-        for (let dx = -1; dx <= 1; dx++) {
-            for (let dy = -1; dy <= 1; dy++) {
-                const tx = cx + dx, ty = cy + dy;
-                const nw = tileToLatLon(tx, ty);
-                const se = tileToLatLon(tx + 1, ty + 1);
-                const pNW = latLonToMeters(nw.lat, nw.lon, lat, lon);
-                const pSE = latLonToMeters(se.lat, se.lon, lat, lon);
-
-                const img = new Image();
-                img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${tx}`;
-                satelliteTiles.push({ img, x1: pNW.x, z1: pNW.z, x2: pSE.x, z2: pSE.z });
-            }
-        }
-    }
-
-    async function loadMapAndBuildings() {
-        const lat = parseFloat(document.getElementById('lat').value);
-        const lon = parseFloat(document.getElementById('lon').value);
-        if (isNaN(lat) || isNaN(lon)) {
-            setStatus("⚠️ Enter valid Latitude and Longitude.", true);
-            return;
-        }
-
-        panX = 0; panZ = 0;
-        loadSatelliteTiles(lat, lon);
-        setStatus("🛰️ Loading satellite map & checking 3D building footprints...");
-
-        const query = `[out:json][timeout:8];(way["building"](around:150,${lat},${lon}););out body;>;out skel qt;`;
-        try {
-            const resp = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`);
-            if (resp.ok) {
-                const data = await resp.json();
-                const nodes = {};
-                data.elements.forEach(el => { if (el.type === 'node') nodes[el.id] = el; });
-                const ways = data.elements.filter(el => el.type === 'way' && el.tags && el.tags.building);
-
-                if (ways.length > 0) {
-                    const loaded = [];
-                    let closestId = null, minDist = Infinity;
-                    ways.forEach((way, idx) => {
-                        const poly = [];
-                        way.nodes.forEach(nid => {
-                            if (nodes[nid]) poly.push(latLonToMeters(nodes[nid].lat, nodes[nid].lon, lat, lon));
-                        });
-                        if (poly.length < 3) return;
-                        if (poly[0].x === poly[poly.length-1].x && poly[0].z === poly[poly.length-1].z) poly.pop();
-
-                        let h = 9.5;
-                        if (way.tags.height) h = parseFloat(way.tags.height) || 9.5;
-                        else if (way.tags['building:levels']) h = (parseFloat(way.tags['building:levels']) || 3) * 3.2;
-
-                        const id = 'osm_' + idx;
-                        loaded.push({ id, poly, height: h });
-
-                        const cx = poly.reduce((s, p) => s + p.x, 0) / poly.length;
-                        const cz = poly.reduce((s, p) => s + p.z, 0) / poly.length;
-                        const d = Math.hypot(cx, cz);
-                        if (d < minDist) { minDist = d; closestId = id; }
-                    });
-
-                    if (loaded.length > 0) {
-                        buildings = loaded;
-                        if (closestId && minDist < 45) {
-                            selectBuilding(closestId);
-                        } else {
-                            buildings.push({
-                                id: 'center_roof',
-                                poly: [{x:-6, z:-6}, {x:6, z:-6}, {x:6, z:6}, {x:-6, z:6}],
-                                height: 10
-                            });
-                            selectBuilding('center_roof');
-                        }
-                        setStatus(`✅ Loaded ${buildings.length} real 3D buildings & satellite photo!`);
-                        updateSun();
-                        return;
-                    }
-                }
-            }
-        } catch (e) {}
-
-        setStatus(`🛰️ Satellite loaded! Tap "✏️ Trace My Roof" to outline your exact roof on the photo.`);
-        updateSun();
-    }
-
-    function selectBuilding(id) {
-        selectedBuildingId = id;
-        const b = buildings.find(x => x.id === id);
-        if (b) document.getElementById('sel-height').value = Math.round(b.height);
-        evaluateSuitability();
-    }
-
-    function pointInPolygon(x, z, poly) {
-        let inside = false;
-        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-            const xi = poly[i].x, zi = poly[i].z;
-            const xj = poly[j].x, zj = poly[j].z;
-            const intersect = ((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi + 1e-9) + xi);
-            if (intersect) inside = !inside;
-        }
-        return inside;
-    }
-
-    function updateSun() {
-        const lat = parseFloat(document.getElementById('lat').value) || 20;
-        const lon = parseFloat(document.getElementById('lon').value) || 73.8;
-        const
+            #control-panel { width: calc(100vw - 20px); max-height: 46vh; bottom: 10px; top: auto; left: 10px; }
+            #sun-hud { top: 10px; right: 10px; left: 10px; text-align: left; display: flex; justify
