@@ -3,317 +3,295 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Solar Site Survey & Shadow Analyzer</title>
+    <title>3D GPS Solar Shadow Map</title>
+    <!-- MapLibre GL JS (Open-source 3D Map Engine - No API Key Required) -->
+    <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { overflow: hidden; background: #0b1120; color: #f8fafc; user-select: none; }
-        canvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
-        canvas:active { cursor: grabbing; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background: #0f172a; }
+        #map { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-        #ui-panel {
-            position: absolute; top: 12px; left: 12px; width: 355px; max-height: 94vh;
-            background: rgba(15, 23, 42, 0.94); border: 1px solid #334155;
-            border-radius: 12px; padding: 14px; overflow-y: auto;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.75); z-index: 20;
+        /* Control Panel */
+        #panel {
+            position: absolute; top: 12px; left: 12px; width: 350px; max-height: 92vh;
+            background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+            border: 1px solid #334155; border-radius: 12px; padding: 14px;
+            overflow-y: auto; z-index: 10; box-shadow: 0 10px 25px rgba(0,0,0,0.6);
         }
         h2 { font-size: 15px; color: #38bdf8; margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
-        h3 { font-size: 11px; color: #94a3b8; margin: 11px 0 5px; text-transform: uppercase; letter-spacing: 0.5px; }
-        label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 3px; }
-        input[type="text"], input[type="number"], input[type="date"], input[type="range"] {
-            width: 100%; padding: 6px 8px; background: #1e293b; border: 1px solid #475569;
-            border-radius: 6px; color: #fff; font-size: 12.5px;
+        label { display: block; font-size: 11px; color: #cbd5e1; margin: 7px 0 3px; }
+        input[type="text"], input[type="date"], input[type="range"] {
+            width: 100%; padding: 7px 9px; background: #1e293b; border: 1px solid #475569;
+            border-radius: 6px; color: #fff; font-size: 13px;
         }
-        .row { display: flex; gap: 7px; margin-bottom: 6px; }
-        .row > div { flex: 1; }
-
+        .row { display: flex; gap: 6px; }
         button {
-            width: 100%; padding: 8px; border: none; border-radius: 6px; font-weight: 600;
-            cursor: pointer; font-size: 12px; transition: 0.15s; margin-top: 5px;
+            width: 100%; padding: 9px; border: none; border-radius: 6px; font-weight: 600;
+            cursor: pointer; font-size: 12.5px; margin-top: 7px; transition: 0.15s;
         }
         .btn-gps { background: #0284c7; color: #fff; }
         .btn-gps:hover { background: #0369a1; }
-        .btn-load { background: #10b981; color: #fff; }
-        .btn-load:hover { background: #059669; }
-        .btn-search { width: auto; margin-top: 0; padding: 6px 12px; background: #2563eb; color: #fff; }
-        .btn-draw { background: #8b5cf6; color: #fff; margin-top: 0; }
-        .btn-draw.active { background: #ef4444; }
+        .btn-go { width: auto; margin-top: 0; padding: 7px 14px; background: #10b981; color: #fff; }
+        .btn-toggle { background: #334155; color: #e2e8f0; font-size: 11.5px; padding: 7px; }
 
-        #status-msg {
-            font-size: 11px; color: #38bdf8; margin-top: 7px; padding: 7px;
-            background: #1e293b; border-radius: 6px; line-height: 1.35;
+        #status {
+            margin-top: 8px; padding: 8px; border-radius: 6px; background: #1e293b;
+            font-size: 11.5px; color: #38bdf8; line-height: 1.4;
         }
-        #verdict-box {
-            margin-top: 10px; padding: 10px; border-radius: 8px;
-            background: #1e293b; border-left: 5px solid #22c55e;
-        }
-        .verdict-title { font-weight: bold; font-size: 13px; margin-bottom: 3px; }
-        .verdict-details { font-size: 11.5px; color: #cbd5e1; line-height: 1.35; }
 
+        /* Sun & Shadow HUD */
         #sun-hud {
-            position: absolute; top: 12px; right: 12px;
-            background: rgba(15, 23, 42, 0.9); border: 1px solid #334155;
-            border-radius: 10px; padding: 10px 14px; text-align: right; font-size: 12px; z-index: 20;
+            position: absolute; top: 12px; right: 54px;
+            background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+            border: 1px solid #334155; border-radius: 10px; padding: 10px 14px;
+            font-size: 12px; z-index: 10; text-align: right;
         }
-        .highlight { color: #facc15; font-weight: bold; }
+        .gold { color: #facc15; font-weight: bold; }
+
+        #verdict {
+            margin-top: 10px; padding: 10px; border-radius: 8px;
+            background: #1e293b; border-left: 5px solid #22c55e; font-size: 12px; line-height: 1.4;
+        }
 
         @media (max-width: 640px) {
-            #ui-panel { width: calc(100vw - 20px); max-height: 46vh; bottom: 10px; top: auto; left: 10px; }
-            #sun-hud { top: 10px; right: 10px; left: 10px; text-align: left; display: flex; justify-content: space-between; }
+            #panel { width: calc(100vw - 20px); max-height: 46vh; top: auto; bottom: 10px; left: 10px; }
+            #sun-hud { top: 10px; left: 10px; right: 50px; text-align: left; display: flex; justify-content: space-between; font-size: 11px; }
         }
     </style>
 </head>
 <body>
 
-<canvas id="sceneCanvas"></canvas>
+<div id="map"></div>
 
 <div id="sun-hud">
-    <div>☀️ Sun Altitude: <span id="hud-alt" class="highlight">--°</span></div>
-    <div>🧭 Sun Direction: <span id="hud-az" class="highlight">--°</span></div>
-    <div>🕒 Solar Time: <span id="hud-time" class="highlight">12:00 PM</span></div>
+    <div>☀️ Altitude: <span id="hud-alt" class="gold">--°</span></div>
+    <div>🧭 Azimuth: <span id="hud-az" class="gold">--°</span></div>
+    <div>🕒 Time: <span id="hud-time" class="gold">12:00 PM</span></div>
 </div>
 
-<div id="ui-panel">
-    <h2>☀️ 3D Solar Structure & Shadow Analyzer</h2>
+<div id="panel">
+    <h2>🛰️ 3D GPS Solar & Shadow Map</h2>
 
-    <button class="btn-gps" onclick="getLiveGPS()">📍 Enable & Lock My GPS Location</button>
+    <button class="btn-gps" onclick="locateUserGPS()">📍 Use My Live GPS Location</button>
 
-    <div style="margin-top: 7px;">
-        <label>Search Area or Paste Google Maps "Lat, Lon"</label>
-        <div class="row" style="margin-bottom: 0;">
-            <input type="text" id="search-box" placeholder="e.g. Adgaon, Nashik or 20.0295, 73.8548">
-            <button class="btn-search" onclick="searchLocation()">Go</button>
-        </div>
-    </div>
-
-    <div class="row" style="margin-top: 7px;">
-        <div>
-            <label>Latitude (°)</label>
-            <input type="number" id="lat" value="19.997500" step="0.000001">
-        </div>
-        <div>
-            <label>Longitude (°)</label>
-            <input type="number" id="lon" value="73.789800" step="0.000001">
-        </div>
-    </div>
-    <button class="btn-load" onclick="loadMapAndBuildings()">🛰️ Load Satellite & 3D Buildings</button>
-
-    <div id="status-msg">3D Engine Ready! Drag to rotate, scroll/pinch to zoom.</div>
-
-    <h3>Trace Exact Roof / Neighbor Shape</h3>
+    <label>Or Search Place / Paste Google Maps "Lat, Lon"</label>
     <div class="row">
-        <div>
-            <label>Floors (1 Floor = 3.2m)</label>
-            <input type="number" id="draw-floors" value="3" min="1" max="50">
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-            <button id="btn-draw" class="btn-draw" onclick="toggleTraceMode()">✏️ Trace Roof Corners</button>
-        </div>
+        <input type="text" id="search-input" placeholder="e.g. Adgaon, Nashik or 20.0295, 73.8548">
+        <button class="btn-go" onclick="searchLocation()">Go</button>
     </div>
 
-    <h3>Sun Time & Selected Roof Height</h3>
     <div class="row">
-        <div>
-            <label>Selected Height (m)</label>
-            <input type="number" id="sel-height" value="10" min="2" max="150" onchange="changeSelectedHeight()">
-        </div>
-        <div>
+        <button class="btn-toggle" onclick="toggleSatellite()">🛰️ Toggle Satellite / 3D Streets</button>
+    </div>
+
+    <div id="status">Tap "Use My Live GPS Location" or search your street above.</div>
+
+    <div class="row" style="margin-top: 6px;">
+        <div style="flex:1;">
             <label>Date</label>
-            <input type="date" id="sim-date" onchange="updateSun()">
+            <input type="date" id="sim-date" onchange="updateSolar()">
+        </div>
+        <div style="flex:1;">
+            <label>Time: <span id="time-lbl" style="color:#38bdf8;font-weight:bold;">12:00 PM</span></label>
+            <input type="range" id="time-slider" min="6.5" max="18" step="0.25" value="12" oninput="updateSolar()">
         </div>
     </div>
 
-    <div>
-        <label>Time of Day: <span id="time-label" style="color:#38bdf8; font-weight:bold;">12:00 PM</span></label>
-        <input type="range" id="time-slider" min="6" max="18.5" step="0.25" value="12" oninput="updateSun()">
-    </div>
-
-    <div id="verdict-box">
-        <div class="verdict-title" id="verdict-title">Analyzing Solar Window...</div>
-        <div class="verdict-details" id="verdict-desc">Evaluating shadows from 8:00 AM to 4:00 PM...</div>
+    <div id="verdict">
+        <strong id="v-title" style="color:#4ade80;">☀️ Sun Ray & Shadow Guide</strong>
+        <div id="v-desc" style="color:#cbd5e1;margin-top:3px;">
+            Yellow line shows the incoming sunbeam direction; dark polygon shows the shadow cast direction from nearby buildings.
+        </div>
     </div>
 </div>
 
 <script>
-    // =========================================================================
-    // ZERO-DEPENDENCY 3D ENGINE + SATELLITE MAP + SOLAR SHADOW RAYCASTER
-    // Works offline or online with zero external JS CDN scripts required!
-    // =========================================================================
-    const canvas = document.getElementById('sceneCanvas');
-    const ctx = canvas.getContext('2d');
+    // Default center: Nashik, Maharashtra
+    let currentLat = 19.9975;
+    let currentLon = 73.7898;
+    let isSatellite = false;
+    let userMarker = null;
 
-    let W = canvas.width = window.innerWidth;
-    let H = canvas.height = window.innerHeight;
-
-    // Camera Orbit State
-    let camYaw = 0.55;      // Rotation around Y axis (radians)
-    let camPitch = 0.72;    // Tilt from top (radians)
-    let camZoom = 4.2;      // Pixels per meter
-    let panX = 0, panZ = 0;
-
-    // Scene Data
-    let satelliteTiles = []; // { img, x, z, w, h }
-    let buildings = [];      // { id, poly: [{x,z}], height, isTarget }
-    let selectedBuildingId = null;
-    let sunVector = { x: 0.3, y: 0.85, z: 0.4 };
-    let sunAltDeg = 60, sunAzDeg = 180;
-    let sunArcPoints = [];
-
-    // Roof Tracing Mode
-    let isTracing = false;
-    let tracePoints = [];
-
-    function setStatus(msg, err = false) {
-        const el = document.getElementById('status-msg');
+    function setStatus(msg, isErr = false) {
+        const el = document.getElementById('status');
         el.innerText = msg;
-        el.style.color = err ? '#f87171' : '#38bdf8';
+        el.style.color = isErr ? '#f87171' : '#38bdf8';
     }
 
-    // --- 1. BUILT-IN ASTRONOMICAL SOLAR POSITION CALCULATOR ---
-    function calcSunPosition(date, lat, lon) {
-        const rad = Math.PI / 180;
-        const dayMs = 86400000;
-        const J2000 = 2451545;
-        const jd = date.valueOf() / dayMs - 0.5 + 2440588;
-        const d = jd - J2000;
-
-        const M = (357.5291 + 0.98560028 * d) * rad;
-        const C = (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)) * rad;
-        const P = 102.9372 * rad;
-        const L = M + C + P + Math.PI;
-
-        const dec = Math.asin(Math.sin(L) * Math.sin(23.4397 * rad));
-        const ra = Math.atan2(Math.sin(L) * Math.cos(23.4397 * rad), Math.cos(L));
-
-        const gmst = (280.16 + 360.9856235 * d) * rad;
-        const H_angle = gmst + lon * rad - ra;
-        const phi = lat * rad;
-
-        const altitude = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H_angle));
-        const azimuth = Math.atan2(Math.sin(H_angle), Math.cos(H_angle) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
-
-        return { altitude, azimuth }; // azimuth: 0 = South, + = West, - = East
+    // Check if opened via file:// which blocks GPS in browsers
+    if (window.location.protocol === 'file:') {
+        setStatus("⚠️ Opened from local file:// — browser blocks GPS here. Run via localhost or HTTPS for live GPS, or paste Lat, Lon above.", true);
     }
 
-    function sunAnglesToDir(alt, az) {
-        const y = Math.sin(alt);
-        const horiz = Math.cos(alt);
-        return {
-            x: -horiz * Math.sin(az), // +X = East
-            y: y,                     // +Y = Up
-            z: horiz * Math.cos(az)   // +Z = South
-        };
-    }
+    // Initialize MapLibre 3D Map using free OpenFreeMap Liberty Style (No API Key)
+    const map = new maplibregl.Map({
+        container: 'map',
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+        center: [currentLon, currentLat],
+        zoom: 17.2,
+        pitch: 55,
+        bearing: -20,
+        antialias: true
+    });
 
-    // --- 2. 3D TO 2D ISOMETRIC/PERSPECTIVE PROJECTION ---
-    function project3D(x, y, z) {
-        const dx = x - panX;
-        const dz = z - panZ;
+    map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
-        // Rotate around Y (Yaw)
-        const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
-        const rx = dx * cosY - dz * sinY;
-        const rz = dx * sinY + dz * cosY;
+    // Add 3D Extruded Buildings + Satellite Layer + Sun Ray Overlay when map loads
+    map.on('load', () => {
+        // 1. Add ESRI World Imagery Satellite Layer (hidden by default, toggleable)
+        map.addSource('esri-sat', {
+            type: 'raster',
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+            tileSize: 256
+        });
+        map.addLayer({
+            id: 'satellite-layer',
+            type: 'raster',
+            source: 'esri-sat',
+            layout: { visibility: 'none' }
+        });
 
-        // Tilt (Pitch)
-        const screenX = W / 2 + rx * camZoom;
-        const screenY = H / 2 + (rz * Math.sin(camPitch) - y * Math.cos(camPitch)) * camZoom;
-        return { x: screenX, y: screenY, depth: rz };
-    }
-
-    function unprojectGround(screenX, screenY) {
-        const rx = (screenX - W / 2) / camZoom;
-        const rz = (screenY - H / 2) / (camZoom * Math.sin(camPitch));
-        const cosY = Math.cos(-camYaw), sinY = Math.sin(-camYaw);
-        return {
-            x: rx * cosY - rz * sinY + panX,
-            z: rx * sinY + rz * cosY + panZ
-        };
-    }
-
-    // --- 3. SATELLITE IMAGERY & REAL 3D BUILDINGS ---
-    function latLonToMeters(lat, lon, oLat, oLon) {
-        const R = 6378137;
-        return {
-            x: ((lon - oLon) * Math.PI / 180) * R * Math.cos(oLat * Math.PI / 180),
-            z: -((lat - oLat) * Math.PI / 180) * R
-        };
-    }
-
-    function loadSatelliteTiles(lat, lon) {
-        satelliteTiles = [];
-        const zoom = 18;
-        const n = Math.pow(2, zoom);
-        const latRad = lat * Math.PI / 180;
-        const cx = Math.floor((lon + 180) / 360 * n);
-        const cy = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
-
-        function tileToLatLon(tx, ty) {
-            const num = Math.pow(2, zoom);
-            const lonDeg = tx / num * 360 - 180;
-            const lRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * ty / num)));
-            return { lat: lRad * 180 / Math.PI, lon: lonDeg };
-        }
-
-        for (let dx = -1; dx <= 1; dx++) {
-            for (let dy = -1; dy <= 1; dy++) {
-                const tx = cx + dx, ty = cy + dy;
-                const nw = tileToLatLon(tx, ty);
-                const se = tileToLatLon(tx + 1, ty + 1);
-                const pNW = latLonToMeters(nw.lat, nw.lon, lat, lon);
-                const pSE = latLonToMeters(se.lat, se.lon, lat, lon);
-
-                const img = new Image();
-                img.crossOrigin = "anonymous";
-                img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${tx}`;
-                satelliteTiles.push({
-                    img,
-                    x1: pNW.x, z1: pNW.z,
-                    x2: pSE.x, z2: pSE.z
-                });
+        // 2. Ensure 3D buildings layer is prominent and responds to sun light
+        const layers = map.getStyle().layers;
+        let labelLayerId;
+        for (const l of layers) {
+            if (l.type === 'symbol' && l.layout && l.layout['text-field']) {
+                labelLayerId = l.id;
+                break;
             }
         }
-    }
 
-    async function loadMapAndBuildings() {
-        const lat = parseFloat(document.getElementById('lat').value);
-        const lon = parseFloat(document.getElementById('lon').value);
-        if (isNaN(lat) || isNaN(lon)) return;
-
-        panX = 0; panZ = 0;
-        loadSatelliteTiles(lat, lon);
-        setStatus("🛰️ Loading satellite imagery & 3D buildings...");
-
-        const query = `[out:json][timeout:10];(way["building"](around:160,${lat},${lon}););out body;>;out skel qt;`;
-        const mirrors = [
-            "https://overpass-api.de/api/interpreter",
-            "https://overpass.kumi.systems/api/interpreter"
-        ];
-
-        let loadedWays = [];
-        let nodes = {};
-
-        for (const url of mirrors) {
-            try {
-                const resp = await fetch(`${url}?data=${encodeURIComponent(query)}`);
-                if (resp.ok) {
-                    const data = await resp.json();
-                    data.elements.forEach(el => { if (el.type === 'node') nodes[el.id] = el; });
-                    loadedWays = data.elements.filter(el => el.type === 'way' && el.tags && el.tags.building);
-                    break;
+        if (!map.getLayer('3d-buildings-custom') && map.getSource('openmaptiles')) {
+            map.addLayer({
+                id: '3d-buildings-custom',
+                source: 'openmaptiles',
+                'source-layer': 'building',
+                type: 'fill-extrusion',
+                minzoom: 14,
+                paint: {
+                    'fill-extrusion-color': '#cbd5e1',
+                    'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 10],
+                    'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+                    'fill-extrusion-opacity': 0.92
                 }
-            } catch (e) {}
+            }, labelLayerId);
         }
 
-        buildings = [];
-        let closestId = null, minDist = Infinity;
+        // 3. Sun Beam & Shadow Direction Vector Overlay
+        map.addSource('sun-vectors', {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: [] }
+        });
 
-        loadedWays.forEach((way, idx) => {
-            const poly = [];
-            way.nodes.forEach(nid => {
-                if (nodes[nid]) poly.push(latLonToMeters(nodes[nid].lat, nodes[nid].lon, lat, lon));
-            });
-            if (poly.length < 3) return;
-            if (poly[0].x === poly[poly.length-1].x && poly[0].z === poly[poly.length-1].z) poly.pop();
+        map.addLayer({
+            id: 'sun-beam-line',
+            type: 'line',
+            source: 'sun-vectors',
+            filter: ['==', ['get', 'kind'], 'sunbeam'],
+            paint: { 'line-color': '#facc15', 'line-width': 4, 'line-dasharray': [2, 1] }
+        });
 
-            let h = 9.5;
-            if (way.tags.height) h = parse
+        map.addLayer({
+            id: 'shadow-dir-line',
+            type: 'line',
+            source: 'sun-vectors',
+            filter: ['==', ['get', 'kind'], 'shadow'],
+            paint: { 'line-color': '#020617', 'line-width': 6, 'line-opacity': 0.75 }
+        });
+
+        placeMarker(currentLat, currentLon);
+        updateSolar();
+    });
+
+    function toggleSatellite() {
+        isSatellite = !isSatellite;
+        if (map.getLayer('satellite-layer')) {
+            map.setLayoutProperty('satellite-layer', 'visibility', isSatellite ? 'visible' : 'none');
+        }
+    }
+
+    function placeMarker(lat, lon) {
+        currentLat = lat;
+        currentLon = lon;
+        if (userMarker) userMarker.remove();
+        userMarker = new maplibregl.Marker({ color: '#0284c7', draggable: true })
+            .setLngLat([lon, lat])
+            .addTo(map);
+
+        userMarker.on('dragend', () => {
+            const pos = userMarker.getLngLat();
+            currentLat = pos.lat;
+            currentLon = pos.lng;
+            setStatus(`📍 Roof Marker Moved: ${currentLat.toFixed(6)}, ${currentLon.toFixed(6)}`);
+            updateSolar();
+        });
+    }
+
+    // Click anywhere on the 3D map to move the proposed solar marker onto that roof
+    map.on('click', (e) => {
+        placeMarker(e.lngLat.lat, e.lngLat.lng);
+        setStatus(`🎯 Selected Building Roof: ${e.lngLat.lat.toFixed(6)}, ${e.lngLat.lng.toFixed(6)}`);
+        updateSolar();
+    });
+
+    // --- LIVE GPS LOCATION ---
+    function locateUserGPS() {
+        if (!navigator.geolocation) {
+            setStatus("❌ GPS not supported by this browser.", true);
+            return;
+        }
+        setStatus("⏳ Acquiring GPS satellite fix... (Tap 'Allow' if prompted)");
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+                setStatus(`✅ GPS Locked: ${lat.toFixed(6)}, ${lon.toFixed(6)} (±${Math.round(pos.coords.accuracy)}m)`);
+                placeMarker(lat, lon);
+                map.flyTo({ center: [lon, lat], zoom: 18, pitch: 58, duration: 1500 });
+                updateSolar();
+            },
+            (err) => {
+                setStatus(`❌ GPS Failed (${err.message}). Ensure Location is ON and page is opened via http://localhost or HTTPS.`, true);
+            },
+            { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        );
+    }
+
+    // --- SEARCH ADDRESS OR COORDINATES ---
+    async function searchLocation() {
+        const q = document.getElementById('search-input').value.trim();
+        if (!q) return;
+
+        const m = q.match(/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/);
+        if (m) {
+            const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
+            placeMarker(lat, lon);
+            map.flyTo({ center: [lon, lat], zoom: 18, pitch: 58 });
+            setStatus(`📍 Jumped to ${lat.toFixed(6)}, ${lon.toFixed(6)}`);
+            updateSolar();
+            return;
+        }
+
+        setStatus(`🔍 Searching "${q}"...`);
+        try {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+            const res = await resp.json();
+            if (res.length > 0) {
+                const lat = parseFloat(res[0].lat), lon = parseFloat(res[0].lon);
+                placeMarker(lat, lon);
+                map.flyTo({ center: [lon, lat], zoom: 18, pitch: 58 });
+                setStatus(`✅ Found: ${res[0].display_name.split(',').slice(0, 3).join(',')}`);
+                updateSolar();
+            } else {
+                setStatus("❌ Location not found. Paste Latitude, Longitude from Google Maps.", true);
+            }
+        } catch (e) {
+            setStatus("⚠️ Search failed. Check internet connection.", true);
+        }
+    }
+
+    // --- ASTRONOMICAL SUN POSITION & 3D LIGHT/SHADOW DIRECTION ---
+    function getSunPos(date, lat, lon) {
+        const rad = Math.PI / 180;
+        const jd = date.valueOf() / 86400000 - 0.5 + 2440588;
