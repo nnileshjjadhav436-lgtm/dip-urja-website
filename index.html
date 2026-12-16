@@ -1420,3 +1420,952 @@
       // 68m x 68m real-world satellite terrain plane
       const groundGeo = new THREE.PlaneGeometry(68, 68);
       const groundMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.9,
+        metalness: 0.02,
+      });
+      groundMesh = new THREE.Mesh(groundGeo, groundMat);
+      groundMesh.rotation.x = -Math.PI / 2;
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
+
+      // Subtle green property boundary ring
+      const ringGeo = new THREE.RingGeometry(7.2, 11.2, 48, 1, 0.15, Math.PI * 1.15);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0x88d418,
+        transparent: true,
+        opacity: 0.25,
+        side: THREE.DoubleSide,
+      });
+      const sunSweep = new THREE.Mesh(ringGeo, ringMat);
+      sunSweep.rotation.x = -Math.PI / 2;
+      sunSweep.position.y = 0.03;
+      scene.add(sunSweep);
+    }
+
+    function buildSunPathArc() {
+      if (sunArcLine) scene.remove(sunArcLine);
+      const points = [];
+      for (let h = 6.5; h <= 17.5; h += 0.25) {
+        points.push(computeSunVector(h, APP_STATE.season, 15.5));
+      }
+      const curve = new THREE.CatmullRomCurve3(points);
+      const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(50));
+      const mat = new THREE.LineDashedMaterial({
+        color: 0xf59e0b,
+        dashSize: 0.5,
+        gapSize: 0.3,
+        linewidth: 2,
+      });
+      sunArcLine = new THREE.Line(geo, mat);
+      sunArcLine.computeLineDistances();
+      scene.add(sunArcLine);
+    }
+
+    // =========================================================================
+    // 5. PROCEDURAL 3D HOUSE & ROOF BUILDER
+    // =========================================================================
+    function buildHouseStructure(type) {
+      if (houseGroup) scene.remove(houseGroup);
+      houseGroup = new THREE.Group();
+      roofMeshes = [];
+
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
+      const windowMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.2, metalness: 0.4 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0x8d7b68, roughness: 0.82, metalness: 0.05 });
+
+      const houseW = 8.4;
+      const houseD = 6.8;
+      const wallH = 3.2;
+
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(houseW + 0.3, 0.25, houseD + 0.3), trimMat);
+      plinth.position.y = 0.125;
+      plinth.castShadow = true;
+      plinth.receiveShadow = true;
+      houseGroup.add(plinth);
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(houseW, wallH, houseD), wallMat);
+      body.position.y = 0.25 + wallH / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      houseGroup.add(body);
+
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.9, 0.12), trimMat);
+      door.position.set(0, 1.2, houseD / 2 + 0.04);
+      houseGroup.add(door);
+
+      const winPositions = [
+        { x: -2.4, y: 1.85, z: houseD / 2 + 0.04, ry: 0 },
+        { x: 2.4, y: 1.85, z: houseD / 2 + 0.04, ry: 0 },
+        { x: -2.2, y: 1.85, z: -houseD / 2 - 0.04, ry: 0 },
+        { x: 2.2, y: 1.85, z: -houseD / 2 - 0.04, ry: 0 },
+        { x: -houseW / 2 - 0.04, y: 1.85, z: -1.4, ry: Math.PI / 2 },
+        { x: -houseW / 2 - 0.04, y: 1.85, z: 1.4, ry: Math.PI / 2 },
+        { x: houseW / 2 + 0.04, y: 1.85, z: -1.4, ry: Math.PI / 2 },
+        { x: houseW / 2 + 0.04, y: 1.85, z: 1.4, ry: Math.PI / 2 },
+      ];
+
+      winPositions.forEach((wp) => {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.15, 0.1), trimMat);
+        frame.position.set(wp.x, wp.y, wp.z);
+        frame.rotation.y = wp.ry;
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.98, 0.12), windowMat);
+        glass.position.set(wp.x, wp.y, wp.z);
+        glass.rotation.y = wp.ry;
+        houseGroup.add(frame, glass);
+      });
+
+      const roofBaseY = 0.25 + wallH;
+
+      if (type === 'hip') {
+        const eaveW = houseW + 0.7;
+        const eaveD = houseD + 0.7;
+        const ridgeLen = 2.6;
+        const roofH = 2.1;
+        const hw = eaveW / 2;
+        const hd = eaveD / 2;
+        const hr = ridgeLen / 2;
+
+        const faces = [
+          { name: 'South Roof Slope', verts: [-hw, 0, hd, hw, 0, hd, hr, roofH, 0, -hr, roofH, 0], tiltDeg: 28, azimuthDeg: 180 },
+          { name: 'North Roof Slope', verts: [hw, 0, -hd, -hw, 0, -hd, -hr, roofH, 0, hr, roofH, 0], tiltDeg: 28, azimuthDeg: 0 },
+          { name: 'East Roof Slope', verts: [hw, 0, hd, hw, 0, -hd, hr, roofH, 0, hr, roofH, 0], tiltDeg: 32, azimuthDeg: 90 },
+          { name: 'West Roof Slope', verts: [-hw, 0, -hd, -hw, 0, hd, -hr, roofH, 0, -hr, roofH, 0], tiltDeg: 32, azimuthDeg: 270 },
+        ];
+
+        faces.forEach((f) => {
+          const geo = new THREE.BufferGeometry();
+          const v = f.verts;
+          const positions = new Float32Array([
+            v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8],
+            v[0], v[1], v[2], v[6], v[7], v[8], v[9], v[10], v[11],
+          ]);
+          geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          geo.computeVertexNormals();
+
+          const mesh = new THREE.Mesh(geo, roofMat);
+          mesh.position.y = roofBaseY;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.userData = { isRoofSurface: true, slopeName: f.name, tiltDeg: f.tiltDeg, azimuthDeg: f.azimuthDeg };
+          houseGroup.add(mesh);
+          roofMeshes.push(mesh);
+        });
+      } else if (type === 'gable') {
+        const eaveW = houseW + 0.7;
+        const eaveD = houseD + 0.7;
+        const roofH = 2.2;
+        const hw = eaveW / 2;
+        const hd = eaveD / 2;
+
+        const faces = [
+          { name: 'South Gable Slope', verts: [-hw, 0, hd, hw, 0, hd, hw, roofH, 0, -hw, roofH, 0], tiltDeg: 29, azimuthDeg: 180 },
+          { name: 'North Gable Slope', verts: [hw, 0, -hd, -hw, 0, -hd, -hw, roofH, 0, hw, roofH, 0], tiltDeg: 29, azimuthDeg: 0 },
+        ];
+
+        faces.forEach((f) => {
+          const geo = new THREE.BufferGeometry();
+          const v = f.verts;
+          const positions = new Float32Array([
+            v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8],
+            v[0], v[1], v[2], v[6], v[7], v[8], v[9], v[10], v[11],
+          ]);
+          geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          geo.computeVertexNormals();
+
+          const mesh = new THREE.Mesh(geo, roofMat);
+          mesh.position.y = roofBaseY;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.userData = { isRoofSurface: true, slopeName: f.name, tiltDeg: f.tiltDeg, azimuthDeg: f.azimuthDeg };
+          houseGroup.add(mesh);
+          roofMeshes.push(mesh);
+        });
+
+        [-hw + 0.35, hw - 0.35].forEach((gx) => {
+          const gShape = new THREE.Shape();
+          gShape.moveTo(-hd + 0.35, 0);
+          gShape.lineTo(hd - 0.35, 0);
+          gShape.lineTo(0, roofH);
+          gShape.closePath();
+          const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: 0.2, bevelEnabled: false });
+          const gMesh = new THREE.Mesh(gGeo, wallMat);
+          gMesh.rotation.y = Math.PI / 2;
+          gMesh.position.set(gx - 0.1, roofBaseY, 0);
+          gMesh.castShadow = true;
+          houseGroup.add(gMesh);
+        });
+      } else if (type === 'flat') {
+        const slabW = houseW + 0.4;
+        const slabD = houseD + 0.4;
+        const slab = new THREE.Mesh(
+          new THREE.BoxGeometry(slabW, 0.25, slabD),
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 })
+        );
+        slab.position.y = roofBaseY + 0.125;
+        slab.castShadow = true;
+        slab.receiveShadow = true;
+        slab.userData = { isRoofSurface: true, slopeName: 'Flat RCC Terrace', tiltDeg: 15, azimuthDeg: 180 };
+        houseGroup.add(slab);
+        roofMeshes.push(slab);
+
+        const pH = 0.45;
+        const pThick = 0.22;
+        const pMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+        const frontP = new THREE.Mesh(new THREE.BoxGeometry(slabW, pH, pThick), pMat);
+        frontP.position.set(0, roofBaseY + 0.25 + pH / 2, slabD / 2 - pThick / 2);
+        const backP = frontP.clone();
+        backP.position.z = -slabD / 2 + pThick / 2;
+        const leftP = new THREE.Mesh(new THREE.BoxGeometry(pThick, pH, slabD), pMat);
+        leftP.position.set(-slabW / 2 + pThick / 2, roofBaseY + 0.25 + pH / 2, 0);
+        const rightP = leftP.clone();
+        rightP.position.x = slabW / 2 - pThick / 2;
+        [frontP, backP, leftP, rightP].forEach((p) => {
+          p.castShadow = true;
+          p.receiveShadow = true;
+          houseGroup.add(p);
+        });
+      }
+
+      scene.add(houseGroup);
+    }
+
+    // =========================================================================
+    // 6. SOLAR PANEL, OBSTRUCTION & BOS 3D CREATION
+    // =========================================================================
+    function createSolarPanelMesh(specKey) {
+      const spec = MODULE_CATALOG[specKey] || MODULE_CATALOG.mono550;
+      const group = new THREE.Group();
+      const w = 0.85;
+      const d = 1.45;
+      const h = 0.05;
+
+      const frameMat = new THREE.MeshStandardMaterial({
+        color: specKey === 'allblack450' ? 0x0f172a : 0xdbeafe,
+        metalness: 0.6,
+        roughness: 0.3,
+      });
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), frameMat);
+      frame.castShadow = true;
+      frame.receiveShadow = true;
+      group.add(frame);
+
+      const cellMat = new THREE.MeshStandardMaterial({
+        color: spec.color,
+        roughness: 0.25,
+        metalness: 0.35,
+      });
+      const cells = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, h + 0.012, d - 0.06), cellMat);
+      group.add(cells);
+
+      const gridTex = new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.45 });
+      const lineGeo = new THREE.BufferGeometry();
+      const lineVerts = [];
+      for (let i = -1; i <= 1; i++) {
+        const lx = i * (w * 0.24);
+        lineVerts.push(lx, h / 2 + 0.01, -d / 2 + 0.05, lx, h / 2 + 0.01, d / 2 - 0.05);
+      }
+      for (let j = -2; j <= 2; j++) {
+        const lz = j * (d * 0.18);
+        lineVerts.push(-w / 2 + 0.05, h / 2 + 0.01, lz, w / 2 - 0.05, h / 2 + 0.01, lz);
+      }
+      lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineVerts, 3));
+      group.add(new THREE.LineSegments(lineGeo, gridTex));
+
+      group.userData = {
+        type: 'panel',
+        specKey: specKey,
+        cellMesh: cells,
+        baseColor: spec.color,
+        sunAccessPct: 98,
+      };
+      return group;
+    }
+
+    function createObstructionMesh(subtype) {
+      const group = new THREE.Group();
+      if (subtype === 'tank') {
+        const cyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.55, 0.55, 1.25, 20),
+          new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 })
+        );
+        cyl.position.y = 0.625;
+        cyl.castShadow = true;
+        cyl.receiveShadow = true;
+        const lid = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.32, 0.35, 0.12, 16),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a })
+        );
+        lid.position.y = 1.28;
+        group.add(cyl, lid);
+      } else if (subtype === 'parapet') {
+        const wall = new THREE.Mesh(
+          new THREE.BoxGeometry(2.2, 0.75, 0.22),
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 })
+        );
+        wall.position.y = 0.375;
+        wall.castShadow = true;
+        wall.receiveShadow = true;
+        group.add(wall);
+      } else if (subtype === 'chimney') {
+        const stack = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 1.15, 0.55),
+          new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.8 })
+        );
+        stack.position.y = 0.575;
+        stack.castShadow = true;
+        const cap = new THREE.Mesh(
+          new THREE.BoxGeometry(0.7, 0.1, 0.7),
+          new THREE.MeshStandardMaterial({ color: 0x334155 })
+        );
+        cap.position.y = 1.18;
+        group.add(stack, cap);
+      } else if (subtype === 'tree') {
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.22, 0.32, 2.4, 12),
+          new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 })
+        );
+        trunk.position.y = 1.2;
+        trunk.castShadow = true;
+        const foliage = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(1.75, 1),
+          new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 })
+        );
+        foliage.position.y = 3.3;
+        foliage.castShadow = true;
+        foliage.receiveShadow = true;
+        group.add(trunk, foliage);
+      }
+      group.userData = { type: 'obstruction', subtype };
+      return group;
+    }
+
+    function createBOSMesh(subtype) {
+      const group = new THREE.Group();
+      if (subtype === 'inverter') {
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 0.75, 0.25),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
+        );
+        box.position.y = 0.375;
+        box.castShadow = true;
+        const accent = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, 0.18, 0.27),
+          new THREE.MeshStandardMaterial({ color: 0x138808 })
+        );
+        accent.position.y = 0.55;
+        group.add(box, accent);
+      } else {
+        const bat = new THREE.Mesh(
+          new THREE.BoxGeometry(0.65, 0.95, 0.35),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+        );
+        bat.position.y = 0.475;
+        bat.castShadow = true;
+        const led = new THREE.Mesh(
+          new THREE.BoxGeometry(0.4, 0.06, 0.37),
+          new THREE.MeshBasicMaterial({ color: 0x88d418 })
+        );
+        led.position.y = 0.78;
+        group.add(bat, led);
+      }
+      group.userData = { type: 'bos', subtype };
+      return group;
+    }
+
+    function placeObjectAtIntersection(hit, tool) {
+      const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+      const pos = hit.point.clone();
+
+      let mesh;
+      if (tool.category === 'panel') {
+        mesh = createSolarPanelMesh(tool.subtype);
+        const up = new THREE.Vector3(0, 1, 0);
+        const quat = new THREE.Quaternion().setFromUnitVectors(up, normal);
+        mesh.quaternion.copy(quat);
+
+        if (APP_STATE.roofType === 'flat') {
+          mesh.rotateX(THREE.MathUtils.degToRad(15));
+          pos.y += 0.18;
+        } else {
+          pos.addScaledVector(normal, 0.06);
+        }
+
+        scene.add(mesh);
+        mesh.position.copy(pos);
+        APP_STATE.panels.push(mesh);
+        APP_STATE.historyStack.push(mesh);
+      } else if (tool.category === 'obstruction') {
+        mesh = createObstructionMesh(tool.subtype);
+        if (tool.subtype === 'tree') pos.y = 0;
+        mesh.position.copy(pos);
+        scene.add(mesh);
+        APP_STATE.obstructions.push(mesh);
+        APP_STATE.historyStack.push(mesh);
+      } else if (tool.category === 'bos') {
+        mesh = createBOSMesh(tool.subtype);
+        mesh.position.copy(pos);
+        scene.add(mesh);
+        APP_STATE.bosItems.push(mesh);
+        APP_STATE.historyStack.push(mesh);
+      }
+
+      recalculateSunAccessAndStats();
+    }
+
+    // =========================================================================
+    // 7. AUTO-PLACE PANELS
+    // =========================================================================
+    function autoPlacePanels(silent = false) {
+      clearPanels(true);
+      const roofBaseY = 3.45;
+
+      if (APP_STATE.roofType === 'hip') {
+        const sNormal = new THREE.Vector3(0, 3.75, 2.1).normalize();
+        const sQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), sNormal);
+        const rowsS = [
+          { z: 2.65, y: 4.02, cols: [-2.4, -1.45, -0.5, 0.45, 1.4, 2.35] },
+          { z: 1.35, y: 4.76, cols: [-1.45, -0.5, 0.45, 1.4] },
+        ];
+        rowsS.forEach((r) => {
+          r.cols.forEach((x) => {
+            const p = createSolarPanelMesh(APP_STATE.selectedModuleSpec);
+            p.quaternion.copy(sQuat);
+            p.position.set(x, r.y, r.z);
+            scene.add(p);
+            APP_STATE.panels.push(p);
+            APP_STATE.historyStack.push(p);
+          });
+        });
+
+        const eNormal = new THREE.Vector3(2.1, 3.25, 0).normalize();
+        const eQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), eNormal);
+        const eastCoords = [
+          { x: 3.45, y: 4.18, z: -1.35 },
+          { x: 3.45, y: 4.18, z: 0.0 },
+          { x: 3.45, y: 4.18, z: 1.35 },
+          { x: 2.45, y: 4.82, z: -0.7 },
+          { x: 2.45, y: 4.82, z: 0.7 },
+        ];
+        eastCoords.forEach((c) => {
+          const p = createSolarPanelMesh(APP_STATE.selectedModuleSpec);
+          p.quaternion.copy(eQuat);
+          p.rotateY(Math.PI / 2);
+          p.position.set(c.x, c.y, c.z);
+          scene.add(p);
+          APP_STATE.panels.push(p);
+          APP_STATE.historyStack.push(p);
+        });
+      } else if (APP_STATE.roofType === 'gable') {
+        const sNormal = new THREE.Vector3(0, 3.75, 2.2).normalize();
+        const sQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), sNormal);
+        const rows = [
+          { z: 2.55, y: 4.12 },
+          { z: 1.25, y: 4.88 },
+        ];
+        const cols = [-3.1, -2.15, -1.2, -0.25, 0.7, 1.65, 2.6, 3.5];
+        rows.forEach((r) => {
+          cols.forEach((x) => {
+            const p = createSolarPanelMesh(APP_STATE.selectedModuleSpec);
+            p.quaternion.copy(sQuat);
+            p.position.set(x, r.y, r.z);
+            scene.add(p);
+            APP_STATE.panels.push(p);
+            APP_STATE.historyStack.push(p);
+          });
+        });
+      } else {
+        const rows = [-1.8, 0.0, 1.8];
+        const cols = [-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0];
+        rows.forEach((z) => {
+          cols.forEach((x) => {
+            const p = createSolarPanelMesh(APP_STATE.selectedModuleSpec);
+            p.rotateX(THREE.MathUtils.degToRad(16));
+            p.position.set(x, roofBaseY + 0.44, z);
+            scene.add(p);
+            APP_STATE.panels.push(p);
+            APP_STATE.historyStack.push(p);
+          });
+        });
+      }
+
+      recalculateSunAccessAndStats();
+      if (!silent) showToast(`Auto-placed ${APP_STATE.panels.length} optimal solar modules!`);
+    }
+
+    function clearPanels(silent = false) {
+      APP_STATE.panels.forEach((p) => scene.remove(p));
+      APP_STATE.panels = [];
+      recalculateSunAccessAndStats();
+      if (!silent) showToast('Cleared all solar panels from roof');
+    }
+
+    function undoLastItem() {
+      const last = APP_STATE.historyStack.pop();
+      if (!last) {
+        showToast('Nothing to undo');
+        return;
+      }
+      scene.remove(last);
+      APP_STATE.panels = APP_STATE.panels.filter((p) => p !== last);
+      APP_STATE.obstructions = APP_STATE.obstructions.filter((o) => o !== last);
+      APP_STATE.bosItems = APP_STATE.bosItems.filter((b) => b !== last);
+      recalculateSunAccessAndStats();
+      showToast('Removed last placed component');
+    }
+
+    // =========================================================================
+    // 8. LATITUDE-CALIBRATED SUN PATH & "SUN ACCESS" HEATMAP ENGINE
+    // =========================================================================
+    function computeSunVector(hour, season, dist = 22) {
+      const t = (hour - 12.0) / 5.5;
+      const azimuthAngle = t * (Math.PI * 0.46);
+      const latFactor = Math.min(0.45, Math.abs(APP_STATE.gps.lat) / 90);
+      const baseElev = season === 'summer' ? 1.32 : season === 'equinox' ? 1.08 : 0.85;
+      const maxElev = Math.max(0.45, baseElev - latFactor * 0.45);
+      const elevation = Math.max(0.18, maxElev * Math.cos(t * 1.25));
+
+      const hemisphereSign = APP_STATE.gps.lat >= 0 ? 1 : -1;
+      const x = -Math.sin(azimuthAngle) * Math.cos(elevation) * dist;
+      const y = Math.sin(elevation) * dist;
+      const z = hemisphereSign * Math.cos(azimuthAngle) * Math.cos(elevation) * dist * 0.65;
+      return new THREE.Vector3(x, y, z);
+    }
+
+    function updateSunPosition() {
+      const slider = document.getElementById('time-slider');
+      const seasonSel = document.getElementById('season-select');
+      APP_STATE.sunHour = parseFloat(slider.value);
+      APP_STATE.season = seasonSel.value;
+
+      const hrs = Math.floor(APP_STATE.sunHour);
+      const mins = Math.round((APP_STATE.sunHour - hrs) * 60);
+      const ampm = hrs >= 12 ? 'PM' : 'AM';
+      const dispHr = hrs > 12 ? hrs - 12 : hrs;
+      const dispMin = mins === 0 ? '00' : mins < 10 ? '0' + mins : mins;
+      const seasonNames = { summer: 'May (Summer)', equinox: 'Mar/Sep (Equinox)', winter: 'Dec (Winter)' };
+      document.getElementById('sun-time-label').textContent = `${dispHr}:${dispMin} ${ampm} • ${seasonNames[APP_STATE.season]}`;
+
+      const sunPos = computeSunVector(APP_STATE.sunHour, APP_STATE.season, 24);
+      sunLight.position.copy(sunPos);
+
+      const orbPos = computeSunVector(APP_STATE.sunHour, APP_STATE.season, 15.5);
+      sunSphere.position.copy(orbPos);
+
+      const noonFactor = 1 - Math.min(1, Math.abs(APP_STATE.sunHour - 12) / 5.5);
+      sunLight.intensity = 0.78 + noonFactor * 0.55;
+      sunLight.color.setHSL(0.11, 0.85, 0.65 + noonFactor * 0.3);
+
+      recalculateSunAccessAndStats();
+    }
+
+    function recalculateSunAccessAndStats() {
+      let totalSunPct = 0;
+      let totalWatts = 0;
+      let totalAreaSqFt = 0;
+
+      const sunDir = sunLight.position.clone().normalize();
+      const shadeRay = new THREE.Raycaster();
+
+      APP_STATE.panels.forEach((panel) => {
+        const spec = MODULE_CATALOG[panel.userData.specKey] || MODULE_CATALOG.mono550;
+        totalWatts += spec.watts;
+        totalAreaSqFt += spec.areaSqFt;
+
+        const panelNormal = new THREE.Vector3(0, 1, 0).applyQuaternion(panel.quaternion).normalize();
+        const incidence = Math.max(0.25, panelNormal.dot(sunDir));
+
+        const origin = panel.position.clone().addScaledVector(panelNormal, 0.12);
+        shadeRay.set(origin, sunDir);
+        const blockers = [...APP_STATE.obstructions, ...roofMeshes];
+        const hits = shadeRay.intersectObjects(blockers, true);
+
+        let sunAccess = Math.round(78 + incidence * 22);
+        if (hits.length > 0 && hits[0].distance < 15) {
+          sunAccess = Math.max(48, sunAccess - 36);
+        }
+        panel.userData.sunAccessPct = Math.min(100, sunAccess);
+        totalSunPct += panel.userData.sunAccessPct;
+
+        const cellMesh = panel.userData.cellMesh;
+        if (APP_STATE.mode === 'sun') {
+          if (sunAccess >= 95) cellMesh.material.color.setHex(0x10b981);
+          else if (sunAccess >= 75) cellMesh.material.color.setHex(0xfacc15);
+          else cellMesh.material.color.setHex(0xef4444);
+        } else {
+          cellMesh.material.color.setHex(panel.userData.baseColor);
+        }
+      });
+
+      const count = APP_STATE.panels.length;
+      const avgSun = count > 0 ? (totalSunPct / count).toFixed(1) : '100.0';
+      const kw = (totalWatts / 1000).toFixed(2);
+      const annualKwh = Math.round((totalWatts / 1000) * 1590 * (parseFloat(avgSun) / 100));
+
+      document.getElementById('stat-kw').textContent = `${kw} kWp`;
+      document.getElementById('stat-panels').textContent = `${count} Panel${count === 1 ? '' : 's'}`;
+      document.getElementById('stat-area').textContent = `${Math.round(totalAreaSqFt)} sq.ft`;
+      document.getElementById('stat-kwh').textContent = `${annualKwh.toLocaleString()} kWh/yr`;
+
+      const badge = document.getElementById('avg-sun-badge');
+      badge.textContent = `${avgSun}% Sun Access`;
+      if (parseFloat(avgSun) >= 92) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-[#138808]';
+      } else if (parseFloat(avgSun) >= 78) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700';
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700';
+      }
+    }
+
+    // =========================================================================
+    // 9. POINTER (MOUSE + TOUCH) ORBIT, PINCH ZOOM & PLACEMENT
+    // =========================================================================
+    function setupPointerInteractions(container) {
+      container.addEventListener('mousedown', (e) => {
+        camOrbit.isDragging = true;
+        camOrbit.prevX = e.clientX;
+        camOrbit.prevY = e.clientY;
+        camOrbit.movedDistance = 0;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!camOrbit.isDragging) return;
+        const dx = e.clientX - camOrbit.prevX;
+        const dy = e.clientY - camOrbit.prevY;
+        camOrbit.movedDistance += Math.hypot(dx, dy);
+        camOrbit.theta -= dx * 0.0075;
+        camOrbit.phi = Math.max(0.2, Math.min(Math.PI / 2 - 0.06, camOrbit.phi - dy * 0.0075));
+        camOrbit.prevX = e.clientX;
+        camOrbit.prevY = e.clientY;
+        updateCameraTransform();
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (camOrbit.isDragging && camOrbit.movedDistance < 6) {
+          handleCanvasTap(e.clientX, e.clientY);
+        }
+        camOrbit.isDragging = false;
+      });
+
+      container.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          camOrbit.radius = Math.max(10, Math.min(48, camOrbit.radius + e.deltaY * 0.015));
+          updateCameraTransform();
+        },
+        { passive: false }
+      );
+
+      container.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length === 1) {
+            camOrbit.isDragging = true;
+            camOrbit.prevX = e.touches[0].clientX;
+            camOrbit.prevY = e.touches[0].clientY;
+            camOrbit.movedDistance = 0;
+          } else if (e.touches.length === 2) {
+            camOrbit.isDragging = false;
+            camOrbit.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        },
+        { passive: false }
+      );
+
+      container.addEventListener(
+        'touchmove',
+        (e) => {
+          e.preventDefault();
+          if (e.touches.length === 1 && camOrbit.isDragging) {
+            const dx = e.touches[0].clientX - camOrbit.prevX;
+            const dy = e.touches[0].clientY - camOrbit.prevY;
+            camOrbit.movedDistance += Math.hypot(dx, dy);
+            camOrbit.theta -= dx * 0.0085;
+            camOrbit.phi = Math.max(0.2, Math.min(Math.PI / 2 - 0.06, camOrbit.phi - dy * 0.0085));
+            camOrbit.prevX = e.touches[0].clientX;
+            camOrbit.prevY = e.touches[0].clientY;
+            updateCameraTransform();
+          } else if (e.touches.length === 2) {
+            const newDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const delta = camOrbit.pinchDist - newDist;
+            camOrbit.radius = Math.max(10, Math.min(48, camOrbit.radius + delta * 0.04));
+            camOrbit.pinchDist = newDist;
+            updateCameraTransform();
+          }
+        },
+        { passive: false }
+      );
+
+      container.addEventListener('touchend', (e) => {
+        if (camOrbit.isDragging && camOrbit.movedDistance < 10 && e.changedTouches.length === 1) {
+          handleCanvasTap(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }
+        camOrbit.isDragging = false;
+      });
+    }
+
+    function handleCanvasTap(clientX, clientY) {
+      if (!APP_STATE.placementTool) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+
+      const targets = APP_STATE.placementTool.subtype === 'tree' ? [groundMesh] : [...roofMeshes, groundMesh];
+      const intersects = raycaster.intersectObjects(targets, false);
+
+      if (intersects.length > 0) {
+        const hit = intersects[0];
+        if (APP_STATE.placementTool.category === 'panel' && !hit.object.userData.isRoofSurface) {
+          showToast('Tap directly on a roof slope to place solar panels');
+          return;
+        }
+        placeObjectAtIntersection(hit, APP_STATE.placementTool);
+      }
+    }
+
+    // =========================================================================
+    // 10. UI CONTROLS, MODES & DIP URJA PROPOSAL GENERATOR
+    // =========================================================================
+    function setAppMode(mode) {
+      APP_STATE.mode = mode;
+      const btnDesign = document.getElementById('btn-mode-design');
+      const btnSun = document.getElementById('btn-mode-sun');
+
+      if (mode === 'design') {
+        btnDesign.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-[#138808] text-white shadow-xs cursor-pointer';
+        btnSun.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        btnSun.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-amber-500 text-white shadow-xs cursor-pointer';
+        btnDesign.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+        showToast('Sun Access Heatmap Active: Green = Optimal, Red = Shaded');
+      }
+      recalculateSunAccessAndStats();
+    }
+
+    function selectRoofType(type) {
+      APP_STATE.roofType = type;
+      document.querySelectorAll('.roof-type-btn').forEach((btn) => {
+        btn.className = 'roof-type-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-slate-50/60 hover:border-green-400 text-center transition cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`roof-btn-${type}`);
+      if (activeBtn) {
+        activeBtn.className = 'roof-type-btn flex flex-col items-center p-2 rounded-xl border-2 border-[#138808] bg-green-50/70 text-center transition cursor-pointer';
+      }
+
+      const specs = {
+        hip: { pitch: '28° Hip Pitch', total: '1,420 sq.ft (132 m²)', usable: '985 sq.ft (91.5 m²)' },
+        gable: { pitch: '29° Gable Pitch', total: '1,360 sq.ft (126 m²)', usable: '1,040 sq.ft (96.6 m²)' },
+        flat: { pitch: '15° Tilted Rack', total: '1,280 sq.ft (119 m²)', usable: '1,110 sq.ft (103 m²)' },
+      }[type];
+      document.getElementById('meas-pitch').textContent = specs.pitch;
+      document.getElementById('meas-total-area').textContent = specs.total;
+      document.getElementById('meas-usable-area').textContent = specs.usable;
+      document.getElementById('compass-readout').textContent = `180° S • ${specs.pitch.split(' ')[0]} Tilt`;
+
+      buildHouseStructure(type);
+      autoPlacePanels(true);
+      showToast(`Switched to ${type.toUpperCase()} roof structure`);
+    }
+
+    function activatePlacementTool(category, subtype) {
+      APP_STATE.placementTool = { category, subtype };
+      if (category === 'panel') APP_STATE.selectedModuleSpec = subtype;
+
+      const labelMap = {
+        mono550: 'Monocrystalline 550W',
+        bifacial600: 'Bifacial N-Type 600W',
+        allblack450: 'All-Black 450W',
+        tank: 'Overhead Water Tank',
+        parapet: 'Parapet Wall',
+        chimney: 'Roof Chimney/Vent',
+        tree: 'Shade Tree (Yard)',
+        inverter: 'String Inverter',
+        battery: 'LFP Battery Bank',
+      };
+
+      const banner = document.getElementById('placement-banner');
+      document.getElementById('placement-banner-text').textContent = `Tap on ${
+        subtype === 'tree' ? 'yard' : 'roof'
+      } to place ${labelMap[subtype]}`;
+      banner.classList.remove('hidden');
+      document.getElementById('canvas-wrapper').classList.add('place-mode');
+      toggleLeftSidebar(false);
+    }
+
+    function cancelPlacementTool() {
+      APP_STATE.placementTool = null;
+      document.getElementById('placement-banner').classList.add('hidden');
+      document.getElementById('canvas-wrapper').classList.remove('place-mode');
+    }
+
+    function setCameraPreset(preset) {
+      if (preset === 'top') {
+        camOrbit.theta = 0;
+        camOrbit.phi = 0.21;
+        camOrbit.radius = 26;
+      } else {
+        camOrbit.theta = 0.68;
+        camOrbit.phi = 0.92;
+        camOrbit.radius = 24;
+      }
+      updateCameraTransform();
+    }
+
+    function toggleMeasurements(force) {
+      APP_STATE.showMeasurements = typeof force === 'boolean' ? force : !APP_STATE.showMeasurements;
+      const overlay = document.getElementById('measurement-overlay');
+      const btn = document.getElementById('btn-measure-toggle');
+      if (APP_STATE.showMeasurements) {
+        overlay.classList.remove('hidden');
+        btn.classList.add('bg-green-50', 'text-[#138808]');
+      } else {
+        overlay.classList.add('hidden');
+        btn.classList.remove('bg-green-50', 'text-[#138808]');
+      }
+    }
+
+    function setDeviceView(view) {
+      const stage = document.getElementById('device-stage');
+      const btnTab = document.getElementById('btn-view-tablet');
+      const btnMob = document.getElementById('btn-view-mobile');
+
+      if (view === 'mobile') {
+        stage.classList.add('mobile-preview');
+        btnMob.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#138808] shadow-2xs transition cursor-pointer';
+        btnTab.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+        showToast('Previewing Smartphone Field Interface');
+      } else {
+        stage.classList.remove('mobile-preview');
+        btnTab.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#138808] shadow-2xs transition cursor-pointer';
+        btnMob.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+      }
+      setTimeout(onWindowResize, 360);
+    }
+
+    function toggleLeftSidebar(open) {
+      const sb = document.getElementById('left-sidebar');
+      if (open) sb.classList.remove('-translate-x-full');
+      else sb.classList.add('-translate-x-full');
+    }
+
+    function openProposalModal() {
+      const count = Math.max(1, APP_STATE.panels.length);
+      const spec = MODULE_CATALOG[APP_STATE.selectedModuleSpec] || MODULE_CATALOG.mono550;
+      const kw = (count * spec.watts) / 1000;
+      const inverterKw = Math.ceil(kw);
+      const panelCost = count * spec.priceINR;
+      const inverterCost = inverterKw * 6800;
+      const bosCost = Math.round(kw * 11500);
+      const installCost = Math.round(kw * 8200);
+      const totalPrice = panelCost + inverterCost + bosCost + installCost;
+      const annualSavings = Math.round(kw * 1590 * 8.5);
+      const paybackYears = (totalPrice / Math.max(1, annualSavings)).toFixed(1);
+      const lifetimeSavingsLakhs = ((annualSavings * 25) / 100000).toFixed(1);
+
+      document.getElementById('prop-site-subtitle').textContent = `GPS Site: ${APP_STATE.gps.placeName} (${APP_STATE.gps.lat.toFixed(
+        4
+      )}, ${APP_STATE.gps.lng.toFixed(4)})`;
+      document.getElementById('prop-kw').textContent = `${kw.toFixed(2)} kWp`;
+      document.getElementById('prop-module-model').textContent = `${count} × ${spec.name}`;
+      document.getElementById('prop-sun-score').textContent = document.getElementById('avg-sun-badge').textContent.replace(' Sun Access', '');
+      document.getElementById('prop-price').textContent = `₹${totalPrice.toLocaleString('en-IN')}`;
+      document.getElementById('prop-payback').textContent = `${paybackYears} Years`;
+      document.getElementById('prop-savings').textContent = `₹${lifetimeSavingsLakhs} Lakhs Savings`;
+
+      const tbody = document.getElementById('bom-table-body');
+      tbody.innerHTML = `
+        <tr>
+          <td class="py-2.5 px-4 font-bold text-slate-800">Solar PV Modules</td>
+          <td class="py-2.5 px-4">${spec.name} (ALMM Approved, 25-Yr Warranty)</td>
+          <td class="py-2.5 px-4 text-center font-bold">${count} Nos</td>
+          <td class="py-2.5 px-4 text-right font-semibold">₹${panelCost.toLocaleString('en-IN')}</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-4 font-bold text-slate-800">Grid-Tie String Inverter</td>
+          <td class="py-2.5 px-4">${inverterKw} kW 3-Phase Smart WiFi Inverter (IP65)</td>
+          <td class="py-2.5 px-4 text-center font-bold">1 No</td>
+          <td class="py-2.5 px-4 text-right font-semibold">₹${inverterCost.toLocaleString('en-IN')}</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-4 font-bold text-slate-800">Hot-Dip Galv. Structure</td>
+          <td class="py-2.5 px-4">80-Micron HDG ${APP_STATE.roofType.toUpperCase()} Roof Mounting Kit</td>
+          <td class="py-2.5 px-4 text-center font-bold">${kw.toFixed(1)} kW Set</td>
+          <td class="py-2.5 px-4 text-right font-semibold">₹${bosCost.toLocaleString('en-IN')}</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-4 font-bold text-slate-800">ACDB / DCDB, Cables & Earthing</td>
+          <td class="py-2.5 px-4">4 sq.mm UV DC Cable, 3 Copper Earthing Pits & LA</td>
+          <td class="py-2.5 px-4 text-center font-bold">1 Lot</td>
+          <td class="py-2.5 px-4 text-right font-semibold">₹${installCost.toLocaleString('en-IN')}</td>
+        </tr>
+      `;
+
+      document.getElementById('proposal-modal').classList.remove('hidden');
+    }
+
+    function closeProposalModal() {
+      document.getElementById('proposal-modal').classList.add('hidden');
+    }
+
+    function copyProposalSummary() {
+      const kw = document.getElementById('prop-kw').textContent;
+      const price = document.getElementById('prop-price').textContent;
+      const sun = document.getElementById('prop-sun-score').textContent;
+      const text = `DIP URJA POWER SOLUTIONS — 3D Solar Proposal:\n• Site: ${APP_STATE.gps.placeName} (${APP_STATE.gps.lat.toFixed(
+        4
+      )}, ${APP_STATE.gps.lng.toFixed(4)})\n• System Capacity: ${kw}\n• 3D Sun Access Score: ${sun}\n• Turnkey Quote: ${price}`;
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('DIP URJA WhatsApp quote copied to clipboard!');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0');
+      }, 3000);
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('canvas-wrapper');
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      initThreeEngine();
+      animate();
+    };
+  </script>
+</body>
+</html>
