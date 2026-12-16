@@ -3,75 +3,2159 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="referrer" content="no-referrer" />
-  <title>DIP URJA - 5m Live Satellite Solar Shadow &amp; Sun Orbit</title>
+  <title>3D Design Canvas | Solar Ladder Mobile 3D Solar Design App</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome for crisp engineering/solar icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-  <!-- Leaflet CSS for Live Satellite & Street Map -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slBlue: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#1D63DC',
+              600: '#1259C3',
+              700: '#0E469C',
+              900: '#0A2E66',
+            },
+          },
+        },
+      },
+    };
+  </script>
 
   <style>
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Roboto, Arial, Helvetica, sans-serif;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #EEF2F6;
+      color: #0F172A;
     }
 
-    body {
-      background: #060b19;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
     }
 
-    /* HEADER */
-    .header {
-      background: linear-gradient(135deg, #020617 0%, #0b2545 60%, #1e3a8a 100%);
-      padding: 9px 12px;
-      border-bottom: 2.5px solid #f59e0b;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    /* Custom Range Slider matching the Sun Analysis bar in the reference image */
+    input[type='range'].sun-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #CBD5E1 0%, #3B82F6 50%, #F59E0B 100%);
+      outline: none;
+    }
+    input[type='range'].sun-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #1259C3;
+      box-shadow: 0 2px 6px rgba(18, 89, 195, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type='range'].sun-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
     }
 
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
+    /* Canvas container cursor */
+    #canvas-wrapper {
+      touch-action: none;
+      cursor: grab;
+    }
+    #canvas-wrapper:active {
+      cursor: grabbing;
+    }
+    #canvas-wrapper.place-mode {
+      cursor: crosshair;
     }
 
-    .badge {
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      padding: 2px 7px;
-      border-radius: 12px;
-      font-size: 9px;
-      font-weight: 800;
+    /* Floating glass cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
     }
 
-    .brand-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+    /* Mobile frame transition */
+    #device-stage {
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #device-stage.mobile-preview {
+      max-width: 410px;
+      height: calc(100vh - 76px);
+      margin: 8px auto;
+      border-radius: 36px;
+      border: 10px solid #1E293B;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none bg-[#EEF2F6]">
+
+  <!-- ================= TOP APP BAR (Matches Tablet Top Header in Reference Image) ================= -->
+  <header class="h-14 bg-white border-b border-slate-200 px-3 sm:px-5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-xs">
+    <!-- Left: Solar Ladder Brand + Canvas Title -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1259C3] to-[#1D63DC] flex items-center justify-center text-white shadow-sm shrink-0">
+        <!-- Solar Ladder stylized icon -->
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="6" r="3" fill="#FACC15" stroke="#FACC15"/>
+          <path d="M7 21L10 11M17 21L14 11M8.5 16H15.5M9.5 13H14.5" stroke="white"/>
+        </svg>
+      </div>
+      <div class="flex flex-col min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 truncate">3D Design Canvas</span>
+          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#1259C3] border border-blue-200">
+            SOLAR LADDER
+          </span>
+        </div>
+        <span class="text-[11px] text-slate-500 hidden sm:block truncate">Mobile EPC Site Survey & Sun Access Engine</span>
+      </div>
+    </div>
+
+    <!-- Center: GPS Property Locator Search Bar -->
+    <div class="hidden lg:flex items-center bg-slate-100 hover:bg-slate-200/70 transition rounded-xl px-3 py-1.5 border border-slate-200 w-80 xl:w-96">
+      <i class="fa-solid fa-location-dot text-[#1259C3] text-xs mr-2"></i>
+      <input
+        id="location-input"
+        type="text"
+        value="Adgaon, Nashik, MH (20.0315° N, 73.8482° E)"
+        class="bg-transparent text-xs font-medium text-slate-700 w-full focus:outline-none"
+        placeholder="Search client roof GPS or address..."
+      />
+      <button
+        onclick="locateGPS()"
+        title="Sync GPS Coordinates"
+        class="ml-1.5 px-2 py-1 rounded-lg bg-white text-[#1259C3] hover:bg-blue-50 text-[11px] font-semibold shadow-2xs border border-slate-200 shrink-0 cursor-pointer"
+      >
+        GPS
+      </button>
+    </div>
+
+    <!-- Center-Right: Mode Toggles (3D Design / Sun Access / Proposal) -->
+    <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+      <button
+        id="btn-mode-design"
+        onclick="setAppMode('design')"
+        class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-[#1259C3] text-white shadow-xs cursor-pointer"
+      >
+        <i class="fa-solid fa-cube text-[11px]"></i>
+        <span>3D Design</span>
+      </button>
+      <button
+        id="btn-mode-sun"
+        onclick="setAppMode('sun')"
+        class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer"
+      >
+        <i class="fa-solid fa-sun text-amber-500 text-[11px]"></i>
+        <span>Sun Access</span>
+      </button>
+      <button
+        id="btn-mode-proposal"
+        onclick="openProposalModal()"
+        class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer"
+      >
+        <i class="fa-solid fa-file-invoice-dollar text-emerald-600 text-[11px]"></i>
+        <span class="hidden sm:inline">Proposal & BOM</span>
+        <span class="sm:hidden">Quote</span>
+      </button>
+    </div>
+
+    <!-- Right: Tablet / Mobile Preview Switch + Workflow Guide -->
+    <div class="flex items-center gap-1.5">
+      <div class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" title="Switch Field Device Preview">
+        <button
+          id="btn-view-tablet"
+          onclick="setDeviceView('tablet')"
+          class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#1259C3] shadow-2xs transition cursor-pointer"
+        >
+          <i class="fa-solid fa-tablet-screen-button mr-1"></i>Tablet
+        </button>
+        <button
+          id="btn-view-mobile"
+          onclick="setDeviceView('mobile')"
+          class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-mobile-screen-button mr-1"></i>Mobile
+        </button>
+      </div>
+
+      <button
+        onclick="toggleGuideModal(true)"
+        title="5-Step Mobile Solar Workflow"
+        class="w-9 h-9 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1259C3] border border-blue-200 flex items-center justify-center transition cursor-pointer"
+      >
+        <i class="fa-solid fa-circle-info text-sm"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN WORKSPACE STAGE ================= -->
+  <div id="device-stage" class="flex-1 flex overflow-hidden relative w-full">
+
+    <!-- LEFT SIDEBAR: COMPONENT LIST (Matches Left Drawer in Reference Image) -->
+    <aside
+      id="left-sidebar"
+      class="w-64 sm:w-72 bg-white border-r border-slate-200 flex flex-col z-20 shrink-0 transition-transform duration-300 absolute md:relative inset-y-0 left-0 -translate-x-full md:translate-x-0 shadow-xl md:shadow-none"
+    >
+      <!-- Sidebar Header -->
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-layer-group text-[#1259C3] text-sm"></i>
+          <h2 class="font-bold text-xs uppercase tracking-wider text-slate-700">Component List</h2>
+        </div>
+        <button onclick="toggleLeftSidebar(false)" class="md:hidden text-slate-400 hover:text-slate-700 p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Drag/Click Helper Banner -->
+      <div class="mx-3 mt-3 px-3 py-2 rounded-xl bg-blue-50/80 border border-blue-100 text-[11px] text-slate-600 flex items-center gap-2">
+        <i class="fa-solid fa-hand-pointer text-[#1259C3] shrink-0"></i>
+        <span>Select a component below, then <b>tap or drag</b> onto the 3D roof to place.</span>
+      </div>
+
+      <!-- Scrollable Component Categories -->
+      <div class="flex-1 overflow-y-auto p-3 space-y-4">
+
+        <!-- 1. Roof Structures -->
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">1. Roof Structures</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              onclick="selectRoofType('hip')"
+              id="roof-btn-hip"
+              class="roof-type-btn flex flex-col items-center p-2 rounded-xl border-2 border-[#1259C3] bg-blue-50/60 text-center transition cursor-pointer"
+            >
+              <!-- Hip Roof SVG -->
+              <svg class="w-8 h-8 mb-1" viewBox="0 0 40 40">
+                <polygon points="20,7 36,19 4,19" fill="#64748B"/>
+                <polygon points="20,7 36,19 28,19" fill="#475569"/>
+                <rect x="7" y="19" width="26" height="14" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+              </svg>
+              <span class="text-[10px] font-semibold text-slate-800 leading-tight">Hip Roof</span>
+            </button>
+
+            <button
+              onclick="selectRoofType('gable')"
+              id="roof-btn-gable"
+              class="roof-type-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-slate-50/60 hover:border-blue-300 text-center transition cursor-pointer"
+            >
+              <!-- Gable Roof SVG -->
+              <svg class="w-8 h-8 mb-1" viewBox="0 0 40 40">
+                <polygon points="20,8 35,20 5,20" fill="#78716C"/>
+                <rect x="7" y="20" width="26" height="13" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+              </svg>
+              <span class="text-[10px] font-semibold text-slate-700 leading-tight">Gable Roof</span>
+            </button>
+
+            <button
+              onclick="selectRoofType('flat')"
+              id="roof-btn-flat"
+              class="roof-type-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-slate-50/60 hover:border-blue-300 text-center transition cursor-pointer"
+            >
+              <!-- Flat Commercial Roof SVG -->
+              <svg class="w-8 h-8 mb-1" viewBox="0 0 40 40">
+                <rect x="5" y="13" width="30" height="4" rx="1" fill="#475569"/>
+                <rect x="7" y="17" width="26" height="16" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+              </svg>
+              <span class="text-[10px] font-semibold text-slate-700 leading-tight">Flat RCC</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Solar Modules (Module Options) -->
+        <div>
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Solar Modules</span>
+            <span class="text-[10px] font-semibold text-[#1259C3]">Click to Place</span>
+          </div>
+          <div class="space-y-2">
+            <button
+              onclick="activatePlacementTool('panel', 'mono550')"
+              id="tool-panel-mono550"
+              class="place-tool-btn w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-[#1259C3] bg-white hover:bg-blue-50/40 transition text-left cursor-pointer"
+            >
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] p-1 grid grid-cols-2 gap-0.5 shrink-0 shadow-xs">
+                <div class="bg-blue-300/30 rounded-[1px]"></div>
+                <div class="bg-blue-300/30 rounded-[1px]"></div>
+                <div class="bg-blue-300/30 rounded-[1px]"></div>
+                <div class="bg-blue-300/30 rounded-[1px]"></div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-slate-800 truncate">Monocrystalline 550W</div>
+                <div class="text-[10px] text-slate-500">21.3% Eff • 2.28m × 1.13m</div>
+              </div>
+              <i class="fa-solid fa-plus text-xs text-slate-400"></i>
+            </button>
+
+            <button
+              onclick="activatePlacementTool('panel', 'bifacial600')"
+              id="tool-panel-bifacial600"
+              class="place-tool-btn w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-[#1259C3] bg-white hover:bg-blue-50/40 transition text-left cursor-pointer"
+            >
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[#0F4C81] to-[#0284C7] p-1 grid grid-cols-2 gap-0.5 shrink-0 shadow-xs border border-sky-300">
+                <div class="bg-sky-200/40 rounded-[1px]"></div>
+                <div class="bg-sky-200/40 rounded-[1px]"></div>
+                <div class="bg-sky-200/40 rounded-[1px]"></div>
+                <div class="bg-sky-200/40 rounded-[1px]"></div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-slate-800 truncate">Bifacial N-Type 600W</div>
+                <div class="text-[10px] text-slate-500">22.6% Eff • Dual-Glass</div>
+              </div>
+              <i class="fa-solid fa-plus text-xs text-slate-400"></i>
+            </button>
+
+            <button
+              onclick="activatePlacementTool('panel', 'allblack450')"
+              id="tool-panel-allblack450"
+              class="place-tool-btn w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-[#1259C3] bg-white hover:bg-blue-50/40 transition text-left cursor-pointer"
+            >
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-slate-900 to-slate-700 p-1 grid grid-cols-2 gap-0.5 shrink-0 shadow-xs">
+                <div class="bg-slate-500/30 rounded-[1px]"></div>
+                <div class="bg-slate-500/30 rounded-[1px]"></div>
+                <div class="bg-slate-500/30 rounded-[1px]"></div>
+                <div class="bg-slate-500/30 rounded-[1px]"></div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-slate-800 truncate">All-Black Architectural 450W</div>
+                <div class="text-[10px] text-slate-500">20.8% Eff • Sleek Residential</div>
+              </div>
+              <i class="fa-solid fa-plus text-xs text-slate-400"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Roof Obstructions (Water Tanks, Parapets, Chimney, Tree) -->
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">3. Obstructions & Shading</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              onclick="activatePlacementTool('obstruction', 'tank')"
+              id="tool-obs-tank"
+              class="place-tool-btn flex flex-col items-center p-2.5 rounded-xl border border-slate-200 hover:border-amber-500 bg-slate-50/60 hover:bg-amber-50/50 transition cursor-pointer"
+            >
+              <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center mb-1">
+                <i class="fa-solid fa-database text-sm"></i>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-700">Water Tank</span>
+            </button>
+
+            <button
+              onclick="activatePlacementTool('obstruction', 'parapet')"
+              id="tool-obs-parapet"
+              class="place-tool-btn flex flex-col items-center p-2.5 rounded-xl border border-slate-200 hover:border-amber-500 bg-slate-50/60 hover:bg-amber-50/50 transition cursor-pointer"
+            >
+              <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center mb-1">
+                <i class="fa-solid fa-border-top-left text-sm"></i>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-700">Parapet Wall</span>
+            </button>
+
+            <button
+              onclick="activatePlacementTool('obstruction', 'chimney')"
+              id="tool-obs-chimney"
+              class="place-tool-btn flex flex-col items-center p-2.5 rounded-xl border border-slate-200 hover:border-amber-500 bg-slate-50/60 hover:bg-amber-50/50 transition cursor-pointer"
+            >
+              <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center mb-1">
+                <i class="fa-solid fa-industry text-sm"></i>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-700">Chimney/Vent</span>
+            </button>
+
+            <button
+              onclick="activatePlacementTool('obstruction', 'tree')"
+              id="tool-obs-tree"
+              class="place-tool-btn flex flex-col items-center p-2.5 rounded-xl border border-slate-200 hover:border-amber-500 bg-slate-50/60 hover:bg-amber-50/50 transition cursor-pointer"
+            >
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center mb-1">
+                <i class="fa-solid fa-tree text-sm"></i>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-700">Nearby Tree</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Balance of System (BOS) -->
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">4. Balance of System</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              onclick="activatePlacementTool('bos', 'inverter')"
+              id="tool-bos-inverter"
+              class="place-tool-btn flex flex-col items-center p-2.5 rounded-xl border border-slate-200 hover:border-[#1259C3] bg-slate-50/60 hover:bg-blue-50/50 transition cursor-pointer"
+            >
+              <div class="w-8 h-8 rounded-lg bg-blue-100 text-[#1259C3] flex items-center justify-center mb-1">
+                <i class="fa-solid fa-bolt text-sm"></i>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-700">String Inverter</span>
+            </button>
+
+            <button
+              onclick="activatePlacementTool('bos', 'battery')"
+              id="tool-bos-battery"
+              class="place-tool-btn flex flex-col items-center p-2.5 rounded-xl border border-slate-200 hover:border-[#1259C3] bg-slate-50/60 hover:bg-blue-50/50 transition cursor-pointer"
+            >
+              <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center mb-1">
+                <i class="fa-solid fa-car-battery text-sm"></i>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-700">LFP Battery</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Quick Action -->
+      <div class="p-3 border-t border-slate-200 bg-slate-50">
+        <button
+          onclick="autoPlacePanels()"
+          class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1259C3] to-[#1D63DC] hover:from-[#0E469C] hover:to-[#1259C3] text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Auto-Place Optimal Panels</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER INTERACTIVE 3D CANVAS AREA -->
+    <main class="flex-1 relative flex flex-col overflow-hidden bg-[#ECEFF3]">
+      <!-- Three.js WebGL Mount -->
+      <div id="canvas-wrapper" class="w-full h-full relative"></div>
+
+      <!-- Top-Left Floating Badges (Matching "Sun Path & Shadow Analysis" label in image) -->
+      <div class="absolute top-3 left-3 right-3 sm:right-auto flex flex-wrap items-center gap-2 pointer-events-none z-10">
+        <!-- Mobile Sidebar Trigger -->
+        <button
+          onclick="toggleLeftSidebar(true)"
+          class="md:hidden pointer-events-auto px-3 py-2 rounded-xl glass-card text-xs font-bold text-slate-800 flex items-center gap-1.5 cursor-pointer"
+        >
+          <i class="fa-solid fa-bars text-[#1259C3]"></i>
+          <span>Components</span>
+        </button>
+
+        <!-- Active Placement Indicator Pill -->
+        <div
+          id="placement-banner"
+          class="hidden pointer-events-auto px-3 py-1.5 rounded-xl bg-[#1259C3] text-white text-xs font-semibold shadow-lg flex items-center gap-2"
+        >
+          <span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
+          <span id="placement-banner-text">Click on roof to place Monocrystalline 550W</span>
+          <button onclick="cancelPlacementTool()" class="ml-1 px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/30 text-[10px]">
+            Done
+          </button>
+        </div>
+
+        <!-- Sun Access Heatmap Legend (Visible in Sun Access mode or always compact) -->
+        <div id="heatmap-legend" class="glass-card px-3 py-1.5 rounded-xl flex items-center gap-2.5 text-[11px] pointer-events-auto">
+          <span class="font-bold text-slate-700 flex items-center gap-1">
+            <i class="fa-solid fa-sun text-amber-500"></i> Sun Access:
+          </span>
+          <div class="flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-slate-600 font-medium">95–100%</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="text-slate-600 font-medium">75–94%</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span class="text-slate-600 font-medium">&lt;75%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Measurement Tools Overlay Badge (Matches "Measurement Tools" & "Surface Area Calculation" in image) -->
+      <div
+        id="measurement-overlay"
+        class="hidden glass-card px-3.5 py-2.5 rounded-2xl absolute top-16 left-3 z-10 text-xs space-y-1 border-l-4 border-l-[#1259C3]"
+      >
+        <div class="font-bold text-slate-800 flex items-center justify-between gap-4">
+          <span><i class="fa-solid fa-ruler-combined text-[#1259C3] mr-1.5"></i>Roof Surface Measurement</span>
+          <button onclick="toggleMeasurements(false)" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] pt-1">
+          <div class="text-slate-500">Total Roof Area:</div>
+          <div class="font-bold text-slate-800 text-right" id="meas-total-area">1,420 sq.ft (132 m²)</div>
+          <div class="text-slate-500">Usable Solar Area:</div>
+          <div class="font-bold text-emerald-600 text-right" id="meas-usable-area">985 sq.ft (91.5 m²)</div>
+          <div class="text-slate-500">Roof Pitch / Tilt:</div>
+          <div class="font-bold text-slate-800 text-right" id="meas-pitch">22° Pitch</div>
+          <div class="text-slate-500">South Azimuth:</div>
+          <div class="font-bold text-slate-800 text-right">180° Due South</div>
+        </div>
+      </div>
+
+      <!-- RIGHT FLOATING ANALYTICS & TOOL WIDGETS (Mirroring floating tools in uploaded graphic) -->
+      <div class="hidden sm:flex flex-col gap-2.5 absolute top-3 right-3 w-64 z-10 pointer-events-auto">
+
+        <!-- Widget 1: Shadow Analysis Slider (Sun Icon + Slider from Reference Image) -->
+        <div class="glass-card p-3 rounded-2xl">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center shadow-2xs">
+                <i class="fa-solid fa-sun text-sm"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-800 leading-none">Shadow Analysis</div>
+                <div class="text-[10px] text-slate-500 mt-0.5" id="sun-time-label">11:30 AM • May (Summer)</div>
+              </div>
+            </div>
+            <select
+              id="season-select"
+              onchange="updateSunPosition()"
+              class="text-[10px] font-semibold bg-slate-100 border border-slate-200 rounded-lg px-1.5 py-1 text-slate-700 focus:outline-none cursor-pointer"
+            >
+              <option value="summer">May</option>
+              <option value="equinox">Mar/Sep</option>
+              <option value="winter">Dec</option>
+            </select>
+          </div>
+          <input
+            id="time-slider"
+            type="range"
+            min="6.5"
+            max="17.5"
+            step="0.25"
+            value="11.5"
+            oninput="updateSunPosition()"
+            class="sun-slider mt-1"
+          />
+          <div class="flex justify-between text-[9px] font-semibold text-slate-400 mt-1">
+            <span>06:30 AM</span>
+            <span>12:00 PM</span>
+            <span>05:30 PM</span>
+          </div>
+        </div>
+
+        <!-- Widget 2: Orientation Compass & Surface Area Calculation -->
+        <div class="glass-card p-3 rounded-2xl flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <!-- Compass Rose SVG -->
+            <div class="w-11 h-11 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center relative shrink-0 shadow-inner">
+              <span class="absolute top-0.5 text-[8px] font-extrabold text-rose-600">N</span>
+              <span class="absolute bottom-0.5 text-[8px] font-bold text-slate-500">S</span>
+              <span class="absolute left-1 text-[8px] font-bold text-slate-400">W</span>
+              <span class="absolute right-1 text-[8px] font-bold text-slate-400">E</span>
+              <svg id="compass-needle" class="w-6 h-6 transition-transform duration-300" viewBox="0 0 24 24">
+                <polygon points="12,2 15,12 12,10 9,12" fill="#EF4444"/>
+                <polygon points="12,22 15,12 12,14 9,12" fill="#1259C3"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Orientation</div>
+              <div class="text-xs font-extrabold text-slate-800" id="compass-readout">180° S • 22° Tilt</div>
+              <div class="text-[10px] text-emerald-600 font-semibold">Optimal Yield Angle</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Widget 3: Live System Sizing & Surface Area Card -->
+        <div class="glass-card p-3.5 rounded-2xl space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">System & Area Summary</span>
+            <span id="avg-sun-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
+              97.4% Sun Access
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+              <div class="text-[10px] text-slate-500">DC Capacity</div>
+              <div class="text-sm font-extrabold text-[#1259C3]" id="stat-kw">8.80 kWp</div>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+              <div class="text-[10px] text-slate-500">Active Modules</div>
+              <div class="text-sm font-extrabold text-slate-800" id="stat-panels">16 Panels</div>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+              <div class="text-[10px] text-slate-500">Array Area</div>
+              <div class="text-xs font-bold text-slate-800" id="stat-area">443 sq.ft</div>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+              <div class="text-[10px] text-slate-500">Est. Generation</div>
+              <div class="text-xs font-bold text-emerald-600" id="stat-kwh">13,640 kWh/yr</div>
+            </div>
+          </div>
+
+          <button
+            onclick="openProposalModal()"
+            class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <i class="fa-solid fa-file-signature"></i>
+            <span>Generate 8-Page Proposal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BOTTOM FLOATING ACTION BAR (Camera Presets, Measure, Undo, Clear, Auto-Place) -->
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 glass-card px-2.5 py-1.5 rounded-2xl max-w-[95vw] overflow-x-auto">
+        <button
+          onclick="setCameraPreset('isometric')"
+          class="px-2.5 py-1.5 rounded-xl hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+          title="3D Isometric View"
+        >
+          <i class="fa-solid fa-cubes text-[#1259C3]"></i>
+          <span>3D View</span>
+        </button>
+
+        <button
+          onclick="setCameraPreset('top')"
+          class="px-2.5 py-1.5 rounded-xl hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+          title="Top-Down Roof Plan"
+        >
+          <i class="fa-solid fa-compass-drafting text-[#1259C3]"></i>
+          <span>Top Plan</span>
+        </button>
+
+        <div class="w-px h-5 bg-slate-200 mx-0.5 shrink-0"></div>
+
+        <button
+          id="btn-measure-toggle"
+          onclick="toggleMeasurements()"
+          class="px-2.5 py-1.5 rounded-xl hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-ruler-combined text-amber-600"></i>
+          <span>Measure</span>
+        </button>
+
+        <button
+          onclick="undoLastItem()"
+          class="px-2.5 py-1.5 rounded-xl hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+          title="Remove Last Added Item"
+        >
+          <i class="fa-solid fa-rotate-left text-slate-500"></i>
+          <span class="hidden sm:inline">Undo</span>
+        </button>
+
+        <button
+          onclick="clearPanels()"
+          class="px-2.5 py-1.5 rounded-xl hover:bg-rose-50 text-xs font-semibold text-rose-600 flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+          title="Clear All Modules"
+        >
+          <i class="fa-solid fa-trash-can"></i>
+          <span class="hidden sm:inline">Clear</span>
+        </button>
+
+        <div class="w-px h-5 bg-slate-200 mx-0.5 shrink-0"></div>
+
+        <button
+          onclick="autoPlacePanels()"
+          class="px-3 py-1.5 rounded-xl bg-[#1259C3] hover:bg-[#0E469C] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-xs transition cursor-pointer"
+        >
+          <i class="fa-solid fa-solar-panel"></i>
+          <span>Auto-Fill Roof</span>
+        </button>
+      </div>
+
+      <!-- Mobile-only bottom-left Sun Slider quick pill -->
+      <div class="sm:hidden absolute top-14 right-3 glass-card px-2.5 py-1.5 rounded-xl z-10 flex items-center gap-2 w-44">
+        <i class="fa-solid fa-sun text-amber-500 text-xs"></i>
+        <input
+          type="range"
+          min="6.5"
+          max="17.5"
+          step="0.5"
+          value="11.5"
+          oninput="document.getElementById('time-slider').value=this.value; updateSunPosition();"
+          class="sun-slider"
+        />
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div
+    id="toast-box"
+    class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300"
+  >
+    <div class="bg-slate-900/95 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-xl flex items-center gap-2">
+      <i class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toast-message">Action completed</span>
+    </div>
+  </div>
+
+  <!-- ================= 8-PAGE SOLAR PROPOSAL & BOM MODAL ================= -->
+  <div
+    id="proposal-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+  >
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-gradient-to-r from-[#0A2E66] via-[#1259C3] to-[#1D63DC] text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+            <i class="fa-solid fa-file-contract text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-extrabold text-base sm:text-lg">Solar Ladder 8-Page EPC Proposal & BOM</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-900">READY TO SIGN</span>
+            </div>
+            <p class="text-xs text-blue-100" id="prop-site-subtitle">Site: Adgaon, Nashik, MH • Auto-synced from 3D Design</p>
+          </div>
+        </div>
+        <button onclick="closeProposalModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 bg-slate-50">
+        <!-- Top KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-[11px] font-semibold text-slate-500">System Size (DC)</div>
+            <div class="text-xl font-extrabold text-[#1259C3] mt-1" id="prop-kw">8.80 kWp</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="prop-module-model">16 × 550W Mono PERC</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-[11px] font-semibold text-slate-500">Sun Access Score</div>
+            <div class="text-xl font-extrabold text-emerald-600 mt-1" id="prop-sun-score">97.4%</div>
+            <div class="text-[11px] text-emerald-700 mt-0.5">3D Shading Verified</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-[11px] font-semibold text-slate-500">Est. Turnkey Price</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-1" id="prop-price">₹5,10,400</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Incl. GST & Net Metering</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-[11px] font-semibold text-slate-500">Payback & 25-Yr Savings</div>
+            <div class="text-xl font-extrabold text-amber-600 mt-1" id="prop-payback">3.2 Years</div>
+            <div class="text-[11px] text-slate-600 mt-0.5" id="prop-savings">₹31.8 Lakhs Savings</div>
+          </div>
+        </div>
+
+        <!-- Auto-Generated Bill of Materials (BOM) Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-700">
+              <i class="fa-solid fa-list-check text-[#1259C3] mr-1.5"></i>Auto-Calculated Bill of Materials (BOM)
+            </h4>
+            <span class="text-[11px] font-semibold text-slate-500">Synced with Live Inventory</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 bg-slate-50/40">
+                  <th class="py-2.5 px-4 font-semibold">Component Category</th>
+                  <th class="py-2.5 px-4 font-semibold">Specification / Make</th>
+                  <th class="py-2.5 px-4 font-semibold text-center">Qty</th>
+                  <th class="py-2.5 px-4 font-semibold text-right">Est. Cost</th>
+                </tr>
+              </thead>
+              <tbody id="bom-table-body" class="divide-y divide-slate-100 text-slate-700">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 8-Page Proposal Structure Preview -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs font-bold text-slate-800 mb-3">Included in Customer 8-Page PDF Deck:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-100 font-medium text-slate-700">
+              <span class="font-bold text-[#1259C3]">P1.</span> Cover & Site Snapshot
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-100 font-medium text-slate-700">
+              <span class="font-bold text-[#1259C3]">P2.</span> 3D Roof & Sun Access Map
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-100 font-medium text-slate-700">
+              <span class="font-bold text-[#1259C3]">P3.</span> Monthly Generation Graph
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-100 font-medium text-slate-700">
+              <span class="font-bold text-[#1259C3]">P4.</span> Complete BOM & Warranties
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-100 font-medium text-slate-700">
+              <span class="font-bold text-[#1259C3]">P5.</span> Cashflow & IRR Analysis
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-100 font-medium text-slate-700">
+              <span class="font-bold text-[#1259C3]">P6.</span> PM Surya Ghar Subsidy Info
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-100 font-medium text-slate-700">
+              <span class="font-bold text-[#1259C3]">P7.</span> EPC Execution Timeline
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-100 font-medium text-slate-700">
+              <span class="font-bold text-[#1259C3]">P8.</span> Digital Sign-off & Terms
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button
+          onclick="copyProposalSummary()"
+          class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-2 cursor-pointer"
+        >
+          <i class="fa-regular fa-copy"></i>
+          <span>Copy WhatsApp Quote</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button
+            onclick="closeProposalModal()"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+          >
+            Back to 3D Canvas
+          </button>
+          <button
+            onclick="closeProposalModal(); showToast('8-Page Customer Proposal sent to Solar CRM!');"
+            class="px-5 py-2.5 rounded-xl bg-[#1259C3] hover:bg-[#0E469C] text-white text-xs font-bold shadow-md flex items-center gap-2 cursor-pointer"
+          >
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Sync to CRM & Close Deal</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 5-STEP MOBILE WORKFLOW GUIDE MODAL ================= -->
+  <div
+    id="guide-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#1259C3]">Solar Ladder Field Guide</span>
+          <h3 class="text-lg font-extrabold text-slate-900">How to Close Deals on the Roof in 5 Steps</h3>
+        </div>
+        <button onclick="toggleGuideModal(false)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#1259C3] text-white font-bold flex items-center justify-center shrink-0">1</span>
+          <div>
+            <div class="font-bold text-slate-800">Locate the Property</div>
+            <div class="text-slate-600 mt-0.5">Use the top GPS-integrated bar to lock onto your client's roof coordinates on-site.</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#1259C3] text-white font-bold flex items-center justify-center shrink-0">2</span>
+          <div>
+            <div class="font-bold text-slate-800">Select Roof & Place Obstructions</div>
+            <div class="text-slate-600 mt-0.5">Pick Hip, Gable, or Flat RCC roof and drop water tanks, parapet walls, or trees from the Component List.</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#1259C3] text-white font-bold flex items-center justify-center shrink-0">3</span>
+          <div>
+            <div class="font-bold text-slate-800">Auto-Place Panels</div>
+            <div class="text-slate-600 mt-0.5">Tap <b>Auto-Fill Roof</b> or click/tap individual roof slopes to place 550W/600W solar modules.</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#1259C3] text-white font-bold flex items-center justify-center shrink-0">4</span>
+          <div>
+            <div class="font-bold text-slate-800">Analyze "Sun Access" Shading</div>
+            <div class="text-slate-600 mt-0.5">Switch to <b>Sun Access</b> mode and drag the Shadow Analysis time slider to inspect module-level irradiance (Green to Red).</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#1259C3] text-white font-bold flex items-center justify-center shrink-0">5</span>
+          <div>
+            <div class="font-bold text-slate-800">Generate 8-Page Quote</div>
+            <div class="text-slate-600 mt-0.5">Tap <b>Proposal & BOM</b> to calculate live materials, ROI, and close the customer before leaving the roof.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="toggleGuideModal(false)" class="px-5 py-2.5 rounded-xl bg-[#1259C3] text-white text-xs font-bold cursor-pointer">
+          Start Designing
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= THREE.JS 3D SOLAR ENGINE & APPLICATION LOGIC ================= -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL APPLICATION STATE
+    // =========================================================================
+    const APP_STATE = {
+      mode: 'design', // 'design' | 'sun'
+      roofType: 'hip', // 'hip' | 'gable' | 'flat'
+      selectedModuleSpec: 'mono550',
+      placementTool: null, // { category: 'panel'|'obstruction'|'bos', subtype: string }
+      showMeasurements: false,
+      panels: [], // Array of placed solar panel meshes + metadata
+      obstructions: [], // Array of placed obstruction meshes
+      bosItems: [], // Array of placed inverter/battery meshes
+      historyStack: [], // Stack for Undo functionality
+      sunHour: 11.5,
+      season: 'summer',
+    };
+
+    const MODULE_CATALOG = {
+      mono550: { name: 'Monocrystalline 550W', watts: 550, areaSqFt: 27.7, priceINR: 16500, color: 0x1e40af },
+      bifacial600: { name: 'Bifacial N-Type 600W', watts: 600, areaSqFt: 29.1, priceINR: 19200, color: 0x0369a1 },
+      allblack450: { name: 'All-Black 450W', watts: 450, areaSqFt: 23.2, priceINR: 15800, color: 0x1e293b },
+    };
+
+    // =========================================================================
+    // 2. THREE.JS SCENE, CAMERA, RENDERER & LIGHTING SETUP
+    // =========================================================================
+    let scene, camera, renderer, sunLight, hemiLight, sunSphere, sunArcLine;
+    let houseGroup, roofMeshes = [], groundMesh;
+    let raycaster = new THREE.Raycaster();
+    let pointer = new THREE.Vector2();
+
+    // Custom Smooth Orbit + Pinch-to-Zoom Camera Controller
+    const camOrbit = {
+      theta: 0.68, // Azimuth angle around house (matches reference image angle)
+      phi: 0.92,   // Polar angle from Y-axis
+      radius: 23,
+      target: new THREE.Vector3(0, 2.2, 0),
+      isDragging: false,
+      prevX: 0,
+      prevY: 0,
+      pinchDist: 0,
+      movedDistance: 0,
+    };
+
+    function initThreeEngine() {
+      const container = document.getElementById('canvas-wrapper');
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      // Scene with clean bright studio/architectural sky matching the uploaded graphic
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xeef2f6);
+      scene.fog = new THREE.Fog(0xeef2f6, 48, 95);
+
+      // Perspective Camera
+      camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 200);
+      updateCameraTransform();
+
+      // WebGL Renderer with soft real-time shadows
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      container.appendChild(renderer.domElement);
+
+      // Lighting: Hemisphere + Directional Sun Light with high-res shadow map
+      hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.72);
+      hemiLight.position.set(0, 30, 0);
+      scene.add(hemiLight);
+
+      sunLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 2;
+      sunLight.shadow.camera.far = 65;
+      const d = 16;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.bias = -0.0005;
+      scene.add(sunLight);
+
+      // Visible Sun Orb & Sun Path Arc (matching the yellow sun-path arc on the tablet in the image)
+      const sunGeo = new THREE.SphereGeometry(0.65, 24, 24);
+      const sunMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      sunSphere = new THREE.Mesh(sunGeo, sunMat);
+      scene.add(sunSphere);
+
+      buildSunPathArc();
+      buildYardAndGrid();
+      buildHouseStructure(APP_STATE.roofType);
+      updateSunPosition();
+
+      // Pre-populate realistic solar panel arrays matching the uploaded reference image
+      autoPlacePanels(true);
+
+      // Event Listeners for Resize, Mouse, and Touch
+      window.addEventListener('resize', onWindowResize);
+      setupPointerInteractions(container);
     }
 
-    .header h1 {
-      font-size: 16px;
-      font-weight: 900;
-      color: #fde047;
+    function updateCameraTransform() {
+      const sinPhi = Math.sin(camOrbit.phi);
+      const cosPhi = Math.cos(camOrbit.phi);
+      const sinTheta = Math.sin(camOrbit.theta);
+      const cosTheta = Math.cos(camOrbit.theta);
+
+      camera.position.x = camOrbit.target.x + camOrbit.radius * sinPhi * sinTheta;
+      camera.position.y = camOrbit.target.y + camOrbit.radius * cosPhi;
+      camera.position.z = camOrbit.target.z + camOrbit.radius * sinPhi * cosTheta;
+      camera.lookAt(camOrbit.target);
+
+      // Update UI Compass Needle based on camera azimuth
+      const deg = Math.round(((camOrbit.theta * 180) / Math.PI) % 360);
+      const needle = document.getElementById('compass-needle');
+      if (needle) {
+        needle.style.transform = `rotate(${-deg}deg)`;
+      }
     }
 
-    .gps-btn {
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #ffffff;
-      border: 1px solid #7dd3fc;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 900;
+    function buildYardAndGrid() {
+      // Base property lot pad
+      const groundGeo = new THREE.PlaneGeometry(90, 90);
+      const groundMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        roughness: 0.92,
+        metalness: 0.02,
+      });
+      groundMesh = new THREE.Mesh(groundGeo, groundMat);
+      groundMesh.rotation.x = -Math.PI / 2;
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
+
+      // Subtle architectural survey grid
+      const gridHelper = new THREE.GridHelper(44, 44, 0xcbd5e1, 0xdbe3ec);
+      gridHelper.position.y = 0.01;
+      scene.add(gridHelper);
+
+      // Solar Access Sun-Sweep Highlight Disc around the house (matches warm beige/gold arc in image)
+      const ringGeo = new THREE.RingGeometry(7.2, 11.5, 48, 1, 0.15, Math.PI * 1.15);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xf59e0b,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+      });
+      const sunSweep = new THREE.Mesh(ringGeo, ringMat);
+      sunSweep.rotation.x = -Math.PI / 2;
+      sunSweep.position.y = 0.02;
+      scene.add(sunSweep);
     }
 
-    /*
+    function buildSunPathArc() {
+      if (sunArcLine) scene.remove(sunArcLine);
+      const points = [];
+      for (let h = 6.5; h <= 17.5; h += 0.25) {
+        points.push(computeSunVector(h, APP_STATE.season, 15.5));
+      }
+      const curve = new THREE.CatmullRomCurve3(points);
+      const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(50));
+      const mat = new THREE.LineDashedMaterial({
+        color: 0xf59e0b,
+        dashSize: 0.5,
+        gapSize: 0.3,
+        linewidth: 2,
+      });
+      sunArcLine = new THREE.Line(geo, mat);
+      sunArcLine.computeLineDistances();
+      scene.add(sunArcLine);
+    }
+
+    // =========================================================================
+    // 3. PROCEDURAL 3D HOUSE & ROOF BUILDER (Matches Uploaded Tablet Model)
+    // =========================================================================
+    function buildHouseStructure(type) {
+      if (houseGroup) {
+        scene.remove(houseGroup);
+      }
+      houseGroup = new THREE.Group();
+      roofMeshes = [];
+
+      // Main House Body (Off-white/cream stucco walls matching the reference image)
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6 });
+      const windowMat = new THREE.MeshStandardMaterial({
+        color: 0x334155,
+        roughness: 0.2,
+        metalness: 0.4,
+      });
+      const roofMat = new THREE.MeshStandardMaterial({
+        color: 0x8d7b68, // Warm taupe-brown architectural roof shingle color from image
+        roughness: 0.82,
+        metalness: 0.05,
+      });
+
+      const houseW = 8.4;
+      const houseD = 6.8;
+      const wallH = 3.2;
+
+      // Plinth / Foundation
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(houseW + 0.3, 0.25, houseD + 0.3), trimMat);
+      plinth.position.y = 0.125;
+      plinth.castShadow = true;
+      plinth.receiveShadow = true;
+      houseGroup.add(plinth);
+
+      // Main Walls
+      const body = new THREE.Mesh(new THREE.BoxGeometry(houseW, wallH, houseD), wallMat);
+      body.position.y = 0.25 + wallH / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      houseGroup.add(body);
+
+      // Front Door & Steps (matching front entrance in reference image)
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.9, 0.12), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+      door.position.set(0, 1.2, houseD / 2 + 0.04);
+      houseGroup.add(door);
+
+      const step = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.2, 0.7), trimMat);
+      step.position.set(0, 0.1, houseD / 2 + 0.35);
+      step.receiveShadow = true;
+      houseGroup.add(step);
+
+      // Crisp Architectural Windows on Front, Back, and Sides
+      const winPositions = [
+        // Front windows
+        { x: -2.4, y: 1.85, z: houseD / 2 + 0.04, ry: 0 },
+        { x: 2.4, y: 1.85, z: houseD / 2 + 0.04, ry: 0 },
+        // Back windows
+        { x: -2.2, y: 1.85, z: -houseD / 2 - 0.04, ry: 0 },
+        { x: 2.2, y: 1.85, z: -houseD / 2 - 0.04, ry: 0 },
+        // Left & Right windows
+        { x: -houseW / 2 - 0.04, y: 1.85, z: -1.4, ry: Math.PI / 2 },
+        { x: -houseW / 2 - 0.04, y: 1.85, z: 1.4, ry: Math.PI / 2 },
+        { x: houseW / 2 + 0.04, y: 1.85, z: -1.4, ry: Math.PI / 2 },
+        { x: houseW / 2 + 0.04, y: 1.85, z: 1.4, ry: Math.PI / 2 },
+      ];
+
+      winPositions.forEach((wp) => {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.15, 0.1), trimMat);
+        frame.position.set(wp.x, wp.y, wp.z);
+        frame.rotation.y = wp.ry;
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.98, 0.12), windowMat);
+        glass.position.set(wp.x, wp.y, wp.z);
+        glass.rotation.y = wp.ry;
+        houseGroup.add(frame, glass);
+      });
+
+      const roofBaseY = 0.25 + wallH;
+
+      // ROOF GEOMETRY VARIANTS
+      if (type === 'hip') {
+        // Pitched Hip Roof with 4 Sloped Faces (matching the uploaded tablet house)
+        const eaveW = houseW + 0.7;
+        const eaveD = houseD + 0.7;
+        const ridgeLen = 2.6;
+        const roofH = 2.1;
+
+        const hw = eaveW / 2;
+        const hd = eaveD / 2;
+        const hr = ridgeLen / 2;
+
+        // Build 4 individual sloped roof face meshes so raycasting gives exact face normal!
+        const faces = [
+          // South Front Slope (Primary Solar Face)
+          {
+            name: 'South Roof Slope',
+            verts: [-hw, 0, hd,  hw, 0, hd,  hr, roofH, 0,  -hr, roofH, 0],
+            tiltDeg: 28,
+            azimuthDeg: 180,
+          },
+          // North Back Slope
+          {
+            name: 'North Roof Slope',
+            verts: [hw, 0, -hd,  -hw, 0, -hd,  -hr, roofH, 0,  hr, roofH, 0],
+            tiltDeg: 28,
+            azimuthDeg: 0,
+          },
+          // East Right Hip Slope (Secondary Solar Face)
+          {
+            name: 'East Roof Slope',
+            verts: [hw, 0, hd,  hw, 0, -hd,  hr, roofH, 0,  hr, roofH, 0],
+            tiltDeg: 32,
+            azimuthDeg: 90,
+          },
+          // West Left Hip Slope
+          {
+            name: 'West Roof Slope',
+            verts: [-hw, 0, -hd,  -hw, 0, hd,  -hr, roofH, 0,  -hr, roofH, 0],
+            tiltDeg: 32,
+            azimuthDeg: 270,
+          },
+        ];
+
+        faces.forEach((f) => {
+          const geo = new THREE.BufferGeometry();
+          const v = f.verts;
+          // Two triangles per quad
+          const positions = new Float32Array([
+            v[0], v[1], v[2],
+            v[3], v[4], v[5],
+            v[6], v[7], v[8],
+            v[0], v[1], v[2],
+            v[6], v[7], v[8],
+            v[9], v[10], v[11],
+          ]);
+          geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          geo.computeVertexNormals();
+
+          const mesh = new THREE.Mesh(geo, roofMat);
+          mesh.position.y = roofBaseY;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.userData = {
+            isRoofSurface: true,
+            slopeName: f.name,
+            tiltDeg: f.tiltDeg,
+            azimuthDeg: f.azimuthDeg,
+          };
+          houseGroup.add(mesh);
+          roofMeshes.push(mesh);
+        });
+
+        // Soffit underside cap
+        const soffit = new THREE.Mesh(new THREE.BoxGeometry(eaveW, 0.12, eaveD), trimMat);
+        soffit.position.y = roofBaseY - 0.04;
+        houseGroup.add(soffit);
+      } else if (type === 'gable') {
+        // Classic Symmetric Gable Roof
+        const eaveW = houseW + 0.7;
+        const eaveD = houseD + 0.7;
+        const roofH = 2.2;
+        const hw = eaveW / 2;
+        const hd = eaveD / 2;
+
+        const faces = [
+          {
+            name: 'South Gable Slope',
+            verts: [-hw, 0, hd,  hw, 0, hd,  hw, roofH, 0,  -hw, roofH, 0],
+            tiltDeg: 29,
+            azimuthDeg: 180,
+          },
+          {
+            name: 'North Gable Slope',
+            verts: [hw, 0, -hd,  -hw, 0, -hd,  -hw, roofH, 0,  hw, roofH, 0],
+            tiltDeg: 29,
+            azimuthDeg: 0,
+          },
+        ];
+
+        faces.forEach((f) => {
+          const geo = new THREE.BufferGeometry();
+          const v = f.verts;
+          const positions = new Float32Array([
+            v[0], v[1], v[2],  v[3], v[4], v[5],  v[6], v[7], v[8],
+            v[0], v[1], v[2],  v[6], v[7], v[8],  v[9], v[10], v[11],
+          ]);
+          geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          geo.computeVertexNormals();
+
+          const mesh = new THREE.Mesh(geo, roofMat);
+          mesh.position.y = roofBaseY;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.userData = {
+            isRoofSurface: true,
+            slopeName: f.name,
+            tiltDeg: f.tiltDeg,
+            azimuthDeg: f.azimuthDeg,
+          };
+          houseGroup.add(mesh);
+          roofMeshes.push(mesh);
+        });
+
+        // Gable triangular end-walls
+        [-hw + 0.35, hw - 0.35].forEach((gx) => {
+          const gShape = new THREE.Shape();
+          gShape.moveTo(-hd + 0.35, 0);
+          gShape.lineTo(hd - 0.35, 0);
+          gShape.lineTo(0, roofH);
+          gShape.closePath();
+          const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: 0.2, bevelEnabled: false });
+          const gMesh = new THREE.Mesh(gGeo, wallMat);
+          gMesh.rotation.y = Math.PI / 2;
+          gMesh.position.set(gx - 0.1, roofBaseY, 0);
+          gMesh.castShadow = true;
+          houseGroup.add(gMesh);
+        });
+      } else if (type === 'flat') {
+        // Commercial / Residential Flat RCC Roof with low perimeter parapet
+        const slabW = houseW + 0.4;
+        const slabD = houseD + 0.4;
+        const slab = new THREE.Mesh(
+          new THREE.BoxGeometry(slabW, 0.25, slabD),
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 })
+        );
+        slab.position.y = roofBaseY + 0.125;
+        slab.castShadow = true;
+        slab.receiveShadow = true;
+        slab.userData = {
+          isRoofSurface: true,
+          slopeName: 'Flat RCC Terrace',
+          tiltDeg: 15, // Tilted RCC ballasted racking
+          azimuthDeg: 180,
+        };
+        houseGroup.add(slab);
+        roofMeshes.push(slab);
+
+        // Low RCC Parapet rim
+        const pH = 0.45;
+        const pThick = 0.22;
+        const pMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+        const frontP = new THREE.Mesh(new THREE.BoxGeometry(slabW, pH, pThick), pMat);
+        frontP.position.set(0, roofBaseY + 0.25 + pH / 2, slabD / 2 - pThick / 2);
+        const backP = frontP.clone();
+        backP.position.z = -slabD / 2 + pThick / 2;
+        const leftP = new THREE.Mesh(new THREE.BoxGeometry(pThick, pH, slabD), pMat);
+        leftP.position.set(-slabW / 2 + pThick / 2, roofBaseY + 0.25 + pH / 2, 0);
+        const rightP = leftP.clone();
+        rightP.position.x = slabW / 2 - pThick / 2;
+        [frontP, backP, leftP, rightP].forEach((p) => {
+          p.castShadow = true;
+          p.receiveShadow = true;
+          houseGroup.add(p);
+        });
+      }
+
+      scene.add(houseGroup);
+    }
+
+    // =========================================================================
+    // 4. SOLAR PANEL, OBSTRUCTION & BOS 3D CREATION
+    // =========================================================================
+    function createSolarPanelMesh(specKey) {
+      const spec = MODULE_CATALOG[specKey] || MODULE_CATALOG.mono550;
+      const group = new THREE.Group();
+
+      // Aluminum frame + photovoltaic cell surface
+      const w = 0.85;
+      const d = 1.45;
+      const h = 0.05;
+
+      // Silver/Black anodized frame
+      const frameMat = new THREE.MeshStandardMaterial({
+        color: specKey === 'allblack450' ? 0x0f172a : 0xdbeafe,
+        metalness: 0.6,
+        roughness: 0.3,
+      });
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), frameMat);
+      frame.castShadow = true;
+      frame.receiveShadow = true;
+      group.add(frame);
+
+      // Photovoltaic cell layer (color updates dynamically in Sun Access Heatmap mode)
+      const cellMat = new THREE.MeshStandardMaterial({
+        color: spec.color,
+        roughness: 0.25,
+        metalness: 0.35,
+      });
+      const cells = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, h + 0.012, d - 0.06), cellMat);
+      group.add(cells);
+
+      // Crisp busbar / cell grid lines on top of the solar panel
+      const gridTex = new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.45 });
+      const lineGeo = new THREE.BufferGeometry();
+      const lineVerts = [];
+      for (let i = -1; i <= 1; i++) {
+        const lx = i * (w * 0.24);
+        lineVerts.push(lx, h / 2 + 0.01, -d / 2 + 0.05, lx, h / 2 + 0.01, d / 2 - 0.05);
+      }
+      for (let j = -2; j <= 2; j++) {
+        const lz = j * (d * 0.18);
+        lineVerts.push(-w / 2 + 0.05, h / 2 + 0.01, lz, w / 2 - 0.05, h / 2 + 0.01, lz);
+      }
+      lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineVerts, 3));
+      const gridLines = new THREE.LineSegments(lineGeo, gridTex);
+      group.add(gridLines);
+
+      group.userData = {
+        type: 'panel',
+        specKey: specKey,
+        cellMesh: cells,
+        baseColor: spec.color,
+        sunAccessPct: 98,
+      };
+      return group;
+    }
+
+    function createObstructionMesh(subtype) {
+      const group = new THREE.Group();
+      if (subtype === 'tank') {
+        // Syntex-style cylindrical overhead water tank
+        const cyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.55, 0.55, 1.25, 20),
+          new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 })
+        );
+        cyl.position.y = 0.625;
+        cyl.castShadow = true;
+        cyl.receiveShadow = true;
+        const lid = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.32, 0.35, 0.12, 16),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a })
+        );
+        lid.position.y = 1.28;
+        group.add(cyl, lid);
+      } else if (subtype === 'parapet') {
+        const wall = new THREE.Mesh(
+          new THREE.BoxGeometry(2.2, 0.75, 0.22),
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 })
+        );
+        wall.position.y = 0.375;
+        wall.castShadow = true;
+        wall.receiveShadow = true;
+        group.add(wall);
+      } else if (subtype === 'chimney') {
+        const stack = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 1.15, 0.55),
+          new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.8 })
+        );
+        stack.position.y = 0.575;
+        stack.castShadow = true;
+        const cap = new THREE.Mesh(
+          new THREE.BoxGeometry(0.7, 0.1, 0.7),
+          new THREE.MeshStandardMaterial({ color: 0x334155 })
+        );
+        cap.position.y = 1.18;
+        group.add(stack, cap);
+      } else if (subtype === 'tree') {
+        // Yard shade tree
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.22, 0.32, 2.4, 12),
+          new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 })
+        );
+        trunk.position.y = 1.2;
+        trunk.castShadow = true;
+        const foliage = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(1.75, 1),
+          new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 })
+        );
+        foliage.position.y = 3.3;
+        foliage.castShadow = true;
+        foliage.receiveShadow = true;
+        group.add(trunk, foliage);
+      }
+      group.userData = { type: 'obstruction', subtype };
+      return group;
+    }
+
+    function createBOSMesh(subtype) {
+      const group = new THREE.Group();
+      if (subtype === 'inverter') {
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 0.75, 0.25),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
+        );
+        box.position.y = 0.375;
+        box.castShadow = true;
+        const accent = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, 0.18, 0.27),
+          new THREE.MeshStandardMaterial({ color: 0x1259c3 })
+        );
+        accent.position.y = 0.55;
+        group.add(box, accent);
+      } else {
+        const bat = new THREE.Mesh(
+          new THREE.BoxGeometry(0.65, 0.95, 0.35),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+        );
+        bat.position.y = 0.475;
+        bat.castShadow = true;
+        const led = new THREE.Mesh(
+          new THREE.BoxGeometry(0.4, 0.06, 0.37),
+          new THREE.MeshBasicMaterial({ color: 0x10b981 })
+        );
+        led.position.y = 0.78;
+        group.add(bat, led);
+      }
+      group.userData = { type: 'bos', subtype };
+      return group;
+    }
+
+    // Place any 3D object aligned cleanly onto a roof face normal or ground
+    function placeObjectAtIntersection(hit, tool) {
+      const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+      const pos = hit.point.clone();
+
+      let mesh;
+      if (tool.category === 'panel') {
+        mesh = createSolarPanelMesh(tool.subtype);
+        // Align panel up-vector with roof surface normal
+        const up = new THREE.Vector3(0, 1, 0);
+        const quat = new THREE.Quaternion().setFromUnitVectors(up, normal);
+        mesh.quaternion.copy(quat);
+
+        // If placed on flat roof, tilt at 15 degrees south for optimal irradiance
+        if (APP_STATE.roofType === 'flat') {
+          mesh.rotateX(THREE.MathUtils.degToRad(15));
+          pos.y += 0.18;
+        } else {
+          pos.addScaledVector(normal, 0.06);
+        }
+
+        scene.add(mesh);
+        mesh.position.copy(pos);
+        APP_STATE.panels.push(mesh);
+        APP_STATE.historyStack.push(mesh);
+      } else if (tool.category === 'obstruction') {
+        mesh = createObstructionMesh(tool.subtype);
+        if (tool.subtype === 'tree') {
+          // Trees go on the yard ground level
+          pos.y = 0;
+        }
+        mesh.position.copy(pos);
+        scene.add(mesh);
+        APP_STATE.obstructions.push(mesh);
+        APP_STATE.historyStack.push(mesh);
+      } else if (tool.category === 'bos') {
+        mesh = createBOSMesh(tool.subtype);
+        mesh.position.copy(pos);
+        scene.add(mesh);
+        APP_STATE.bosItems.push(mesh);
+        APP_STATE.historyStack.push(mesh);
+      }
+
+      recalculateSunAccessAndStats();
+    }
+
+    // =========================================================================
+    // 5. AUTO-PLACE PANELS (Matches the Symmetric Roof Array in the Image)
+    // =========================================================================
+    function autoPlacePanels(silent = false) {
+      clearPanels(true);
+
+      const roofBaseY = 3.45;
+      if (APP_STATE.roofType === 'hip') {
+        // Populate South Slope (2 rows x 5 columns = 10 panels)
+        const sNormal = new THREE.Vector3(0, 3.75, 2.1).normalize();
+        const sQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), sNormal);
+
+        const rowsS = [
+          { z: 2.65, y: 4.02, cols: [-2.4, -1.45, -0.5, 0.45, 1.4, 2.35] },
+          { z: 1.35, y: 4.76, cols: [-1.45, -0.5, 0.45, 1.4] },
+        ];
+        rowsS.forEach((r) => {
+          r.cols.forEach((x) => {
+            const p = createSolarPanelMesh(APP_STATE.selectedModuleSpec);
+            p.quaternion.copy(sQuat);
+            p.position.set(x, r.y, r.z);
+            scene.add(p);
+            APP_STATE.panels.push(p);
+            APP_STATE.historyStack.push(p);
+          });
+        });
+
+        // Populate East Hip Slope (6 panels matching the right roof wing in the uploaded image)
+        const eNormal = new THREE.Vector3(2.1, 3.25, 0).normalize();
+        const eQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), eNormal);
+        const eastCoords = [
+          { x: 3.45, y: 4.18, z: -1.35 },
+          { x: 3.45, y: 4.18, z: 0.0 },
+          { x: 3.45, y: 4.18, z: 1.35 },
+          { x: 2.45, y: 4.82, z: -0.7 },
+          { x: 2.45, y: 4.82, z: 0.7 },
+        ];
+        eastCoords.forEach((c) => {
+          const p = createSolarPanelMesh(APP_STATE.selectedModuleSpec);
+          p.quaternion.copy(eQuat);
+          p.rotateY(Math.PI / 2);
+          p.position.set(c.x, c.y, c.z);
+          scene.add(p);
+          APP_STATE.panels.push(p);
+          APP_STATE.historyStack.push(p);
+        });
+      } else if (APP_STATE.roofType === 'gable') {
+        const sNormal = new THREE.Vector3(0, 3.75, 2.2).normalize();
+        const sQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), sNormal);
+        const rows = [
+          { z: 2.55, y: 4.12 },
+          { z: 1.25, y: 4.88 },
+        ];
+        const cols = [-3.1, -2.15, -1.2, -0.25, 0.7, 1.65, 2.6, 3.5];
+        rows.forEach((r) => {
+          cols.forEach((x) => {
+            const p = createSolarPanelMesh(APP_STATE.selectedModuleSpec);
+            p.quaternion.copy(sQuat);
+            p.position.set(x, r.y, r.z);
+            scene.add(p);
+            APP_STATE.panels.push(p);
+            APP_STATE.historyStack.push(p);
+          });
+        });
+      } else {
+        // Flat Commercial RCC Roof (3 rows of south-tilted racks)
+        const rows = [-1.8, 0.0, 1.8];
+        const cols = [-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0];
+        rows.forEach((z) => {
+          cols.forEach((x) => {
+            const p = createSolarPanelMesh(APP_STATE.selectedModuleSpec);
+            p.rotateX(THREE.MathUtils.degToRad(16));
+            p.position.set(x, roofBaseY + 0.44, z);
+            scene.add(p);
+            APP_STATE.panels.push(p);
+            APP_STATE.historyStack.push(p);
+          });
+        });
+      }
+
+      recalculateSunAccessAndStats();
+      if (!silent) {
+        showToast(`Auto-placed ${APP_STATE.panels.length} optimal solar modules!`);
+      }
+    }
+
+    function clearPanels(silent = false) {
+      APP_STATE.panels.forEach((p) => scene.remove(p));
+      APP_STATE.panels = [];
+      recalculateSunAccessAndStats();
+      if (!silent) showToast('Cleared all solar panels from roof');
+    }
+
+    function undoLastItem() {
+      const last = APP_STATE.historyStack.pop();
+      if (!last) {
+        showToast('Nothing to undo');
+        return;
+      }
+      scene.remove(last);
+      APP_STATE.panels = APP_STATE.panels.filter((p) => p !== last);
+      APP_STATE.obstructions = APP_STATE.obstructions.filter((o) => o !== last);
+      APP_STATE.bosItems = APP_STATE.bosItems.filter((b) => b !== last);
+      recalculateSunAccessAndStats();
+      showToast('Removed last placed component');
+    }
+
+    // =========================================================================
+    // 6. SUN PATH & "SUN ACCESS" SHADE HEATMAP ENGINE
+    // =========================================================================
+    function computeSunVector(hour, season, dist = 22) {
+      // Normalized day progress (-1 at sunrise 6:30, 0 at solar noon 12:00, +1 at sunset 17:30)
+      const t = (hour - 12.0) / 5.5;
+      const azimuthAngle = t * (Math.PI * 0.46); // East (+X) in morning to West (-X) in evening
+
+      // Seasonal elevation peak (Northern Hemisphere / India 20°N)
+      const maxElev = season === 'summer' ? 1.25 : season === 'equinox' ? 1.02 : 0.78;
+      const elevation = Math.max(0.18, maxElev * Math.cos(t * 1.25));
+
+      const x = -Math.sin(azimuthAngle) * Math.cos(elevation) * dist;
+      const y = Math.sin(elevation) * dist;
+      const z = Math.cos(azimuthAngle) * Math.cos(elevation) * dist * 0.65;
+      return new THREE.Vector3(x, y, z);
+    }
+
+    function updateSunPosition() {
+      const slider = document.getElementById('time-slider');
+      const seasonSel = document.getElementById('season-select');
+      APP_STATE.sunHour = parseFloat(slider.value);
+      APP_STATE.season = seasonSel.value;
+
+      // Format time label
+      const hrs = Math.floor(APP_STATE.sunHour);
+      const mins = Math.round((APP_STATE.sunHour - hrs) * 60);
+      const ampm = hrs >= 12 ? 'PM' : 'AM';
+      const dispHr = hrs > 12 ? hrs - 12 : hrs;
+      const dispMin = mins === 0 ? '00' : mins < 10 ? '0' + mins : mins;
+      const seasonNames = { summer: 'May (Summer)', equinox: 'Mar/Sep (Equinox)', winter: 'Dec (Winter)' };
+      document.getElementById('sun-time-label').textContent = `${dispHr}:${dispMin} ${ampm} • ${seasonNames[APP_STATE.season]}`;
+
+      // Move directional light & visible sun sphere
+      const sunPos = computeSunVector(APP_STATE.sunHour, APP_STATE.season, 24);
+      sunLight.position.copy(sunPos);
+
+      const orbPos = computeSunVector(APP_STATE.sunHour, APP_STATE.season, 15.5);
+      sunSphere.position.copy(orbPos);
+
+      // Warm golden light near sunrise/sunset, crisp white at midday
+      const noonFactor = 1 - Math.min(1, Math.abs(APP_STATE.sunHour - 12) / 5.5);
+      sunLight.intensity = 0.75 + noonFactor * 0.55;
+      sunLight.color.setHSL(0.11, 0.85, 0.65 + noonFactor * 0.3);
+
+      recalculateSunAccessAndStats();
+    }
+
+    function recalculateSunAccessAndStats() {
+      let totalSunPct = 0;
+      let totalWatts = 0;
+      let totalAreaSqFt = 0;
+
+      const sunDir = sunLight.position.clone().normalize();
+      const shadeRay = new THREE.Raycaster();
+
+      APP_STATE.panels.forEach((panel) => {
+        const spec = MODULE_CATALOG[panel.userData.specKey] || MODULE_CATALOG.mono550;
+        totalWatts += spec.watts;
+        totalAreaSqFt += spec.areaSqFt;
+
+        // Calculate panel normal & sun incidence
+        const panelNormal = new THREE.Vector3(0, 1, 0).applyQuaternion(panel.quaternion).normalize();
+        const incidence = Math.max(0.25, panelNormal.dot(sunDir));
+
+        // Raycast from panel center toward the sun to detect real-time obstruction shadows!
+        const origin = panel.position.clone().addScaledVector(panelNormal, 0.12);
+        shadeRay.set(origin, sunDir);
+        const blockers = [...APP_STATE.obstructions, ...roofMeshes];
+        const hits = shadeRay.intersectObjects(blockers, true);
+
+        let sunAccess = Math.round(78 + incidence * 22);
+        if (hits.length > 0 && hits[0].distance < 15) {
+          // Cast shadow penalty from water tank, parapet, chimney, or tree
+          sunAccess = Math.max(48, sunAccess - 36);
+        }
+        panel.userData.sunAccessPct = Math.min(100, sunAccess);
+        totalSunPct += panel.userData.sunAccessPct;
+
+        // Color panel cells: Heatmap (Green/Yellow/Red) in 'sun' mode, or realistic PV blue/black in 'design' mode
+        const cellMesh = panel.userData.cellMesh;
+        if (APP_STATE.mode === 'sun') {
+          if (sunAccess >= 95) {
+            cellMesh.material.color.setHex(0x10b981); // Emerald Green (95-100%)
+          } else if (sunAccess >= 75) {
+            cellMesh.material.color.setHex(0xfacc15); // Amber Yellow (75-94%)
+          } else {
+            cellMesh.material.color.setHex(0xef4444); // Alert Red (<75% Shaded)
+          }
+        } else {
+          cellMesh.material.color.setHex(panel.userData.baseColor);
+        }
+      });
+
+      const count = APP_STATE.panels.length;
+      const avgSun = count > 0 ? (totalSunPct / count).toFixed(1) : '100.0';
+      const kw = (totalWatts / 1000).toFixed(2);
+      const annualKwh = Math.round((totalWatts / 1000) * 1590 * (parseFloat(avgSun) / 100));
+
+      // Update Live UI Cards
+      document.getElementById('stat-kw').textContent = `${kw} kWp`;
+      document.getElementById('stat-panels').textContent = `${count} Panel${count === 1 ? '' : 's'}`;
+      document.getElementById('stat-area').textContent = `${Math.round(totalAreaSqFt)} sq.ft`;
+      document.getElementById('stat-kwh').textContent = `${annualKwh.toLocaleString()} kWh/yr`;
+
+      const badge = document.getElementById('avg-sun-badge');
+      badge.textContent = `${avgSun}% Sun Access`;
+      if (parseFloat(avgSun) >= 92) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700';
+      } else if (parseFloat(avgSun) >= 78) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700';
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700';
+      }
+    }
+
+    // =========================================================================
+    // 7. POINTER (MOUSE + TOUCH) ORBIT, PINCH ZOOM & DRAG/CLICK PLACEMENT
+    // =========================================================================
+    function setupPointerInteractions(container) {
+      // Mouse Down
+      container.addEventListener('mousedown', (e) => {
+        camOrbit.isDragging = true;
+        camOrbit.prevX = e.clientX;
+        camOrbit.prevY = e.clientY;
+        camOrbit.movedDistance = 0;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!camOrbit.isDragging) return;
+        const dx = e.clientX - camOrbit.prevX;
+        const dy = e.clientY - camOrbit.prevY;
+        camOrbit.movedDistance += Math.hypot(dx, dy);
+        camOrbit.theta -= dx * 0.0075;
+        camOrbit.phi = Math.max(0.22, Math.min(Math.PI / 2 - 0.06, camOrbit.phi - dy * 0.0075));
+        camOrbit.prevX = e.clientX;
+        camOrbit.prevY = e.clientY;
+        updateCameraTransform();
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (camOrbit.isDragging && camOrbit.movedDistance < 6) {
+          handleCanvasTap(e.clientX, e.clientY);
+        }
+        camOrbit.isDragging = false;
+      });
+
+      // Mouse Wheel Zoom
+      container.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          camOrbit.radius = Math.max(10, Math.min(42, camOrbit.radius + e.deltaY * 0.015));
+          updateCameraTransform();
+        },
+        { passive: false }
+      );
+
+      // Touch Support (1-finger orbit / tap to place, 2-finger pinch zoom)
+      container.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length === 1) {
+            camOrbit.isDragging = true;
+            camOrbit.prevX = e.touches[0].clientX;
+            camOrbit.prevY = e.touches[0].clientY;
+            camOrbit.movedDistance = 0;
+          } else if (e.touches.length === 2) {
+            camOrbit.isDragging = false;
+            camOrbit.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        },
+        { passive: false }
+      );
+
+      container.addEventListener(
+        'touchmove',
+        (e) => {
+          e.preventDefault();
+          if (e.touches.length === 1 && camOrbit.isDragging) {
+            const dx = e.touches[0].clientX - camOrbit.prevX;
+            const dy = e.touches[0].clientY - camOrbit.prevY;
+            camOrbit.movedDistance += Math.hypot(dx, dy);
+            camOrbit.theta -= dx * 0.0085;
+            camOrbit.phi = Math.max(0.22, Math.min(Math.PI / 2 - 0.06, camOrbit.phi - dy * 0.0085));
+            camOrbit.prevX = e.touches[0].clientX;
+            camOrbit.prevY = e.touches[0].clientY;
+            updateCameraTransform();
+          } else if (e.touches.length === 2) {
+            const newDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const delta = camOrbit.pinchDist - newDist;
+            camOrbit.radius = Math.max(10, Math.min(42, camOrbit.radius + delta * 0.04));
+            camOrbit.pinchDist = newDist;
+            updateCameraTransform();
+          }
+        },
+        { passive: false }
+      );
+
+      container.addEventListener('touchend', (e) => {
+        if (camOrbit.isDragging && camOrbit.movedDistance < 10 && e.changedTouches.length === 1) {
+          handleCanvasTap(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }
+        camOrbit.isDragging = false;
+      });
+    }
+
+    function handleCanvasTap(clientX, clientY) {
+      if (!APP_STATE.placementTool) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+
+      const targets =
+        APP_STATE.placementTool.subtype === 'tree' ? [groundMesh] : [...roofMeshes, groundMesh];
+      const intersects = raycaster.intersectObjects(targets, false);
+
+      if (intersects.length > 0) {
+        const hit = intersects[0];
+        // Prevent placing solar panels on the lawn
+        if (APP_STATE.placementTool.category === 'panel' && !hit.object.userData.isRoofSurface) {
+          showToast('Tap directly on a roof slope to place solar panels');
+          return;
+        }
+        placeObjectAtIntersection(hit, APP_STATE.placementTool);
+      }
+    }
+
+    // =========================================================================
+    // 8. UI CONTROLS, MODES, MEASUREMENTS & PROPOSAL GENERATOR
+    // =========================================================================
+    function setAppMode(mode) {
+      APP_STATE.mode = mode;
+      const btnDesign = document.getElementById('btn-mode-design');
+      const btnSun = document.getElementById('btn-mode-sun');
+
+      if (mode === 'design') {
+        btnDesign.className =
+          'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-[#1259C3] text-white shadow-xs cursor-pointer';
+        btnSun.className =
+          'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        btnSun.className =
+          'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-amber-500 text-white shadow-xs cursor-pointer';
+        btnDesign.className =
+          'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+        showToast('Sun Access Heatmap Active: Green = Optimal, Red = Shaded');
+      }
+      recalculateSunAccessAndStats();
+    }
+
+    function selectRoofType(type) {
+      APP_STATE.roofType = type;
+      document.querySelectorAll('.roof-type-btn').forEach((btn) => {
+        btn.className =
+          'roof-type-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-slate-50/60 hover:border-blue-300 text-center transition cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`roof-btn-${type}`);
+      if (activeBtn) {
+        activeBtn.className =
+          'roof-type-btn flex flex-col items-center p-2 rounded-xl border-2 border-[#1259C3] bg-blue-50/60 text-center transition cursor-pointer';
+      }
+
+      // Update pitch & area readouts
+      const specs = {
+        hip: { pitch: '28° Hip Pitch', total: '1,420 sq.ft (132 m²)', usable: '985 sq.ft (91.5 m²)' },
+        gable: { pitch: '29° Gable Pitch', total: '1,360 sq.ft (126 m²)', usable: '1,040 sq.ft (96.6 m²)' },
+        flat: { pitch: '15° Tilted Rack', total: '1,280 sq.ft (119 m²)', usable: '1,110 sq.ft (103 m²)' },
+      }[type];
+      document.getElementById('meas-pitch').textContent = specs.pitch;
+      document.getElementById('meas-total-area').textContent = specs.total;
+      document.getElementById('meas-usable-area').textContent = specs.usable;
+      document.getElementById('compass-readout').textContent = `180° S • ${specs.pitch.split(' ')[0]} Tilt`;
+
+      buildHouseStructure(type);
+      autoPlacePanels(true);
+      showToast(`Switched to ${type.toUpperCase()} roof structure`);
+    }
+
+    function activatePlacementTool(category, subtype) {
+      APP_STATE.placementTool = { category, subtype };
+      if (category === 'panel') {
+        APP_STATE.selectedModuleSpec = subtype;
+      }
+
+      // Highlight active button
+      document.querySelectorAll('.place-tool-btn').forEach((b) => {
+        b.classList.remove('ring-2', 'ring-[#1259C3]', 'bg-blue-50');
+      });
+
+      const labelMap = {
+        mono550: 'Monocrystalline 550W',
+        bifacial600: 'Bifacial N-Type 600W',
+        allblack450: 'All-Black 450W',
+        tank: 'Overhead Water Tank',
+        parapet: 'Parapet Wall',
+        chimney: 'Roof Chimney/Vent',
+        tree: 'Shade Tree (Yard)',
+        inverter: 'String Inverter',
+        battery: 'LFP Battery Bank',
+      };
+
+      const banner = document.getElementById('placement-banner');
+      document.getElementById('placement-banner-text').textContent = `Tap on ${
+        subtype === 'tree' ? 'yard' : 'roof'
+      } to place ${labelMap[subtype]}`;
+      banner.classList.remove('hidden');
+      document.getElementById('canvas-wrapper').classList.add('place-mode');
+      toggleLeftSidebar(false);
+    }
+
+    function cancelPlacementTool() {
+      APP_STATE.placementTool = null;
+      document.getElementById('placement-banner').classList.add('hidden');
+      document.getElementById('canvas-wrapper').classList.remove('place-mode');
+    }
+
+    function setCameraPreset(preset) {
+      if (preset === 'top') {
+        camOrbit.theta = 0;
+        camOrbit.phi = 0.23;
+        camOrbit.radius = 24;
+      } else {
+        camOrbit.theta = 0.68;
+        camOrbit.phi = 0.92;
+        camOrbit.radius = 23;
+      }
+      updateCameraTransform();
+    }
+
+    function toggleMeasurements(force) {
+      APP_STATE.showMeasurements = typeof force === 'boolean' ? force : !APP_STATE.showMeasurements;
+      const overlay = document.getElementById('measurement-overlay');
+      const btn = document.getElementById('btn-measure-toggle');
+      if (APP_STATE.showMeasurements) {
+        overlay.classList.remove('hidden');
+        btn.classList.add('bg-blue-50', 'text-[#1259C3]');
+      } else {
+        overlay.classList.add('hidden');
+        btn.classList.remove('bg-blue-50', 'text-[#1259C3]');
+      }
+    }
+
+    function setDeviceView(view) {
+      const stage = document.getElementById('device-stage');
+      const btnTab = document.getElementById('btn-view-tablet');
+      const btnMob = document.getElementById('btn-view-mobile');
+
+      if (view === 'mobile') {
+        stage.classList.add('mobile-preview');
+        btnMob.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#1259C3] shadow-2xs transition cursor-pointer';
+        btnTab.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+        showToast('Previewing Smartphone Field Interface');
+      } else {
+        stage.classList.remove('mobile-preview');
+        btnTab.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#1259C3] shadow-2xs transition cursor-pointer';
+        btnMob.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+      }
+      setTimeout(onWindowResize, 360);
+    }
+
+    function toggleLeftSidebar(open) {
+      const sb = document.getElementById('left-sidebar');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+      } else {
+        sb.classList.add('-translate-x-full');
+      }
+    }
+
+    function locateGPS() {
+      const input = document.getElementById('location-input');
+      showToast(`GPS Locked: ${input.value}`);
+      setCameraPreset('isometric');
+    }
+
+    // =========================================================================
+    // 9. PROPOSAL & BILL OF MATERIALS (BOM) CALCULATOR
+    // =========================================================================
+    function openProposalModal() {
+      const count = Math.max(1, APP_STATE.panels.length);
+      const spec = MODULE_CATALOG[APP_STATE.selectedModuleSpec] || MODULE_CATALOG.mono550;
+      const kw = (count * spec.watts) / 1000;
+      const inverterKw = Math.ceil(kw);
+      const panelCost = count * spec.priceINR;
+      const inverterCost = inverterKw * 6800;
+      const bosCost = Math.round(kw * 11500);
+      const installCost = Math.round(kw * 8200);
+      const totalPrice = panelCost + inverterCost + bosCost + installCost;
+      const annualSavings = Math.round(kw * 1590 * 8.5);
+      const paybackYears = (totalPrice / Math.max(1, annualSavings)).toFixed(1);
+      const lifetimeSavingsLakhs = ((annualSavings * 25) / 100000).toFixed(1);
+
+      document.getElementById('prop-site-subtitle').textContent = `Site: ${
+        document.getElementById('location-input').value
+      } • Synced from 3D Canvas`;
+      document.getElementById('prop-kw').textContent = `${kw.toFixed(2)} kWp`;
+      document.getElementById('prop-module-model').textContent = `${count} × ${spec.name}`;
+      document.getElementById('prop-sun-score').textContent = document.getElementById('avg-sun-badge').textContent.replace(' Sun Access', '');
+      document.getElementById('prop-price').textContent = `₹${totalPrice.toLocaleString('en-IN')}`;
+      document.getElementById('prop-payback').textContent = `${paybackYears} Years`;
+      document.getElementById('prop-savings').textContent = `₹${lifetimeSavingsLakhs} Lakhs Savings`;
+
+      const tbody = document.getElementById('bom-table-body');
+      tbody.innerHTML = `
+        <tr>
+          <td class="py-2.5 px-4 font-bold text-slate-800">Solar PV Modules</td>
+          <td class="py-2.5 px-4">${spec.name} (ALMM Approved, 25-Yr Warranty)</td>
+          <td class="py-2.5 px-4 text-center font-bold">${count} Nos</td>
+          <td class="py-2.5 px-4 text-right font-semibold">₹${panelCost.toLocaleString('en-IN')}</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-4 font-bold text-slate-800">Grid-Tie String Inverter</td>
+          <td class="py-2.5 px-4">${inverterKw} kW 3-Phase Smart WiFi Inverter (IP65)</td>
+          <td class="py-2.5 px-4 text-center font-bold">1 No</td>
+          <td class="py-2.5 px-4 text-right font-semibold">₹${inverterCost.toLocaleString('en-IN')}</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-4 font-bold text-slate-800">Hot-Dip Galv. Structure</td>
+          <td class="py-2.5 px-4">80-Micron HDG ${APP_STATE.roofType.toUpperCase()} Roof Mounting Kit</td>
+          <td class="py-2.5 px-4 text-center font-bold">${kw.toFixed(1)} kW Set</td>
+          <td class="py-2.5 px-4 text-right font-semibold">₹${bosCost.toLocaleString('en-IN')}</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-4 font-bold text-slate-800">ACDB / DCDB, Cables & Earthing</td>
+          <td class="py-2.5 px-4">4 sq.mm UV DC Cable, 3 Copper Earthing Pits & LA</td>
+          <td class="py-2.5 px-4 text-center font-bold">1 Lot</td>
+          <td class="py-2.5 px-4 text-right font-semibold">₹${installCost.toLocaleString('en-IN')}</td>
+        </tr>
+      `;
+
+      document.getElementById('proposal-modal').classList.remove('hidden');
+    }
+
+    function closeProposalModal() {
+      document.getElementById('proposal-modal').classList.add('hidden');
+    }
+
+    function copyProposalSummary() {
+      const kw = document.getElementById('prop-kw').textContent;
+      const price = document.getElementById('prop-price').textContent;
+      const sun = document.getElementById('prop-sun-score').textContent;
+      const text = `Solar Ladder 3D Roof Proposal:\n• System Capacity: ${kw}\n• 3D Sun Access Score: ${sun}\n• Turnkey Quote: ${price}\nDesigned on-site via Solar Ladder Mobile 3D.`;
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Quote summary copied to clipboard!');
+    }
+
+    function toggleGuideModal(show) {
+      const modal = document.getElementById('guide-modal');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('canvas-wrapper');
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      initThreeEngine();
+      animate();
+    };
+  </script>
+</body>
+</html>
