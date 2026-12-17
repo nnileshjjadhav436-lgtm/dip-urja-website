@@ -37,12 +37,6 @@
       font-weight: 900; font-size: 14px; cursor: pointer; color: #fff;
       background: linear-gradient(90deg, #15803d, #22c55e); box-shadow: 0 4px 8px rgba(21,128,61,0.28);
     }
-    button:active { transform: scale(0.98); }
-    .btn-calc {
-      margin-top: 10px; padding: 14px; font-size: 16px; letter-spacing: 0.5px;
-      background: linear-gradient(90deg, #0369a1, #15803d); border: 3px solid #facc15;
-      box-shadow: 0 6px 16px rgba(3,105,161,0.3);
-    }
     .btn-sec { background: #e2e8f0; color: #0f172a; border-color: #475569; box-shadow: none; }
     .btn-yel { background: #facc15; color: var(--dark); }
     .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; }
@@ -129,7 +123,7 @@
     }
     @media print {
       body { background: #fff; padding: 0; }
-      .no-print, #login-section, .flex-bar, .rm-btn, .chips, .btn-calc { display: none !important; }
+      .no-print, #login-section, .flex-bar, .rm-btn, .chips { display: none !important; }
       #app-section { display: block !important; }
       .card, header { box-shadow: none; break-inside: avoid; }
     }
@@ -276,13 +270,10 @@
             <input type="number" id="custom-watts" placeholder="Watts" style="max-width:100px;" />
             <button type="button" onclick="addCustom()">+ Custom</button>
           </div>
-
-          <button type="button" class="btn-calc no-print" onclick="calculate(true)">⚡ CALCULATE RESULTS</button>
-          <div id="calc-msg" class="msg"></div>
         </div>
       </div>
 
-      <div id="results-area">
+      <div>
         <div class="card blue">
           <h2>3. Recommended Hybrid 2.0 Sizing</h2>
           <div class="row">
@@ -314,7 +305,6 @@
   </div>
 
   <script>
-    var SESSION_KEY = "dip_urja_logged_phone";
     var otp = null, phone = "", brand = "adani";
     var apps = [
       { name: "LED Bulb", w: 10, q: 6, h: 6 },
@@ -325,16 +315,6 @@
     ];
 
     function msg(t, c) { var e = document.getElementById("login-msg"); e.textContent = t; e.className = "msg " + c; }
-
-    function openApp(p) {
-      phone = p;
-      document.getElementById("login-section").style.display = "none";
-      document.getElementById("app-section").style.display = "block";
-      document.getElementById("logged-user").textContent = "+91 " + phone;
-      renderApps();
-      calculate(false);
-    }
-
     function sendOTP() {
       var d = document.getElementById("phone-input").value.replace(/\D/g, "");
       if (d.length === 12 && d.indexOf("91") === 0) d = d.slice(2);
@@ -348,36 +328,31 @@
       document.getElementById("otp-input").value = otp;
       msg("Demo OTP for +91 " + d + ": " + otp + " (auto-filled)", "ok");
     }
-
     function verifyOTP() {
       if (document.getElementById("otp-input").value.trim() === otp && phone) {
-        try { localStorage.setItem(SESSION_KEY, phone); } catch (e) {}
-        openApp(phone);
+        document.getElementById("login-section").style.display = "none";
+        document.getElementById("app-section").style.display = "block";
+        document.getElementById("logged-user").textContent = "+91 " + phone;
+        renderApps(); calculate();
       } else msg("Invalid OTP. Check the code shown below.", "err");
     }
-
     function resetLogin() {
       otp = null; document.getElementById("step-phone").style.display = "block";
       document.getElementById("step-otp").style.display = "none";
       document.getElementById("login-msg").className = "msg";
     }
-
     function logout() {
-      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-      resetLogin();
-      document.getElementById("app-section").style.display = "none";
+      resetLogin(); document.getElementById("app-section").style.display = "none";
       document.getElementById("login-section").style.display = "flex";
     }
-
     function selectBrand(b) {
       brand = b;
       ["adani", "waaree", "regular"].forEach(function(k) {
         document.getElementById("card-" + k).classList.toggle("active", k === b);
       });
-      calculate(false);
+      calculate();
     }
     function setWatt(b, w) { document.getElementById("watt-" + b).value = w; selectBrand(b); }
-
     function renderApps() {
       var list = document.getElementById("appliance-list"); list.innerHTML = "";
       apps.forEach(function(a, i) {
@@ -390,11 +365,11 @@
         list.appendChild(row);
       });
     }
-    function upd(i, k, v) { apps[i][k] = Math.max(0, parseFloat(v) || 0); calculate(false); }
-    function rm(i) { apps.splice(i, 1); renderApps(); calculate(false); }
+    function upd(i, k, v) { apps[i][k] = Math.max(0, parseFloat(v) || 0); calculate(); }
+    function rm(i) { apps.splice(i, 1); renderApps(); calculate(); }
     function addPreset() {
       var p = document.getElementById("preset-appliance").value.split("|");
-      apps.push({ name: p[0], w: Number(p[1]), q: 1, h: 4 }); renderApps(); calculate(false);
+      apps.push({ name: p[0], w: Number(p[1]), q: 1, h: 4 }); renderApps(); calculate();
     }
     function addCustom() {
       var n = document.getElementById("custom-name").value.trim();
@@ -402,10 +377,9 @@
       if (!n || !w || w <= 0) return;
       apps.push({ name: n, w: w, q: 1, h: 4 });
       document.getElementById("custom-name").value = ""; document.getElementById("custom-watts").value = "";
-      renderApps(); calculate(false);
+      renderApps(); calculate();
     }
-
-    function calculate(fromBtn) {
+    function calculate() {
       var bill = parseFloat(document.getElementById("monthly-bill").value) || 0;
       var tariff = Math.max(1, parseFloat(document.getElementById("tariff").value) || 10);
       var bHrs = parseFloat(document.getElementById("backup-hours").value) || 4;
@@ -447,22 +421,7 @@
       document.getElementById("res-cost").textContent = "₹" + cost.toLocaleString("en-IN");
       document.getElementById("res-rate-s").textContent = pw + "W @ ₹" + rate.toLocaleString("en-IN") + "/kW";
       document.getElementById("res-payback").textContent = payback + " Yrs";
-
-      if (fromBtn) {
-        var cm = document.getElementById("calc-msg");
-        cm.textContent = "Results updated: " + kw + " kW (" + panels + " × " + pw + "W " + labels[brand] + ")";
-        cm.className = "msg ok";
-        document.getElementById("results-area").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
     }
-
-    // Auto-restore login session on page refresh
-    try {
-      var savedPhone = localStorage.getItem(SESSION_KEY);
-      if (savedPhone && (savedPhone === "9175805804" || savedPhone.slice(-3) === "804")) {
-        openApp(savedPhone);
-      }
-    } catch (e) {}
   </script>
 </body>
 </html>
