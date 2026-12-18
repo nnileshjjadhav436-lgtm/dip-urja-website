@@ -748,4 +748,514 @@
             </td>
             <td class="px-3.5 py-3.5 min-w-[140px]">
               <div class="bg-amber-50 border border-amber-300 rounded-lg px-1 py-0.5">
-                <input type="text" placeholder="Sales Name..."
+                <input type="text" placeholder="Sales Name..." value="${escapeAttr(c.salesMember)}" onchange="inlineUpdate('${c.id}','salesMember',this.value)" class="inline-edit text-xs font-bold text-slate-950" />
+              </div>
+            </td>
+            <td class="px-3.5 py-3.5 min-w-[165px]">
+              <div class="flex items-center gap-1 mb-1">
+                <select onchange="inlineUpdate('${c.id}','paymentStatus',this.value)" class="px-2 py-0.5 rounded-md border text-[11px] font-bold cursor-pointer ${c.paymentStatus === 'Received' ? 'bg-emerald-600 text-white border-emerald-700' : c.paymentStatus === 'Partial' ? 'bg-amber-400 text-slate-950 border-amber-500' : 'bg-slate-200 text-slate-800 border-slate-300'}">
+                  <option value="Pending" ${c.paymentStatus === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Partial" ${c.paymentStatus === 'Partial' ? 'selected' : ''}>Partial</option>
+                  <option value="Received" ${c.paymentStatus === 'Received' ? 'selected' : ''}>Received</option>
+                </select>
+                <span class="text-xs font-extrabold text-emerald-700">₹</span>
+                <input type="number" value="${c.paymentAmount || 0}" onchange="inlineUpdate('${c.id}','paymentAmount',this.value)" class="inline-edit font-mono-num text-xs font-bold text-slate-950 w-20" />
+              </div>
+              <input type="date" value="${c.paymentDate || ''}" onchange="inlineUpdate('${c.id}','paymentDate',this.value)" class="w-full px-2 py-1 rounded-md border border-slate-300 text-[11px] font-semibold text-slate-900 bg-white focus:border-blue-600 focus:outline-none" />
+            </td>
+            <td class="px-3.5 py-3.5 min-w-[145px]">
+              <div class="flex items-center gap-1 mb-1">
+                <select onchange="inlineUpdate('${c.id}','projectType',this.value)" class="px-2 py-0.5 rounded-md border text-[11px] font-bold cursor-pointer ${c.projectType === 'DCR' ? 'bg-blue-700 text-white border-blue-800' : 'bg-purple-700 text-white border-purple-800'}">
+                  <option value="DCR" ${c.projectType === 'DCR' ? 'selected' : ''}>DCR</option>
+                  <option value="Non-DCR" ${c.projectType === 'Non-DCR' ? 'selected' : ''}>Non-DCR</option>
+                </select>
+                <input type="number" step="0.1" value="${c.solarKw || 0}" onchange="inlineUpdate('${c.id}','solarKw',this.value)" class="inline-edit font-mono-num text-xs font-extrabold text-orange-600 w-14" />
+                <span class="text-[11px] font-bold text-slate-700">kW</span>
+              </div>
+              <select onchange="inlineUpdate('${c.id}','brand',this.value)" class="w-full px-2 py-1 rounded-md border border-slate-300 text-[11px] font-bold text-slate-900 bg-white cursor-pointer focus:border-blue-600 focus:outline-none">
+                <option value="Waaree" ${c.brand === 'Waaree' ? 'selected' : ''}>Waaree</option>
+                <option value="Adani" ${c.brand === 'Adani' ? 'selected' : ''}>Adani</option>
+                <option value="Regular" ${c.brand === 'Regular' ? 'selected' : ''}>Regular</option>
+              </select>
+            </td>
+            <td class="px-3.5 py-3.5 min-w-[220px]">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <select onchange="quickSetStage('${c.id}', this.value)" title="Change Current Stage" class="px-2 py-1 rounded-md border text-[11px] font-bold cursor-pointer ${done === 8 ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-blue-50 text-blue-950 border-blue-300'}">
+                  ${STAGES_DEF.map((s, idx) => `<option value="${idx}" ${done < 8 && currIdx === idx ? 'selected' : ''}>${s.label}</option>`).join('')}
+                  <option value="done" ${done === 8 ? 'selected' : ''}>Completed (8/8)</option>
+                </select>
+                ${alertBadge}
+              </div>
+              <input
+                type="text"
+                value="${escapeAttr(c.backOfficeNote || '')}"
+                placeholder="Click to add Back Office note..."
+                onchange="inlineUpdate('${c.id}','backOfficeNote',this.value)"
+                title="Click to edit Back Office / Alert note"
+                class="inline-edit text-[11px] font-semibold text-slate-900 mt-1.5 bg-slate-50 border border-slate-300"
+              />
+            </td>
+            <td class="px-3.5 py-3.5 w-24 cursor-pointer" onclick="openDetailModal('${c.id}')" title="Click to open 8-stage pipeline">
+              <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-900 mb-1">
+                <span class="font-mono-num">${done}/8</span>
+                <span class="font-mono-num">${pct}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full transition-all ${done === 8 ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-600 to-orange-500'}" style="width:${pct}%"></div>
+              </div>
+            </td>
+            <td class="px-3.5 py-3.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="openAddEditModal('${c.id}')" title="Edit All Details" class="pro-btn px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] cursor-pointer">
+                  Edit
+                </button>
+                <button onclick="openWhatsAppQuick('${c.id}')" title="WhatsApp Update" class="pro-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer">
+                  WA
+                </button>
+                <button onclick="openDetailModal('${c.id}')" class="pro-btn px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white font-bold text-[11px] cursor-pointer">
+                  Back Office
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Mobile Cards
+      const mList = document.getElementById('mobile-card-list');
+      const mEmpty = document.getElementById('mobile-empty');
+      mList.innerHTML = '';
+      if (filtered.length === 0) {
+        mEmpty.classList.remove('hidden');
+      } else {
+        mEmpty.classList.add('hidden');
+        filtered.forEach(c => {
+          const done = getCompletedStageCount(c);
+          const pct = Math.round((done / 8) * 100);
+          const currIdx = getCurrentStageIndex(c);
+          const alertInfo = getDelayAlertInfo(c);
+
+          const card = document.createElement('div');
+          card.className = `${alertInfo.isOverdue ? 'bg-rose-50 border-rose-500' : 'bg-white border-slate-200'} rounded-2xl border-2 shadow-md p-4 space-y-3`;
+          card.innerHTML = `
+            ${alertInfo.isOverdue ? `<div class="bg-rose-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg animate-pulse">DELAY ALERT: Payment received ${alertInfo.days} days ago — Work not started</div>` : ''}
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1">
+                <input type="text" value="${escapeAttr(c.name)}" onchange="inlineUpdate('${c.id}','name',this.value)" placeholder="Customer Name" class="inline-edit font-extrabold text-base text-slate-950" />
+                <input type="text" value="${escapeAttr(c.billingName)}" onchange="inlineUpdate('${c.id}','billingName',this.value)" placeholder="Billing Name" class="inline-edit text-xs font-semibold text-slate-600" />
+              </div>
+              <select onchange="inlineUpdate('${c.id}','projectType',this.value)" class="px-2.5 py-1 rounded-lg ${c.projectType === 'DCR' ? 'bg-blue-700 text-white' : 'bg-purple-700 text-white'} font-bold text-[11px] shrink-0">
+                <option value="DCR" ${c.projectType === 'DCR' ? 'selected' : ''}>DCR</option>
+                <option value="Non-DCR" ${c.projectType === 'Non-DCR' ? 'selected' : ''}>Non-DCR</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-blue-50 border border-blue-200 rounded-lg px-2 py-1.5">
+                <span class="text-[10px] font-extrabold text-blue-800 uppercase block">Consumer No.</span>
+                <input type="text" value="${escapeAttr(c.consumerNo)}" onchange="inlineUpdate('${c.id}','consumerNo',this.value)" class="inline-edit font-mono-num text-xs font-bold text-slate-950" />
+              </div>
+              <div class="bg-amber-50 border border-amber-300 rounded-lg px-2 py-1.5">
+                <span class="text-[10px] font-extrabold text-amber-800 uppercase block">Sales Member</span>
+                <input type="text" value="${escapeAttr(c.salesMember)}" onchange="inlineUpdate('${c.id}','salesMember',this.value)" class="inline-edit text-xs font-bold text-slate-950" />
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5">
+                <span class="text-[10px] font-extrabold text-slate-600 uppercase block">Mobile</span>
+                <input type="tel" value="${escapeAttr(c.mobile)}" onchange="inlineUpdate('${c.id}','mobile',this.value)" class="inline-edit font-mono-num text-xs font-bold text-slate-950" />
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5">
+                <span class="text-[10px] font-extrabold text-slate-600 uppercase block">Address</span>
+                <input type="text" value="${escapeAttr(c.address)}" onchange="inlineUpdate('${c.id}','address',this.value)" class="inline-edit text-xs font-semibold text-slate-950" />
+              </div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+              <select onchange="inlineUpdate('${c.id}','paymentStatus',this.value)" class="px-2 py-1 rounded border border-emerald-300 text-xs font-bold text-slate-950 bg-white">
+                <option value="Pending" ${c.paymentStatus === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option value="Partial" ${c.paymentStatus === 'Partial' ? 'selected' : ''}>Partial</option>
+                <option value="Received" ${c.paymentStatus === 'Received' ? 'selected' : ''}>Received</option>
+              </select>
+              <div class="flex items-center gap-0.5">
+                <span class="text-xs font-extrabold text-emerald-800">₹</span>
+                <input type="number" value="${c.paymentAmount || 0}" onchange="inlineUpdate('${c.id}','paymentAmount',this.value)" class="inline-edit font-mono-num text-xs font-bold text-slate-950 w-20" />
+              </div>
+              <input type="date" value="${c.paymentDate || ''}" onchange="inlineUpdate('${c.id}','paymentDate',this.value)" class="px-1.5 py-0.5 rounded border border-slate-300 text-[11px] font-semibold bg-white" />
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold text-slate-700 uppercase">Stage / Back Office</span>
+                <select onchange="quickSetStage('${c.id}', this.value)" class="px-2 py-0.5 rounded border border-blue-300 text-[10px] font-bold bg-blue-50 text-blue-950">
+                  ${STAGES_DEF.map((s, idx) => `<option value="${idx}" ${done < 8 && currIdx === idx ? 'selected' : ''}>${s.label}</option>`).join('')}
+                  <option value="done" ${done === 8 ? 'selected' : ''}>Completed (8/8)</option>
+                </select>
+              </div>
+              <input
+                type="text"
+                value="${escapeAttr(c.backOfficeNote || '')}"
+                placeholder="Add back office note..."
+                onchange="inlineUpdate('${c.id}','backOfficeNote',this.value)"
+                class="inline-edit text-xs font-semibold text-slate-900 bg-white border border-slate-300"
+              />
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-xs font-extrabold text-slate-900 mb-1">
+                <span>${done === 8 ? 'Completed' : STAGES_DEF[currIdx].label}</span>
+                <span class="font-mono-num">${done}/8 (${pct}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${done === 8 ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-600 to-orange-500'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="openDetailModal('${c.id}')" class="pro-btn flex-1 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs cursor-pointer">
+                Back Office
+              </button>
+              <button onclick="openAddEditModal('${c.id}')" class="pro-btn px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs cursor-pointer">
+                Edit
+              </button>
+              <button onclick="openWhatsAppQuick('${c.id}')" class="pro-btn px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer">
+                WA
+              </button>
+            </div>
+          `;
+          mList.appendChild(card);
+        });
+      }
+    }
+
+    // Add / Edit Modal
+    function openAddEditModal(id = null) {
+      const modal = document.getElementById('modal-add-edit');
+      const title = document.getElementById('modal-add-edit-title');
+      document.getElementById('form-customer').reset();
+
+      if (id) {
+        const c = customers.find(x => x.id === id);
+        if (!c) return;
+        title.textContent = 'Edit Customer Details';
+        document.getElementById('inp-id').value = c.id;
+        document.getElementById('inp-name').value = c.name || '';
+        document.getElementById('inp-billing-name').value = c.billingName || c.name || '';
+        document.getElementById('inp-consumer').value = c.consumerNo || '';
+        document.getElementById('inp-mobile').value = c.mobile || '';
+        document.getElementById('inp-sales-member').value = c.salesMember || '';
+        document.getElementById('inp-bu').value = c.buCode || '';
+        document.getElementById('inp-address').value = c.address || '';
+        document.getElementById('inp-pay-status').value = c.paymentStatus || 'Pending';
+        document.getElementById('inp-pay-amount').value = c.paymentAmount || 0;
+        document.getElementById('inp-pay-date').value = c.paymentDate || '';
+        document.getElementById('inp-project-type').value = c.projectType || 'DCR';
+        document.getElementById('inp-solar').value = c.solarKw || 3;
+        document.getElementById('inp-brand').value = c.brand || 'Waaree';
+        document.getElementById('inp-backoffice').value = c.backOfficeNote || '';
+      } else {
+        title.textContent = 'Add New Customer';
+        document.getElementById('inp-id').value = '';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddEditModal() {
+      const modal = document.getElementById('modal-add-edit');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-add-customer').addEventListener('click', () => openAddEditModal(null));
+
+    document.getElementById('form-customer').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('inp-id').value;
+      const payStatus = document.getElementById('inp-pay-status').value;
+      let payDate = document.getElementById('inp-pay-date').value;
+      if ((payStatus === 'Received' || payStatus === 'Partial') && !payDate) {
+        payDate = new Date().toISOString().split('T')[0];
+      }
+
+      const payload = {
+        name: document.getElementById('inp-name').value.trim(),
+        billingName: document.getElementById('inp-billing-name').value.trim(),
+        consumerNo: document.getElementById('inp-consumer').value.trim(),
+        mobile: document.getElementById('inp-mobile').value.trim(),
+        salesMember: document.getElementById('inp-sales-member').value.trim(),
+        buCode: document.getElementById('inp-bu').value.trim(),
+        address: document.getElementById('inp-address').value.trim(),
+        paymentStatus: payStatus,
+        paymentAmount: Number(document.getElementById('inp-pay-amount').value || 0),
+        paymentDate: payDate,
+        projectType: document.getElementById('inp-project-type').value,
+        solarKw: Number(document.getElementById('inp-solar').value || 0),
+        brand: document.getElementById('inp-brand').value,
+        backOfficeNote: document.getElementById('inp-backoffice').value.trim(),
+      };
+
+      if (id) {
+        const idx = customers.findIndex(x => x.id === id);
+        if (idx !== -1) {
+          customers[idx] = { ...customers[idx], ...payload };
+          showToast('Customer details updated');
+        }
+      } else {
+        customers.unshift({
+          id: 'cust-' + Date.now(),
+          ...payload,
+          stages: STAGES_DEF.map(() => ({ done: false, date: '', staff: '', remark: '' })),
+          docs: DOCS_DEF.reduce((acc, d) => { acc[d.key] = 'Pending'; return acc; }, {}),
+        });
+        showToast('New customer added');
+      }
+
+      saveData();
+      closeAddEditModal();
+      renderAll();
+      if (activeDetailId && activeDetailId === id) {
+        openDetailModal(id);
+      }
+    });
+
+    // Detail Modal
+    function openDetailModal(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      activeDetailId = id;
+
+      document.getElementById('detail-name').textContent = c.name;
+      document.getElementById('detail-sub').textContent = `Sales: ${c.salesMember || '-'}  |  No: ${c.consumerNo}  |  Payment: ${c.paymentStatus} (₹${Number(c.paymentAmount || 0).toLocaleString('en-IN')})`;
+      document.getElementById('detail-backoffice').value = c.backOfficeNote || '';
+
+      const alertBox = document.getElementById('detail-alert-box');
+      const alertInfo = getDelayAlertInfo(c);
+      if (alertInfo.isOverdue) {
+        alertBox.classList.remove('hidden');
+        alertBox.textContent = `DELAY ALERT: Payment was received on ${c.paymentDate} (${alertInfo.days} days ago), and Stage 1 (Portal Registration) has NOT been completed yet. Please start work immediately.`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      document.getElementById('btn-save-backoffice').onclick = () => {
+        c.backOfficeNote = document.getElementById('detail-backoffice').value.trim();
+        saveData();
+        renderAll();
+        showToast('Back office note saved');
+      };
+
+      document.getElementById('detail-btn-edit').onclick = () => openAddEditModal(c.id);
+      document.getElementById('detail-btn-delete').onclick = () => {
+        if (confirm(`Delete application for ${c.name}?`)) {
+          customers = customers.filter(x => x.id !== c.id);
+          saveData();
+          closeDetailModal();
+          renderAll();
+          showToast('Customer deleted', 'error');
+        }
+      };
+
+      document.getElementById('wa-btn-en').onclick = () => sendWhatsApp(c, 'en');
+      document.getElementById('wa-btn-mr').onclick = () => sendWhatsApp(c, 'mr');
+
+      // Render stages
+      const stagesWrap = document.getElementById('detail-stages');
+      stagesWrap.innerHTML = '';
+      STAGES_DEF.forEach((s, i) => {
+        const st = c.stages[i];
+        const row = document.createElement('div');
+        row.className = `p-3 rounded-xl border ${st.done ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200'} flex flex-col lg:flex-row lg:items-center gap-2 shadow-xs`;
+        row.innerHTML = `
+          <label class="flex items-center gap-2.5 lg:w-64 shrink-0 cursor-pointer">
+            <input type="checkbox" ${st.done ? 'checked' : ''} onchange="updateStage('${c.id}', ${i}, 'done', this.checked)" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer" />
+            <span class="font-bold text-sm ${st.done ? 'text-emerald-950' : 'text-slate-900'}">${s.label}</span>
+          </label>
+          <input type="date" value="${st.date || ''}" onchange="updateStage('${c.id}', ${i}, 'date', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:border-blue-600 focus:outline-none" />
+          <input type="text" placeholder="Assigned Staff" value="${escapeAttr(st.staff || '')}" onchange="updateStage('${c.id}', ${i}, 'staff', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-900 bg-white lg:w-36 focus:border-blue-600 focus:outline-none" />
+          <input type="text" placeholder="Back office remarks..." value="${escapeAttr(st.remark || '')}" onchange="updateStage('${c.id}', ${i}, 'remark', this.value)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:border-blue-600 focus:outline-none" />
+        `;
+        stagesWrap.appendChild(row);
+      });
+
+      // Render docs
+      const docsWrap = document.getElementById('detail-docs');
+      docsWrap.innerHTML = '';
+      DOCS_DEF.forEach(d => {
+        const status = c.docs[d.key] || 'Pending';
+        const statusBg = status === 'Verified' ? 'bg-emerald-50 border-emerald-300' : status === 'Rejected' ? 'bg-rose-50 border-rose-300' : 'bg-white border-slate-200';
+        const item = document.createElement('div');
+        item.className = `p-3 rounded-xl border ${statusBg} flex items-center justify-between gap-2 shadow-xs`;
+        item.innerHTML = `
+          <span class="font-bold text-xs text-slate-900">${d.label}</span>
+          <select onchange="updateDoc('${c.id}', '${d.key}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-900 bg-white cursor-pointer focus:border-blue-600 focus:outline-none">
+            <option value="Pending" ${status === 'Pending' ? 'selected' : ''}>Pending</option>
+            <option value="Uploaded" ${status === 'Uploaded' ? 'selected' : ''}>Uploaded</option>
+            <option value="Verified" ${status === 'Verified' ? 'selected' : ''}>Verified</option>
+            <option value="Rejected" ${status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+          </select>
+        `;
+        docsWrap.appendChild(item);
+      });
+
+      const modal = document.getElementById('modal-detail');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('modal-detail');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeDetailId = null;
+    }
+
+    function updateStage(custId, stageIdx, field, value) {
+      const c = customers.find(x => x.id === custId);
+      if (!c) return;
+      c.stages[stageIdx][field] = value;
+      if (field === 'done' && value && !c.stages[stageIdx].date) {
+        c.stages[stageIdx].date = new Date().toISOString().split('T')[0];
+      }
+      saveData();
+      renderAll();
+      if (field === 'done') openDetailModal(custId);
+    }
+
+    function updateDoc(custId, docKey, value) {
+      const c = customers.find(x => x.id === custId);
+      if (!c) return;
+      c.docs[docKey] = value;
+      saveData();
+      renderAll();
+      openDetailModal(custId);
+      showToast('Document status updated');
+    }
+
+    function openWhatsAppQuick(id) {
+      const c = customers.find(x => x.id === id);
+      if (c) sendWhatsApp(c, 'en');
+    }
+
+    function sendWhatsApp(c, lang) {
+      const done = getCompletedStageCount(c);
+      const currIdx = getCurrentStageIndex(c);
+      const stageText = done === 8 ? 'Completed (Subsidy DBT Credited)' : STAGES_DEF[currIdx].label;
+      let phone = c.mobile.replace(/\D/g, '');
+      if (phone.length === 10) phone = '91' + phone;
+
+      const msg = lang === 'mr'
+        ? `नमस्कार ${c.name} जी, DIP URJA POWER SOLUTIONS तर्फे आपल्या ${c.projectType} Solar (${c.solarKw} kW ${c.brand}) अर्जाचे अपडेट: सद्यस्थिती - ${stageText} (${done}/8 टप्पे पूर्ण). ग्राहक क्र.: ${c.consumerNo}.`
+        : `Hello ${c.name}, update from DIP URJA POWER SOLUTIONS regarding your ${c.projectType} Solar (${c.solarKw} kW ${c.brand}) application (Consumer No: ${c.consumerNo}). Current Stage: ${stageText} (${done}/8 completed).`;
+
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // Excel (.xlsx) Export
+    document.getElementById('btn-export-excel').addEventListener('click', () => {
+      if (customers.length === 0) {
+        showToast('No records to export', 'error');
+        return;
+      }
+
+      const dataRows = customers.map((c) => {
+        const doneCount = getCompletedStageCount(c);
+        const currIdx = getCurrentStageIndex(c);
+        const currentStageLabel = doneCount === 8 ? 'Completed' : STAGES_DEF[currIdx].label;
+        const alertInfo = getDelayAlertInfo(c);
+        const row = {
+          'Customer Name': c.name,
+          'Billing Name': c.billingName,
+          'Consumer Number': c.consumerNo,
+          'Sales Team Member': c.salesMember,
+          'Contact Number': c.mobile,
+          'Address': c.address,
+          'Project Type': c.projectType,
+          'Solar Capacity (kW)': c.solarKw,
+          'Panel Brand': c.brand,
+          'Payment Status': c.paymentStatus,
+          'Payment Received (INR)': c.paymentAmount || 0,
+          'Payment Date': c.paymentDate || '',
+          '3-Day Delay Alert': alertInfo.isOverdue ? `OVERDUE (${alertInfo.days} days)` : 'OK',
+          'BU Code': c.buCode,
+          'Back Office Procedure Note': c.backOfficeNote,
+          'Stages Completed': `${doneCount}/8`,
+          'Current Stage': currentStageLabel,
+          'Docs Uploaded/Verified': `${getDocStats(c)}/6`,
+        };
+        STAGES_DEF.forEach((s, i) => {
+          const st = c.stages[i];
+          row[s.label] = st.done ? `Done (${st.date || 'N/A'})` : 'Pending';
+        });
+        return row;
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(dataRows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Liaisoning Tracker');
+      const fileName = `DUPS_Liaisoning_Sales_Tracker_${new Date().toISOString().split('T')[0]}.xlsx`;
+      XLSX.writeFile(workbook, fileName);
+      showToast('Excel (.xlsx) sheet exported');
+    });
+
+    // PDF Report Export
+    document.getElementById('btn-export-pdf').addEventListener('click', () => {
+      if (customers.length === 0) {
+        showToast('No records to export', 'error');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 297, 22, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont('helvetica', 'bold');
+      doc.text('DIP URJA POWER SOLUTIONS — PM Surya Ghar Liaisoning & Sales Report', 14, 10.5);
+      doc.setFontSize(9.5);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Nashik  |  Generated: ${new Date().toLocaleDateString('en-IN')}  |  Total Records: ${customers.length}`, 14, 17);
+
+      const tableHead = [['#', 'Customer', 'Consumer No.', 'Sales Member', 'Payment', 'Date', 'Type/kW', 'Alert', 'Stage']];
+      const tableBody = customers.map((c, idx) => {
+        const doneCount = getCompletedStageCount(c);
+        const currIdx = getCurrentStageIndex(c);
+        const stageText = doneCount === 8 ? 'Completed' : STAGES_DEF[currIdx].label;
+        const alertInfo = getDelayAlertInfo(c);
+        return [
+          idx + 1,
+          c.name,
+          c.consumerNo,
+          c.salesMember || '-',
+          `${c.paymentStatus} (Rs.${Number(c.paymentAmount || 0).toLocaleString('en-IN')})`,
+          c.paymentDate || '-',
+          `${c.projectType} / ${c.solarKw}kW`,
+          alertInfo.isOverdue ? `DELAY ${alertInfo.days}d` : 'OK',
+          stageText,
+        ];
+      });
+
+      doc.autoTable({
+        startY: 27,
+        head: tableHead,
+        body: tableBody,
+        theme: 'grid',
+        styles: { fontSize: 7.5, cellPadding: 2.2, textColor: [15, 23, 42] },
+        headStyles: { fillColor: [29, 78, 216], textColor: [255, 255, 255], fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [241, 245, 249] },
+      });
+
+      const fileName = `DUPS_Liaisoning_Sales_Report_${new Date().toISOString().split('T')[0]}.pdf`;
+      doc.save(fileName);
+      showToast('PDF report downloaded');
+    });
+
+    // Event listeners
+    document.getElementById('search-input').addEventListener('input', renderAll);
+    document.getElementById('filter-project-type').addEventListener('change', renderAll);
+    document.getElementById('filter-payment').addEventListener('change', renderAll);
+    document.getElementById('filter-stage').addEventListener('change', renderAll);
+
+    // Init
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
