@@ -3,1259 +3,459 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DIP URJA POWER SOLUTIONS — PM Surya Ghar Liaisoning &amp; Sales Tracker</title>
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS for Excel (.xlsx) Export -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <!-- jsPDF & AutoTable for PDF Export -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-  <!-- Google Fonts: Plus Jakarta Sans (Sharp UI) & JetBrains Mono (Numbers/IDs) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-
+  <title>DIP URJA POWER SOLUTIONS — Field Staff Geo Tracking</title>
+  <!-- Leaflet Map CSS & JS (Free OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --navy: #0f2c59;
+      --blue: #1d5b9b;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
     }
-    body {
-      font-family: var(--font-sans);
-      background-color: #f1f5f9;
-      background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
-      background-size: 22px 22px;
-      color: #0b1120;
-      -webkit-font-smoothing: antialiased;
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18);
     }
-    .font-mono-num {
-      font-family: var(--font-mono);
+    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.4px; }
+    header .sub { font-size: 0.82rem; color: #dbeafe; }
+    .container { max-width: 1200px; margin: 16px auto; padding: 0 14px; }
+    .controls {
+      background: var(--card);
+      padding: 14px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
     }
-    .brand-header {
-      background: linear-gradient(105deg, #0f172a 0%, #1d4ed8 58%, #ea580c 100%);
-    }
-    .card-elevated {
-      background: #ffffff;
+    .controls input, .controls select {
+      padding: 9px 12px;
       border: 1.5px solid #cbd5e1;
-      box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
-    }
-    .pro-btn {
-      transition: all 0.15s ease;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
-    }
-    .pro-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
-    }
-    .pro-btn:active {
-      transform: translateY(0px);
-    }
-    .inline-edit {
-      background: transparent;
-      border: 1.5px solid transparent;
       border-radius: 7px;
-      padding: 3px 6px;
-      transition: all 0.15s ease;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: #fff;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-start { background: var(--green); }
+    .btn-stop { background: var(--red); }
+    .btn-play { background: var(--blue); }
+    .btn-export { background: var(--navy); }
+    .btn-clear { background: #64748b; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      padding: 14px;
+      border-radius: 10px;
+      border-left: 5px solid var(--blue);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .kpi.green { border-color: var(--green); }
+    .kpi.amber { border-color: var(--amber); }
+    .kpi.red { border-color: var(--red); }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi .value { font-size: 1.55rem; font-weight: 800; margin-top: 4px; color: var(--navy); }
+
+    #map {
+      height: 430px;
       width: 100%;
-      color: #0b1120;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
-    .inline-edit:hover {
-      background: #eff6ff;
-      border-color: #93c5fd;
+
+    .playback-bar {
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     }
-    .inline-edit:focus {
-      outline: none;
-      background: #ffffff;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    .playback-bar input[type="range"] { flex: 1; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #e2e8f0;
+      color: var(--navy);
     }
-    .table-row-hover:hover {
-      background-color: #f8fafc;
+    .tab-btn.active { background: var(--navy); color: #fff; }
+    .panel {
+      display: none;
+      background: var(--card);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      overflow-x: auto;
     }
-    .custom-scrollbar::-webkit-scrollbar {
-      height: 8px;
-      width: 8px;
+    .panel.active { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: var(--navy); color: #fff; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
     }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #94a3b8;
-      border-radius: 999px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
+    .bg-on { background: var(--green); }
+    .bg-off { background: var(--red); }
+    .bg-idle { background: var(--amber); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- Toast Notification -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
-
-  <!-- Top Header -->
-  <header class="brand-header text-white border-b-4 border-amber-400 sticky top-0 z-30 shadow-xl">
-    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-
-      <!-- Brand Logo (512.PNG) + Crisp Name -->
-      <div class="flex items-center gap-3.5">
-        <div class="w-14 h-14 rounded-2xl bg-white border-2 border-white/90 shadow-lg p-1 flex items-center justify-center shrink-0 overflow-hidden">
-          <img
-            id="brand-logo"
-            src="512.PNG"
-            alt="DIP URJA Logo"
-            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='512.png';}else{this.style.display='none';document.getElementById('logo-fallback').style.display='flex';}"
-            class="w-full h-full object-contain"
-          />
-          <div
-            id="logo-fallback"
-            class="hidden w-full h-full rounded-xl bg-gradient-to-br from-orange-500 to-amber-400 items-center justify-center font-extrabold text-2xl text-slate-950"
-          >
-            D
-          </div>
-        </div>
-        <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight text-white">
-            DIP URJA POWER SOLUTIONS
-          </h1>
-          <div class="flex items-center gap-2 mt-1 flex-wrap">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
-              PM Surya Ghar
-            </span>
-            <p class="text-xs sm:text-sm font-semibold text-blue-100">
-              Liaisoning, Sales &amp; Payment Alert Portal
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bright Crisp Action Buttons -->
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <button id="btn-export-excel" class="pro-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"></path>
-          </svg>
-          Excel (.xlsx)
-        </button>
-        <button id="btn-export-pdf" class="pro-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-          </svg>
-          PDF Report
-        </button>
-        <button id="btn-add-customer" class="pro-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
-          </svg>
-          Add Customer
-        </button>
-      </div>
+<body>
+  <header>
+    <div>
+      <h1>📍 DIP URJA POWER SOLUTIONS — Field Staff Geo Tracking</h1>
+      <div class="sub">Live Map • Day Route Playback • Auto KM Counter • Stops &amp; Idle Time • Tracking On/Off Log</div>
     </div>
+    <div id="statusBadge" class="badge bg-off">TRACKING OFF</div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-[1520px] mx-auto px-4 sm:px-6 py-6 w-full flex-1 space-y-5">
-
-    <!-- 3-Day Delay Alert Banner -->
-    <div id="overdue-banner" class="hidden bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-2xl border-2 border-red-800 shadow-lg p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-amber-300 text-slate-950 flex items-center justify-center font-extrabold text-2xl shrink-0 shadow animate-pulse">
-          !
-        </div>
-        <div>
-          <p class="font-extrabold text-sm sm:text-base tracking-tight">
-            Action Required: <span id="overdue-banner-count">0</span> Customer(s) Overdue After Payment
-          </p>
-          <p class="text-xs sm:text-sm font-medium text-red-100">
-            Payment received more than 3 days ago, but Stage 1 (Portal Registration) has not started yet.
-          </p>
-        </div>
-      </div>
-      <button onclick="filterOverdueOnly()" class="pro-btn px-4 py-2 rounded-xl bg-white hover:bg-amber-100 text-red-700 font-extrabold text-xs sm:text-sm shrink-0 cursor-pointer">
-        Show Overdue Only
-      </button>
+  <div class="container">
+    <!-- Controls -->
+    <div class="controls">
+      <input type="text" id="empName" placeholder="Employee Name (e.g., Amol Sonavane)" value="Amol Sonavane" />
+      <input type="text" id="empId" placeholder="ID / Mobile" value="EMP-01" style="width:120px;" />
+      <button class="btn btn-start" id="btnStart" onclick="startTracking()">▶ Start Tracking</button>
+      <button class="btn btn-stop" id="btnStop" onclick="stopTracking()" disabled>⏹ Stop Tracking</button>
+      <button class="btn btn-export" onclick="exportCSV()">📥 Export Report (CSV)</button>
+      <button class="btn btn-clear" onclick="clearTodayData()">🗑 Reset Data</button>
     </div>
 
-    <!-- High-Contrast Executive KPI Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
-      <div class="card-elevated rounded-2xl p-4 border-t-4 border-t-blue-600">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">Total Applications</p>
-        <p id="kpi-total" class="text-3xl font-extrabold text-slate-950 font-mono-num mt-1">0</p>
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi green">
+        <div class="label">Auto KM Counter</div>
+        <div class="value" id="kpiKm">0.00 km</div>
       </div>
-      <div class="card-elevated rounded-2xl p-4 border-t-4 border-t-amber-500">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">DCR Projects</p>
-        <p id="kpi-dcr" class="text-3xl font-extrabold text-slate-950 font-mono-num mt-1">0</p>
+      <div class="kpi">
+        <div class="label">GPS Points Logged</div>
+        <div class="value" id="kpiPoints">0</div>
       </div>
-      <div class="card-elevated rounded-2xl p-4 border-t-4 border-t-emerald-600">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Payment Received</p>
-        <p id="kpi-paid" class="text-3xl font-extrabold text-slate-950 font-mono-num mt-1">0</p>
+      <div class="kpi amber">
+        <div class="label">Stops / Idle Events</div>
+        <div class="value" id="kpiStops">0</div>
       </div>
-      <div class="card-elevated rounded-2xl p-4 border-t-4 border-t-rose-600">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">3-Day Delay Alerts</p>
-        <p id="kpi-alerts" class="text-3xl font-extrabold text-rose-600 font-mono-num mt-1">0</p>
+      <div class="kpi red">
+        <div class="label">Current Idle Time</div>
+        <div class="value" id="kpiIdle">0 min</div>
       </div>
-      <div class="col-span-2 lg:col-span-1 card-elevated rounded-2xl p-4 border-t-4 border-t-orange-500">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700">Total Capacity</p>
-        <p id="kpi-kw" class="text-3xl font-extrabold text-slate-950 font-mono-num mt-1">0 kW</p>
-      </div>
-    </section>
-
-    <!-- Search & Filters Bar -->
-    <section class="card-elevated rounded-2xl p-4 flex flex-col md:flex-row gap-3">
-      <div class="flex-1 relative">
-        <input id="search-input" type="text" placeholder="Search Name, Sales Member, Billing Name, Consumer No., Contact, or Address..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-slate-50 focus:bg-white font-semibold text-sm text-slate-950 placeholder:text-slate-500 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
-      </div>
-      <select id="filter-project-type" class="px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-bold text-sm text-slate-900 bg-white focus:outline-none focus:border-blue-600 cursor-pointer">
-        <option value="all">All Types</option>
-        <option value="DCR">DCR</option>
-        <option value="Non-DCR">Non-DCR</option>
-      </select>
-      <select id="filter-payment" class="px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-bold text-sm text-slate-900 bg-white focus:outline-none focus:border-blue-600 cursor-pointer">
-        <option value="all">All Payments</option>
-        <option value="Received">Payment Received</option>
-        <option value="Partial">Partial Payment</option>
-        <option value="Pending">Payment Pending</option>
-        <option value="overdue">3-Day Delay Alert</option>
-      </select>
-      <select id="filter-stage" class="px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-bold text-sm text-slate-900 bg-white focus:outline-none focus:border-blue-600 cursor-pointer">
-        <option value="all">All Stages</option>
-        <option value="0">1. Portal Registration</option>
-        <option value="1">2. TFR Approval</option>
-        <option value="2">3. Vendor &amp; Agreement</option>
-        <option value="3">4. Material &amp; Install</option>
-        <option value="4">5. WCR &amp; DCR Upload</option>
-        <option value="5">6. Net Metering</option>
-        <option value="6">7. Commissioning Cert</option>
-        <option value="7">8. Subsidy DBT Credit</option>
-        <option value="done">Completed (8/8)</option>
-      </select>
-    </section>
-
-    <!-- Status Legend Strip -->
-    <div class="bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 text-xs font-bold text-blue-950 flex items-center justify-between flex-wrap gap-2">
-      <span>Click directly on any field inside the table to edit inline — changes auto-save immediately.</span>
-      <span class="text-rose-700 font-extrabold">Alert Rule: Payment Received &amp; Work Not Started &gt; 3 Days</span>
     </div>
 
-    <!-- Desktop Table View -->
-    <section class="hidden md:block card-elevated rounded-2xl overflow-hidden">
-      <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider border-b-2 border-blue-600">
-              <th class="px-3.5 py-4 font-extrabold">Customer / Contact / Address</th>
-              <th class="px-3.5 py-4 font-extrabold">Consumer No. / BU</th>
-              <th class="px-3.5 py-4 font-extrabold">Sales Member</th>
-              <th class="px-3.5 py-4 font-extrabold">Payment Received</th>
-              <th class="px-3.5 py-4 font-extrabold">Type / kW / Brand</th>
-              <th class="px-3.5 py-4 font-extrabold">Current Stage / Back Office Note</th>
-              <th class="px-3.5 py-4 font-extrabold">Progress</th>
-              <th class="px-3.5 py-4 font-extrabold text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="desktop-table-body" class="divide-y divide-slate-200 text-sm bg-white"></tbody>
-        </table>
-      </div>
-      <div id="desktop-empty" class="hidden p-12 text-center text-slate-600 font-bold text-base">
-        No customer applications found. Click <span class="text-blue-700">Add Customer</span> to get started.
-      </div>
-    </section>
+    <!-- Live Map -->
+    <div id="map"></div>
 
-    <!-- Mobile Card View -->
-    <section id="mobile-card-list" class="md:hidden space-y-4"></section>
-    <div id="mobile-empty" class="hidden md:hidden card-elevated rounded-2xl p-8 text-center text-slate-600 font-bold">
-      No customer applications found.
+    <!-- Day Route Playback -->
+    <div class="playback-bar">
+      <button class="btn btn-play" id="btnPlay" onclick="togglePlayback()">⏯ Replay Day Route</button>
+      <input type="range" id="playbackSlider" min="0" max="0" value="0" oninput="scrubPlayback(this.value)" />
+      <span id="playbackTime" style="font-weight:700; min-width:90px; text-align:right;">--:--:--</span>
     </div>
 
-  </main>
+    <!-- Report Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('logTab', this)">🔌 Tracking On/Off Log</button>
+      <button class="tab-btn" onclick="openTab('stopsTab', this)">🛑 Stops &amp; Idle Time</button>
+      <button class="tab-btn" onclick="openTab('routeTab', this)">🗺 GPS Route Log</button>
+    </div>
 
-  <!-- Footer -->
-  <footer class="bg-slate-900 text-slate-200 text-center py-3.5 px-4 text-xs font-semibold border-t-4 border-orange-500 mt-8">
-    DIP URJA POWER SOLUTIONS &bull; Nashik, Maharashtra &bull; PM Surya Ghar Liaisoning, Sales &amp; Payment Alert Portal
-  </footer>
+    <div id="logTab" class="panel active">
+      <table>
+        <thead>
+          <tr><th>Time</th><th>Employee</th><th>Event</th><th>Coordinates</th></tr>
+        </thead>
+        <tbody id="onOffBody"></tbody>
+      </table>
+    </div>
 
-  <!-- Add / Edit Full Customer Modal -->
-  <div id="modal-add-edit" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl border-2 border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden my-auto">
-      <div class="brand-header text-white px-6 py-4 flex items-center justify-between border-b-2 border-amber-400">
-        <h2 id="modal-add-edit-title" class="text-lg font-extrabold tracking-tight">Add New Customer</h2>
-        <button onclick="closeAddEditModal()" class="text-white hover:text-amber-300 font-extrabold text-2xl leading-none cursor-pointer">&times;</button>
-      </div>
-      <form id="form-customer" class="p-6 space-y-4 bg-white">
-        <input type="hidden" id="inp-id" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Customer Name *</label>
-            <input id="inp-name" required type="text" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 bg-white font-semibold text-sm text-slate-950 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Billing Name (As on Light Bill) *</label>
-            <input id="inp-billing-name" required type="text" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 bg-white font-semibold text-sm text-slate-950 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Consumer Number (12-Digit) *</label>
-            <input id="inp-consumer" required type="text" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 bg-white font-mono-num font-bold text-sm text-slate-950 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Contact Number *</label>
-            <input id="inp-mobile" required type="tel" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 bg-white font-semibold text-sm text-slate-950 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Sales Team Member *</label>
-            <input id="inp-sales-member" required type="text" placeholder="e.g. Amol Sonavane" class="w-full px-3 py-2 rounded-xl border-2 border-amber-300 focus:border-orange-500 bg-amber-50 font-bold text-sm text-slate-950 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">BU Code / Sub-Division</label>
-            <input id="inp-bu" type="text" placeholder="e.g. BU 5410" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 bg-white font-semibold text-sm text-slate-950 focus:outline-none" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Site Address *</label>
-            <input id="inp-address" required type="text" placeholder="e.g. Indira Nagar, Nashik" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 bg-white font-semibold text-sm text-slate-950 focus:outline-none" />
-          </div>
+    <div id="stopsTab" class="panel">
+      <table>
+        <thead>
+          <tr><th>Start Time</th><th>End Time</th><th>Idle Duration</th><th>Location (Lat, Lng)</th></tr>
+        </thead>
+        <tbody id="stopsBody"></tbody>
+      </table>
+    </div>
 
-          <!-- Payment Section inside Modal -->
-          <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3.5">
-            <div>
-              <label class="block text-[11px] font-extrabold uppercase text-emerald-900 mb-1">Payment Status</label>
-              <select id="inp-pay-status" class="w-full px-2.5 py-2 rounded-lg border-2 border-emerald-300 font-bold text-xs text-slate-950 bg-white focus:outline-none focus:border-emerald-600">
-                <option value="Pending">Pending</option>
-                <option value="Partial">Partial</option>
-                <option value="Received">Received</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-extrabold uppercase text-emerald-900 mb-1">Amount Received (₹)</label>
-              <input id="inp-pay-amount" type="number" min="0" step="100" value="0" class="w-full px-2.5 py-2 rounded-lg border-2 border-emerald-300 font-mono-num font-bold text-xs text-slate-950 bg-white focus:outline-none focus:border-emerald-600" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-extrabold uppercase text-emerald-900 mb-1">Payment Date</label>
-              <input id="inp-pay-date" type="date" class="w-full px-2.5 py-2 rounded-lg border-2 border-emerald-300 font-semibold text-xs text-slate-950 bg-white focus:outline-none focus:border-emerald-600" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Project Type (DCR / Non-DCR) *</label>
-            <select id="inp-project-type" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 font-bold text-sm text-slate-950 bg-white focus:outline-none">
-              <option value="DCR">DCR (Subsidy Eligible)</option>
-              <option value="Non-DCR">Non-DCR</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Solar kW *</label>
-              <input id="inp-solar" required type="number" step="0.1" value="3" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 bg-white font-mono-num font-bold text-sm text-slate-950 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Brand</label>
-              <select id="inp-brand" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 font-bold text-sm text-slate-950 bg-white focus:outline-none">
-                <option value="Waaree">Waaree</option>
-                <option value="Adani">Adani</option>
-                <option value="Regular">Regular</option>
-              </select>
-            </div>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Back Office Procedure / Status Notes</label>
-            <textarea id="inp-backoffice" rows="2" placeholder="e.g. Portal ID created, TFR filed at MSEDCL..." class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 bg-white font-semibold text-sm text-slate-950 focus:outline-none"></textarea>
-          </div>
-        </div>
-        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
-          <button type="button" onclick="closeAddEditModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm cursor-pointer">Cancel</button>
-          <button type="submit" class="pro-btn px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-extrabold text-sm cursor-pointer">Save Customer</button>
-        </div>
-      </form>
+    <div id="routeTab" class="panel">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Time</th><th>Latitude</th><th>Longitude</th><th>Accuracy</th><th>Total KM</th></tr>
+        </thead>
+        <tbody id="routeBody"></tbody>
+      </table>
     </div>
   </div>
 
-  <!-- Detail / Back Office Procedure / Stage / Docs Modal -->
-  <div id="modal-detail" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-40 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl border-2 border-slate-200 shadow-2xl w-full max-w-4xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-      <div class="brand-header text-white px-6 py-4 flex items-center justify-between border-b-2 border-amber-400 shrink-0">
-        <div>
-          <h2 id="detail-name" class="text-xl font-extrabold tracking-tight">Customer Name</h2>
-          <p id="detail-sub" class="text-xs font-semibold text-blue-100 mt-0.5"></p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="detail-btn-edit" class="pro-btn px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs cursor-pointer">Edit Details</button>
-          <button id="detail-btn-delete" class="pro-btn px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs cursor-pointer">Delete</button>
-          <button onclick="closeDetailModal()" class="text-white hover:text-amber-300 font-extrabold text-2xl leading-none ml-2 cursor-pointer">&times;</button>
-        </div>
-      </div>
-
-      <div class="p-6 overflow-y-auto custom-scrollbar space-y-6 flex-1 bg-slate-50">
-        <!-- Detail Alert Box (if overdue) -->
-        <div id="detail-alert-box" class="hidden bg-rose-50 border-2 border-rose-500 text-rose-900 rounded-xl p-3.5 font-bold text-xs"></div>
-
-        <!-- Back Office Procedure Notes Box -->
-        <div class="bg-white border-2 border-blue-200 rounded-xl p-4 shadow-sm space-y-2">
-          <label class="block text-xs font-extrabold uppercase text-blue-900">Back Office Procedure &amp; Action Notes (Editable)</label>
-          <textarea id="detail-backoffice" rows="2" class="w-full px-3 py-2 rounded-lg border-2 border-slate-300 focus:border-blue-600 bg-slate-50 focus:bg-white font-semibold text-sm text-slate-950 focus:outline-none"></textarea>
-          <div class="flex justify-end">
-            <button id="btn-save-backoffice" class="pro-btn px-4 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs cursor-pointer">Save Note</button>
-          </div>
-        </div>
-
-        <!-- Quick WhatsApp Templates -->
-        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
-          <div>
-            <p class="text-xs font-extrabold uppercase text-emerald-950">1-Click Customer WhatsApp Update</p>
-            <p class="text-xs font-semibold text-emerald-800">Send instant stage updates in English or Marathi.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="wa-btn-en" class="pro-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer">English</button>
-            <button id="wa-btn-mr" class="pro-btn px-4 py-2 rounded-xl bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs cursor-pointer">मराठी</button>
-          </div>
-        </div>
-
-        <!-- 8-Stage Liaisoning Tracker -->
-        <div>
-          <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900 mb-3">8-Stage Back Office &amp; Liaisoning Pipeline</h3>
-          <div id="detail-stages" class="space-y-2.5"></div>
-        </div>
-
-        <!-- 6-Document Checklist Vault -->
-        <div>
-          <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900 mb-3">Document Checklist Vault</h3>
-          <div id="detail-docs" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Application Script -->
   <script>
-    const STORAGE_KEY = 'dups_pm_surya_ghar_v2';
-    const LEGACY_KEYS = ['dups_pm_surya_ghar_v3', 'dups_pm_surya_ghar_v1'];
+    // Initialize Map centered on Nashik, Maharashtra
+    const map = L.map('map').setView([20.0110, 73.7903], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
 
-    const STAGES_DEF = [
-      { id: 0, label: '1. Portal Registration' },
-      { id: 1, label: '2. Technical Feasibility (TFR)' },
-      { id: 2, label: '3. Vendor & Agreement' },
-      { id: 3, label: '4. Material & Installation' },
-      { id: 4, label: '5. WCR & DCR Upload' },
-      { id: 5, label: '6. Net Metering & Inspection' },
-      { id: 6, label: '7. Commissioning Certificate' },
-      { id: 7, label: '8. Subsidy DBT Credit' },
-    ];
+    let routeLine = L.polyline([], { color: '#1d5b9b', weight: 5 }).addTo(map);
+    let liveMarker = null;
+    let playbackMarker = null;
+    let stopMarkers = [];
 
-    const DOCS_DEF = [
-      { key: 'bill', label: 'Latest Electricity Bill' },
-      { key: 'aadhaar', label: 'Aadhaar Card (Front & Back)' },
-      { key: 'pan', label: 'PAN Card' },
-      { key: 'bank', label: 'Bank Passbook / Cancelled Cheque' },
-      { key: 'photo', label: 'Site / Roof Photo' },
-      { key: 'agreement', label: 'Signed Vendor-Consumer Agreement' },
-    ];
+    // Persistent State (saved in browser localStorage)
+    let state = JSON.parse(localStorage.getItem('dip_urja_geo_state') || 'null') || {
+      points: [],     // { lat, lng, acc, time, distKm }
+      onOffLogs: [],  // { time, emp, event, coord }
+      stops: [],      // { startTime, endTime, durationMin, lat, lng }
+      totalKm: 0
+    };
 
-    const DEFAULT_CUSTOMERS = [
-      {
-        id: 'cust-1',
-        name: 'Rajesh Deshmukh',
-        billingName: 'Rajesh S. Deshmukh',
-        salesMember: 'Amol Sonavane',
-        mobile: '9823011223',
-        consumerNo: '057541001122',
-        buCode: 'BU 5410',
-        address: 'Indira Nagar, Nashik',
-        projectType: 'DCR',
-        solarKw: 3,
-        brand: 'Waaree',
-        paymentStatus: 'Received',
-        paymentAmount: 50000,
-        paymentDate: '2026-12-10',
-        backOfficeNote: 'TFR Approved; Agreement copy sent for signature.',
-        stages: [
-          { done: true, date: '2026-12-11', staff: 'Amol Sonavane', remark: 'Registered on portal' },
-          { done: true, date: '2026-12-12', staff: 'Amol Sonavane', remark: 'TFR Approved' },
-          { done: false, date: '', staff: 'Darshana Jivrak', remark: 'Agreement pending signature' },
-          { done: false, date: '', staff: '', remark: '' },
-          { done: false, date: '', staff: '', remark: '' },
-          { done: false, date: '', staff: '', remark: '' },
-          { done: false, date: '', staff: '', remark: '' },
-          { done: false, date: '', staff: '', remark: '' },
-        ],
-        docs: { bill: 'Verified', aadhaar: 'Verified', pan: 'Verified', bank: 'Uploaded', photo: 'Verified', agreement: 'Pending' }
-      },
-      {
-        id: 'cust-2',
-        name: 'Sunita Kulkarni',
-        billingName: 'Sunita M. Kulkarni',
-        salesMember: 'Darshana Jivrak',
-        mobile: '9850122334',
-        consumerNo: '057541003344',
-        buCode: 'BU 5410',
-        address: 'Gangapur Road, Nashik',
-        projectType: 'DCR',
-        solarKw: 5,
-        brand: 'Adani',
-        paymentStatus: 'Received',
-        paymentAmount: 100000,
-        paymentDate: '2026-12-12',
-        backOfficeNote: 'Payment received on Dec 12 — work NOT started yet! Urgent follow-up.',
-        stages: [
-          { done: false, date: '', staff: 'Amol Sonavane', remark: 'Pending start' },
-          { done: false, date: '', staff: '', remark: '' },
-          { done: false, date: '', staff: '', remark: '' },
-          { done: false, date: '', staff: '', remark: '' },
-          { done: false, date: '', staff: '', remark: '' },
-          { done: false, date: '', staff: '', remark: '' },
-          { done: false, date: '', staff: '', remark: '' },
-          { done: false, date: '', staff: '', remark: '' },
-        ],
-        docs: { bill: 'Verified', aadhaar: 'Verified', pan: 'Verified', bank: 'Verified', photo: 'Pending', agreement: 'Pending' }
-      },
-      {
-        id: 'cust-3',
-        name: 'Prakash Patil',
-        billingName: 'Prakash B. Patil',
-        salesMember: 'Nilesh Jadhav',
-        mobile: '9765433445',
-        consumerNo: '057541005566',
-        buCode: 'BU 5410',
-        address: 'Panchavati, Nashik',
-        projectType: 'Non-DCR',
-        solarKw: 2,
-        brand: 'Regular',
-        paymentStatus: 'Received',
-        paymentAmount: 120000,
-        paymentDate: '2026-11-28',
-        backOfficeNote: 'All stages completed & closed.',
-        stages: STAGES_DEF.map(() => ({ done: true, date: '2026-12-10', staff: 'Darshana Jivrak', remark: 'Completed' })),
-        docs: { bill: 'Verified', aadhaar: 'Verified', pan: 'Verified', bank: 'Verified', photo: 'Verified', agreement: 'Verified' }
-      }
-    ];
+    let watchId = null;
+    let idleAnchor = null;     // First point where employee stayed stationary
+    let activeStopRecorded = false;
+    let playTimer = null;
 
-    let customers = [];
-    let activeDetailId = null;
-
-    function normalizeCustomer(c) {
-      return {
-        ...c,
-        billingName: c.billingName || c.name || '',
-        salesMember: c.salesMember || '',
-        projectType: c.projectType || 'DCR',
-        paymentStatus: c.paymentStatus || 'Pending',
-        paymentAmount: Number(c.paymentAmount || 0),
-        paymentDate: c.paymentDate || '',
-        backOfficeNote: c.backOfficeNote || '',
-        buCode: c.buCode || '',
-      };
+    // Haversine formula to calculate distance between two GPS points in KM
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function loadData() {
-      let raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        for (const key of LEGACY_KEYS) {
-          const fallbackRaw = localStorage.getItem(key);
-          if (fallbackRaw) {
-            raw = fallbackRaw;
-            localStorage.setItem(STORAGE_KEY, fallbackRaw);
-            break;
+    function saveState() {
+      localStorage.setItem('dip_urja_geo_state', JSON.stringify(state));
+    }
+
+    function startTracking() {
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser.');
+        return;
+      }
+      const emp = document.getElementById('empName').value.trim() || 'Unknown';
+      document.getElementById('btnStart').disabled = true;
+      document.getElementById('btnStop').disabled = false;
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = 'TRACKING ON';
+      badge.className = 'badge bg-on';
+
+      logOnOff(emp, 'ON', null);
+
+      watchId = navigator.geolocation.watchPosition(onPosition, onGeoError, {
+        enableHighAccuracy: true,
+        maximumAge: 5000,
+        timeout: 15000
+      });
+    }
+
+    function stopTracking() {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      const emp = document.getElementById('empName').value.trim() || 'Unknown';
+      document.getElementById('btnStart').disabled = false;
+      document.getElementById('btnStop').disabled = true;
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = 'TRACKING OFF';
+      badge.className = 'badge bg-off';
+
+      const last = state.points[state.points.length - 1];
+      logOnOff(emp, 'OFF', last ? `${last.lat.toFixed(5)}, ${last.lng.toFixed(5)}` : null);
+    }
+
+    function onPosition(pos) {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      const acc = Math.round(pos.coords.accuracy);
+      const now = Date.now();
+
+      // Update ON log coordinates if missing
+      const lastLog = state.onOffLogs[state.onOffLogs.length - 1];
+      if (lastLog && lastLog.event === 'ON' && !lastLog.coord) {
+        lastLog.coord = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      }
+
+      const prev = state.points[state.points.length - 1];
+      if (prev) {
+        const dKm = haversineKm(prev.lat, prev.lng, lat, lng);
+        const dMeters = dKm * 1000;
+
+        // Stops & Idle Detection (within 30m radius)
+        if (dMeters < 30) {
+          if (!idleAnchor) {
+            idleAnchor = { lat, lng, startTime: now };
+            activeStopRecorded = false;
+          }
+          const idleMin = Math.floor((now - idleAnchor.startTime) / 60000);
+          document.getElementById('kpiIdle').textContent = `${idleMin} min`;
+          if (idleMin >= 2 && !activeStopRecorded) {
+            state.stops.push({
+              startTime: idleAnchor.startTime,
+              endTime: now,
+              durationMin: idleMin,
+              lat, lng
+            });
+            activeStopRecorded = true;
+          } else if (activeStopRecorded && state.stops.length > 0) {
+            const st = state.stops[state.stops.length - 1];
+            st.endTime = now;
+            st.durationMin = idleMin;
+          }
+          saveState();
+          renderUI();
+          return; // Skip adding jitter point to KM counter
+        } else {
+          // Employee moved > 30m
+          idleAnchor = null;
+          activeStopRecorded = false;
+          document.getElementById('kpiIdle').textContent = '0 min';
+          // Ignore extreme GPS jumps (>2 km in a single update)
+          if (dKm < 2) {
+            state.totalKm += dKm;
           }
         }
+      } else {
+        idleAnchor = { lat, lng, startTime: now };
       }
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          customers = Array.isArray(parsed) && parsed.length > 0
-            ? parsed.map(normalizeCustomer)
-            : [...DEFAULT_CUSTOMERS];
-        } catch {
-          customers = [...DEFAULT_CUSTOMERS];
+
+      state.points.push({
+        lat, lng, acc,
+        time: now,
+        distKm: Number(state.totalKm.toFixed(3))
+      });
+
+      saveState();
+      renderUI();
+    }
+
+    function onGeoError(err) {
+      alert('GPS Error: ' + err.message + '\nPlease allow Location permission in your browser.');
+    }
+
+    function logOnOff(emp, event, coord) {
+      state.onOffLogs.push({
+        time: Date.now(),
+        emp,
+        event,
+        coord: coord || ''
+      });
+      saveState();
+      renderUI();
+    }
+
+    function renderUI() {
+      // KPIs
+      document.getElementById('kpiKm').textContent = `${state.totalKm.toFixed(2)} km`;
+      document.getElementById('kpiPoints').textContent = state.points.length;
+      document.getElementById('kpiStops').textContent = state.stops.length;
+
+      // Map route
+      const latlngs = state.points.map(p => [p.lat, p.lng]);
+      routeLine.setLatLngs(latlngs);
+      if (latlngs.length > 0) {
+        const last = latlngs[latlngs.length - 1];
+        if (!liveMarker) {
+          liveMarker = L.marker(last).addTo(map).bindPopup('Live Position');
+          map.setView(last, 15);
+        } else {
+          liveMarker.setLatLng(last);
         }
+      }
+
+      // Stop markers
+      stopMarkers.forEach(m => map.removeLayer(m));
+      stopMarkers = state.stops.map(s =>
+        L.circleMarker([s.lat, s.lng], { radius: 8, color: '#d97706', fillOpacity: 0.85 })
+          .addTo(map)
+          .bindPopup(`Stop: ${s.durationMin} min`)
+      );
+
+      // Playback slider
+      const slider = document.getElementById('playbackSlider');
+      slider.max = Math.max(0, state.points.length - 1);
+
+      // Tables
+      document.getElementById('onOffBody').innerHTML = state.onOffLogs.slice().reverse().map(l => `
+        <tr>
+          <td>${new Date(l.time).toLocaleTimeString()}</td>
+          <td>${l.emp}</td>
+          <td><span class="badge ${l.event === 'ON' ? 'bg-on' : 'bg-off'}">${l.event}</span></td>
+          <td>${l.coord || 'Fetching GPS...'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('stopsBody').innerHTML = state.stops.slice().reverse().map(s => `
+        <tr>
+          <td>${new Date(s.startTime).toLocaleTimeString()}</td>
+          <td>${new Date(s.endTime).toLocaleTimeString()}</td>
+          <td><span class="badge bg-idle">${s.durationMin} min</span></td>
+          <td>${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('routeBody').innerHTML = state.points.slice().reverse().map((p, idx) => `
+        <tr>
+          <td>${state.points.length - idx}</td>
+          <td>${new Date(p.time).toLocaleTimeString()}</td>
+          <td>${p.lat.toFixed(6)}</td>
+          <td>${p.lng.toFixed(6)}</td>
+          <td>±${p.acc} m</td>
+          <td>${p.distKm.toFixed(2)} km</td>
+        </tr>
+      `).join('');
+    }
+
+    // Day Route Playback
+    function scrubPlayback(idx) {
+      const p = state.points[idx];
+      if (!p) return;
+      document.getElementById('playbackTime').textContent = new Date(p.time).toLocaleTimeString();
+      if (!playbackMarker) {
+        playbackMarker = L.circleMarker([p.lat, p.lng], { radius: 9, color: '#dc2626', fillColor: '#fff', fillOpacity: 1, weight: 3 }).addTo(map);
       } else {
-        customers = [...DEFAULT_CUSTOMERS];
-        saveData();
-      }
-    }
-
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
-    }
-
-    function getCompletedStageCount(c) {
-      return c.stages.filter(s => s.done).length;
-    }
-
-    function getCurrentStageIndex(c) {
-      const idx = c.stages.findIndex(s => !s.done);
-      return idx === -1 ? 7 : idx;
-    }
-
-    function getDocStats(c) {
-      return DOCS_DEF.filter(d => c.docs[d.key] === 'Verified' || c.docs[d.key] === 'Uploaded').length;
-    }
-
-    function getDelayAlertInfo(c) {
-      const hasPaid = c.paymentStatus === 'Received' || c.paymentStatus === 'Partial';
-      const workNotStarted = !c.stages[0].done;
-      if (!hasPaid || !workNotStarted || !c.paymentDate) {
-        return { isOverdue: false, days: 0 };
-      }
-      const payTime = new Date(c.paymentDate + 'T00:00:00').getTime();
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const diffDays = Math.floor((today.getTime() - payTime) / (1000 * 60 * 60 * 24));
-      return { isOverdue: diffDays > 3, days: diffDays };
-    }
-
-    function filterOverdueOnly() {
-      document.getElementById('filter-payment').value = 'overdue';
-      renderAll();
-    }
-
-    function showToast(msg, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const bg = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-amber-300';
-      el.className = `${bg} px-4 py-3 rounded-xl shadow-xl font-bold text-sm border border-white/20`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 2600);
-    }
-
-    function inlineUpdate(id, field, value) {
-      const c = customers.find(x => x.id === id);
-      if (!c) return;
-      if (field === 'paymentAmount' || field === 'solarKw') {
-        c[field] = Number(value || 0);
-      } else {
-        c[field] = String(value).trim();
-      }
-      if (field === 'paymentStatus' && (value === 'Received' || value === 'Partial') && !c.paymentDate) {
-        c.paymentDate = new Date().toISOString().split('T')[0];
-      }
-      saveData();
-      renderAll();
-      showToast('Saved changes');
-    }
-
-    function quickSetStage(id, value) {
-      const c = customers.find(x => x.id === id);
-      if (!c) return;
-      const todayStr = new Date().toISOString().split('T')[0];
-
-      if (value === 'done') {
-        c.stages.forEach(st => {
-          st.done = true;
-          if (!st.date) st.date = todayStr;
-        });
-      } else {
-        const targetIdx = Number(value);
-        c.stages.forEach((st, idx) => {
-          st.done = idx < targetIdx;
-          if (st.done && !st.date) st.date = todayStr;
-        });
-      }
-      saveData();
-      renderAll();
-      showToast('Stage updated');
-    }
-
-    function escapeAttr(str) {
-      return String(str || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function renderAll() {
-      const query = document.getElementById('search-input').value.trim().toLowerCase();
-      const typeFilter = document.getElementById('filter-project-type').value;
-      const payFilter = document.getElementById('filter-payment').value;
-      const stageFilter = document.getElementById('filter-stage').value;
-
-      // KPIs & Overdue Count
-      const overdueList = customers.filter(c => getDelayAlertInfo(c).isOverdue);
-      document.getElementById('kpi-total').textContent = customers.length;
-      document.getElementById('kpi-dcr').textContent = customers.filter(c => c.projectType === 'DCR').length;
-      document.getElementById('kpi-paid').textContent = customers.filter(c => c.paymentStatus === 'Received').length;
-      document.getElementById('kpi-alerts').textContent = overdueList.length;
-      const totalKw = customers.reduce((sum, c) => sum + Number(c.solarKw || 0), 0);
-      document.getElementById('kpi-kw').textContent = `${totalKw.toFixed(1)} kW`;
-
-      // Top Overdue Banner
-      const banner = document.getElementById('overdue-banner');
-      if (overdueList.length > 0) {
-        banner.classList.remove('hidden');
-        document.getElementById('overdue-banner-count').textContent = overdueList.length;
-      } else {
-        banner.classList.add('hidden');
-      }
-
-      // Filter
-      const filtered = customers.filter(c => {
-        const matchesQuery =
-          !query ||
-          c.name.toLowerCase().includes(query) ||
-          (c.billingName || '').toLowerCase().includes(query) ||
-          (c.salesMember || '').toLowerCase().includes(query) ||
-          c.mobile.toLowerCase().includes(query) ||
-          c.consumerNo.toLowerCase().includes(query) ||
-          c.address.toLowerCase().includes(query);
-
-        const matchesType = typeFilter === 'all' || c.projectType === typeFilter;
-
-        let matchesPay = true;
-        if (payFilter === 'overdue') matchesPay = getDelayAlertInfo(c).isOverdue;
-        else if (payFilter !== 'all') matchesPay = c.paymentStatus === payFilter;
-
-        const done = getCompletedStageCount(c);
-        const currIdx = getCurrentStageIndex(c);
-        let matchesStage = true;
-        if (stageFilter === 'done') matchesStage = done === 8;
-        else if (stageFilter !== 'all') matchesStage = done < 8 && currIdx === Number(stageFilter);
-
-        return matchesQuery && matchesType && matchesPay && matchesStage;
-      });
-
-      // Desktop Table
-      const tbody = document.getElementById('desktop-table-body');
-      const dEmpty = document.getElementById('desktop-empty');
-      tbody.innerHTML = '';
-      if (filtered.length === 0) {
-        dEmpty.classList.remove('hidden');
-      } else {
-        dEmpty.classList.add('hidden');
-        filtered.forEach(c => {
-          const done = getCompletedStageCount(c);
-          const pct = Math.round((done / 8) * 100);
-          const currIdx = getCurrentStageIndex(c);
-          const alertInfo = getDelayAlertInfo(c);
-
-          const alertBadge = alertInfo.isOverdue
-            ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-600 text-white font-extrabold text-[10px] shadow-sm animate-pulse">DELAY: ${alertInfo.days}d</div>`
-            : '';
-
-          const tr = document.createElement('tr');
-          tr.className = alertInfo.isOverdue
-            ? 'bg-rose-50 hover:bg-rose-100/80 transition-colors'
-            : 'table-row-hover transition-colors';
-          tr.innerHTML = `
-            <td class="px-3.5 py-3.5 min-w-[215px]">
-              <input type="text" value="${escapeAttr(c.name)}" onchange="inlineUpdate('${c.id}','name',this.value)" placeholder="Customer Name" class="inline-edit font-extrabold text-slate-950 text-sm" />
-              <div class="flex items-center gap-1 mt-0.5">
-                <span class="text-[10px] font-extrabold text-slate-500 uppercase pl-1.5 shrink-0">Bill:</span>
-                <input type="text" value="${escapeAttr(c.billingName)}" onchange="inlineUpdate('${c.id}','billingName',this.value)" placeholder="Billing Name" class="inline-edit text-xs font-semibold text-slate-800" />
-              </div>
-              <div class="flex items-center gap-1 mt-0.5">
-                <input type="tel" value="${escapeAttr(c.mobile)}" onchange="inlineUpdate('${c.id}','mobile',this.value)" placeholder="Mobile" class="inline-edit text-[11px] font-bold text-blue-700 font-mono-num w-28" />
-                <input type="text" value="${escapeAttr(c.address)}" onchange="inlineUpdate('${c.id}','address',this.value)" placeholder="Address" class="inline-edit text-[11px] font-semibold text-slate-700" />
-              </div>
-            </td>
-            <td class="px-3.5 py-3.5 min-w-[145px]">
-              <input type="text" value="${escapeAttr(c.consumerNo)}" onchange="inlineUpdate('${c.id}','consumerNo',this.value)" placeholder="Consumer No." class="inline-edit font-mono-num text-xs font-bold text-blue-900" />
-              <input type="text" value="${escapeAttr(c.buCode)}" onchange="inlineUpdate('${c.id}','buCode',this.value)" placeholder="BU Code" class="inline-edit text-[11px] font-semibold text-slate-600 mt-0.5" />
-            </td>
-            <td class="px-3.5 py-3.5 min-w-[140px]">
-              <div class="bg-amber-50 border border-amber-300 rounded-lg px-1 py-0.5">
-                <input type="text" placeholder="Sales Name..." value="${escapeAttr(c.salesMember)}" onchange="inlineUpdate('${c.id}','salesMember',this.value)" class="inline-edit text-xs font-bold text-slate-950" />
-              </div>
-            </td>
-            <td class="px-3.5 py-3.5 min-w-[165px]">
-              <div class="flex items-center gap-1 mb-1">
-                <select onchange="inlineUpdate('${c.id}','paymentStatus',this.value)" class="px-2 py-0.5 rounded-md border text-[11px] font-bold cursor-pointer ${c.paymentStatus === 'Received' ? 'bg-emerald-600 text-white border-emerald-700' : c.paymentStatus === 'Partial' ? 'bg-amber-400 text-slate-950 border-amber-500' : 'bg-slate-200 text-slate-800 border-slate-300'}">
-                  <option value="Pending" ${c.paymentStatus === 'Pending' ? 'selected' : ''}>Pending</option>
-                  <option value="Partial" ${c.paymentStatus === 'Partial' ? 'selected' : ''}>Partial</option>
-                  <option value="Received" ${c.paymentStatus === 'Received' ? 'selected' : ''}>Received</option>
-                </select>
-                <span class="text-xs font-extrabold text-emerald-700">₹</span>
-                <input type="number" value="${c.paymentAmount || 0}" onchange="inlineUpdate('${c.id}','paymentAmount',this.value)" class="inline-edit font-mono-num text-xs font-bold text-slate-950 w-20" />
-              </div>
-              <input type="date" value="${c.paymentDate || ''}" onchange="inlineUpdate('${c.id}','paymentDate',this.value)" class="w-full px-2 py-1 rounded-md border border-slate-300 text-[11px] font-semibold text-slate-900 bg-white focus:border-blue-600 focus:outline-none" />
-            </td>
-            <td class="px-3.5 py-3.5 min-w-[145px]">
-              <div class="flex items-center gap-1 mb-1">
-                <select onchange="inlineUpdate('${c.id}','projectType',this.value)" class="px-2 py-0.5 rounded-md border text-[11px] font-bold cursor-pointer ${c.projectType === 'DCR' ? 'bg-blue-700 text-white border-blue-800' : 'bg-purple-700 text-white border-purple-800'}">
-                  <option value="DCR" ${c.projectType === 'DCR' ? 'selected' : ''}>DCR</option>
-                  <option value="Non-DCR" ${c.projectType === 'Non-DCR' ? 'selected' : ''}>Non-DCR</option>
-                </select>
-                <input type="number" step="0.1" value="${c.solarKw || 0}" onchange="inlineUpdate('${c.id}','solarKw',this.value)" class="inline-edit font-mono-num text-xs font-extrabold text-orange-600 w-14" />
-                <span class="text-[11px] font-bold text-slate-700">kW</span>
-              </div>
-              <select onchange="inlineUpdate('${c.id}','brand',this.value)" class="w-full px-2 py-1 rounded-md border border-slate-300 text-[11px] font-bold text-slate-900 bg-white cursor-pointer focus:border-blue-600 focus:outline-none">
-                <option value="Waaree" ${c.brand === 'Waaree' ? 'selected' : ''}>Waaree</option>
-                <option value="Adani" ${c.brand === 'Adani' ? 'selected' : ''}>Adani</option>
-                <option value="Regular" ${c.brand === 'Regular' ? 'selected' : ''}>Regular</option>
-              </select>
-            </td>
-            <td class="px-3.5 py-3.5 min-w-[220px]">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <select onchange="quickSetStage('${c.id}', this.value)" title="Change Current Stage" class="px-2 py-1 rounded-md border text-[11px] font-bold cursor-pointer ${done === 8 ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-blue-50 text-blue-950 border-blue-300'}">
-                  ${STAGES_DEF.map((s, idx) => `<option value="${idx}" ${done < 8 && currIdx === idx ? 'selected' : ''}>${s.label}</option>`).join('')}
-                  <option value="done" ${done === 8 ? 'selected' : ''}>Completed (8/8)</option>
-                </select>
-                ${alertBadge}
-              </div>
-              <input
-                type="text"
-                value="${escapeAttr(c.backOfficeNote || '')}"
-                placeholder="Click to add Back Office note..."
-                onchange="inlineUpdate('${c.id}','backOfficeNote',this.value)"
-                title="Click to edit Back Office / Alert note"
-                class="inline-edit text-[11px] font-semibold text-slate-900 mt-1.5 bg-slate-50 border border-slate-300"
-              />
-            </td>
-            <td class="px-3.5 py-3.5 w-24 cursor-pointer" onclick="openDetailModal('${c.id}')" title="Click to open 8-stage pipeline">
-              <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-900 mb-1">
-                <span class="font-mono-num">${done}/8</span>
-                <span class="font-mono-num">${pct}%</span>
-              </div>
-              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                <div class="h-full transition-all ${done === 8 ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-600 to-orange-500'}" style="width:${pct}%"></div>
-              </div>
-            </td>
-            <td class="px-3.5 py-3.5 text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5">
-                <button onclick="openAddEditModal('${c.id}')" title="Edit All Details" class="pro-btn px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] cursor-pointer">
-                  Edit
-                </button>
-                <button onclick="openWhatsAppQuick('${c.id}')" title="WhatsApp Update" class="pro-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer">
-                  WA
-                </button>
-                <button onclick="openDetailModal('${c.id}')" class="pro-btn px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white font-bold text-[11px] cursor-pointer">
-                  Back Office
-                </button>
-              </div>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-      }
-
-      // Mobile Cards
-      const mList = document.getElementById('mobile-card-list');
-      const mEmpty = document.getElementById('mobile-empty');
-      mList.innerHTML = '';
-      if (filtered.length === 0) {
-        mEmpty.classList.remove('hidden');
-      } else {
-        mEmpty.classList.add('hidden');
-        filtered.forEach(c => {
-          const done = getCompletedStageCount(c);
-          const pct = Math.round((done / 8) * 100);
-          const currIdx = getCurrentStageIndex(c);
-          const alertInfo = getDelayAlertInfo(c);
-
-          const card = document.createElement('div');
-          card.className = `${alertInfo.isOverdue ? 'bg-rose-50 border-rose-500' : 'bg-white border-slate-200'} rounded-2xl border-2 shadow-md p-4 space-y-3`;
-          card.innerHTML = `
-            ${alertInfo.isOverdue ? `<div class="bg-rose-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg animate-pulse">DELAY ALERT: Payment received ${alertInfo.days} days ago — Work not started</div>` : ''}
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex-1">
-                <input type="text" value="${escapeAttr(c.name)}" onchange="inlineUpdate('${c.id}','name',this.value)" placeholder="Customer Name" class="inline-edit font-extrabold text-base text-slate-950" />
-                <input type="text" value="${escapeAttr(c.billingName)}" onchange="inlineUpdate('${c.id}','billingName',this.value)" placeholder="Billing Name" class="inline-edit text-xs font-semibold text-slate-600" />
-              </div>
-              <select onchange="inlineUpdate('${c.id}','projectType',this.value)" class="px-2.5 py-1 rounded-lg ${c.projectType === 'DCR' ? 'bg-blue-700 text-white' : 'bg-purple-700 text-white'} font-bold text-[11px] shrink-0">
-                <option value="DCR" ${c.projectType === 'DCR' ? 'selected' : ''}>DCR</option>
-                <option value="Non-DCR" ${c.projectType === 'Non-DCR' ? 'selected' : ''}>Non-DCR</option>
-              </select>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="bg-blue-50 border border-blue-200 rounded-lg px-2 py-1.5">
-                <span class="text-[10px] font-extrabold text-blue-800 uppercase block">Consumer No.</span>
-                <input type="text" value="${escapeAttr(c.consumerNo)}" onchange="inlineUpdate('${c.id}','consumerNo',this.value)" class="inline-edit font-mono-num text-xs font-bold text-slate-950" />
-              </div>
-              <div class="bg-amber-50 border border-amber-300 rounded-lg px-2 py-1.5">
-                <span class="text-[10px] font-extrabold text-amber-800 uppercase block">Sales Member</span>
-                <input type="text" value="${escapeAttr(c.salesMember)}" onchange="inlineUpdate('${c.id}','salesMember',this.value)" class="inline-edit text-xs font-bold text-slate-950" />
-              </div>
-              <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5">
-                <span class="text-[10px] font-extrabold text-slate-600 uppercase block">Mobile</span>
-                <input type="tel" value="${escapeAttr(c.mobile)}" onchange="inlineUpdate('${c.id}','mobile',this.value)" class="inline-edit font-mono-num text-xs font-bold text-slate-950" />
-              </div>
-              <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5">
-                <span class="text-[10px] font-extrabold text-slate-600 uppercase block">Address</span>
-                <input type="text" value="${escapeAttr(c.address)}" onchange="inlineUpdate('${c.id}','address',this.value)" class="inline-edit text-xs font-semibold text-slate-950" />
-              </div>
-            </div>
-            <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 flex-wrap">
-              <select onchange="inlineUpdate('${c.id}','paymentStatus',this.value)" class="px-2 py-1 rounded border border-emerald-300 text-xs font-bold text-slate-950 bg-white">
-                <option value="Pending" ${c.paymentStatus === 'Pending' ? 'selected' : ''}>Pending</option>
-                <option value="Partial" ${c.paymentStatus === 'Partial' ? 'selected' : ''}>Partial</option>
-                <option value="Received" ${c.paymentStatus === 'Received' ? 'selected' : ''}>Received</option>
-              </select>
-              <div class="flex items-center gap-0.5">
-                <span class="text-xs font-extrabold text-emerald-800">₹</span>
-                <input type="number" value="${c.paymentAmount || 0}" onchange="inlineUpdate('${c.id}','paymentAmount',this.value)" class="inline-edit font-mono-num text-xs font-bold text-slate-950 w-20" />
-              </div>
-              <input type="date" value="${c.paymentDate || ''}" onchange="inlineUpdate('${c.id}','paymentDate',this.value)" class="px-1.5 py-0.5 rounded border border-slate-300 text-[11px] font-semibold bg-white" />
-            </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-extrabold text-slate-700 uppercase">Stage / Back Office</span>
-                <select onchange="quickSetStage('${c.id}', this.value)" class="px-2 py-0.5 rounded border border-blue-300 text-[10px] font-bold bg-blue-50 text-blue-950">
-                  ${STAGES_DEF.map((s, idx) => `<option value="${idx}" ${done < 8 && currIdx === idx ? 'selected' : ''}>${s.label}</option>`).join('')}
-                  <option value="done" ${done === 8 ? 'selected' : ''}>Completed (8/8)</option>
-                </select>
-              </div>
-              <input
-                type="text"
-                value="${escapeAttr(c.backOfficeNote || '')}"
-                placeholder="Add back office note..."
-                onchange="inlineUpdate('${c.id}','backOfficeNote',this.value)"
-                class="inline-edit text-xs font-semibold text-slate-900 bg-white border border-slate-300"
-              />
-            </div>
-            <div>
-              <div class="flex items-center justify-between text-xs font-extrabold text-slate-900 mb-1">
-                <span>${done === 8 ? 'Completed' : STAGES_DEF[currIdx].label}</span>
-                <span class="font-mono-num">${done}/8 (${pct}%)</span>
-              </div>
-              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                <div class="h-full ${done === 8 ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-600 to-orange-500'}" style="width:${pct}%"></div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 pt-1">
-              <button onclick="openDetailModal('${c.id}')" class="pro-btn flex-1 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs cursor-pointer">
-                Back Office
-              </button>
-              <button onclick="openAddEditModal('${c.id}')" class="pro-btn px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs cursor-pointer">
-                Edit
-              </button>
-              <button onclick="openWhatsAppQuick('${c.id}')" class="pro-btn px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer">
-                WA
-              </button>
-            </div>
-          `;
-          mList.appendChild(card);
-        });
-      }
-    }
-
-    // Add / Edit Modal
-    function openAddEditModal(id = null) {
-      const modal = document.getElementById('modal-add-edit');
-      const title = document.getElementById('modal-add-edit-title');
-      document.getElementById('form-customer').reset();
-
-      if (id) {
-        const c = customers.find(x => x.id === id);
-        if (!c) return;
-        title.textContent = 'Edit Customer Details';
-        document.getElementById('inp-id').value = c.id;
-        document.getElementById('inp-name').value = c.name || '';
-        document.getElementById('inp-billing-name').value = c.billingName || c.name || '';
-        document.getElementById('inp-consumer').value = c.consumerNo || '';
-        document.getElementById('inp-mobile').value = c.mobile || '';
-        document.getElementById('inp-sales-member').value = c.salesMember || '';
-        document.getElementById('inp-bu').value = c.buCode || '';
-        document.getElementById('inp-address').value = c.address || '';
-        document.getElementById('inp-pay-status').value = c.paymentStatus || 'Pending';
-        document.getElementById('inp-pay-amount').value = c.paymentAmount || 0;
-        document.getElementById('inp-pay-date').value = c.paymentDate || '';
-        document.getElementById('inp-project-type').value = c.projectType || 'DCR';
-        document.getElementById('inp-solar').value = c.solarKw || 3;
-        document.getElementById('inp-brand').value = c.brand || 'Waaree';
-        document.getElementById('inp-backoffice').value = c.backOfficeNote || '';
-      } else {
-        title.textContent = 'Add New Customer';
-        document.getElementById('inp-id').value = '';
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeAddEditModal() {
-      const modal = document.getElementById('modal-add-edit');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    document.getElementById('btn-add-customer').addEventListener('click', () => openAddEditModal(null));
-
-    document.getElementById('form-customer').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = document.getElementById('inp-id').value;
-      const payStatus = document.getElementById('inp-pay-status').value;
-      let payDate = document.getElementById('inp-pay-date').value;
-      if ((payStatus === 'Received' || payStatus === 'Partial') && !payDate) {
-        payDate = new Date().toISOString().split('T')[0];
-      }
-
-      const payload = {
-        name: document.getElementById('inp-name').value.trim(),
-        billingName: document.getElementById('inp-billing-name').value.trim(),
-        consumerNo: document.getElementById('inp-consumer').value.trim(),
-        mobile: document.getElementById('inp-mobile').value.trim(),
-        salesMember: document.getElementById('inp-sales-member').value.trim(),
-        buCode: document.getElementById('inp-bu').value.trim(),
-        address: document.getElementById('inp-address').value.trim(),
-        paymentStatus: payStatus,
-        paymentAmount: Number(document.getElementById('inp-pay-amount').value || 0),
-        paymentDate: payDate,
-        projectType: document.getElementById('inp-project-type').value,
-        solarKw: Number(document.getElementById('inp-solar').value || 0),
-        brand: document.getElementById('inp-brand').value,
-        backOfficeNote: document.getElementById('inp-backoffice').value.trim(),
-      };
-
-      if (id) {
-        const idx = customers.findIndex(x => x.id === id);
-        if (idx !== -1) {
-          customers[idx] = { ...customers[idx], ...payload };
-          showToast('Customer details updated');
-        }
-      } else {
-        customers.unshift({
-          id: 'cust-' + Date.now(),
-          ...payload,
-          stages: STAGES_DEF.map(() => ({ done: false, date: '', staff: '', remark: '' })),
-          docs: DOCS_DEF.reduce((acc, d) => { acc[d.key] = 'Pending'; return acc; }, {}),
-        });
-        showToast('New customer added');
-      }
-
-      saveData();
-      closeAddEditModal();
-      renderAll();
-      if (activeDetailId && activeDetailId === id) {
-        openDetailModal(id);
-      }
-    });
-
-    // Detail Modal
-    function openDetailModal(id) {
-      const c = customers.find(x => x.id === id);
-      if (!c) return;
-      activeDetailId = id;
-
-      document.getElementById('detail-name').textContent = c.name;
-      document.getElementById('detail-sub').textContent = `Sales: ${c.salesMember || '-'}  |  No: ${c.consumerNo}  |  Payment: ${c.paymentStatus} (₹${Number(c.paymentAmount || 0).toLocaleString('en-IN')})`;
-      document.getElementById('detail-backoffice').value = c.backOfficeNote || '';
-
-      const alertBox = document.getElementById('detail-alert-box');
-      const alertInfo = getDelayAlertInfo(c);
-      if (alertInfo.isOverdue) {
-        alertBox.classList.remove('hidden');
-        alertBox.textContent = `DELAY ALERT: Payment was received on ${c.paymentDate} (${alertInfo.days} days ago), and Stage 1 (Portal Registration) has NOT been completed yet. Please start work immediately.`;
-      } else {
-        alertBox.classList.add('hidden');
-      }
-
-      document.getElementById('btn-save-backoffice').onclick = () => {
-        c.backOfficeNote = document.getElementById('detail-backoffice').value.trim();
-        saveData();
-        renderAll();
-        showToast('Back office note saved');
-      };
-
-      document.getElementById('detail-btn-edit').onclick = () => openAddEditModal(c.id);
-      document.getElementById('detail-btn-delete').onclick = () => {
-        if (confirm(`Delete application for ${c.name}?`)) {
-          customers = customers.filter(x => x.id !== c.id);
-          saveData();
-          closeDetailModal();
-          renderAll();
-          showToast('Customer deleted', 'error');
-        }
-      };
-
-      document.getElementById('wa-btn-en').onclick = () => sendWhatsApp(c, 'en');
-      document.getElementById('wa-btn-mr').onclick = () => sendWhatsApp(c, 'mr');
-
-      // Render stages
-      const stagesWrap = document.getElementById('detail-stages');
-      stagesWrap.innerHTML = '';
-      STAGES_DEF.forEach((s, i) => {
-        const st = c.stages[i];
-        const row = document.createElement('div');
-        row.className = `p-3 rounded-xl border ${st.done ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200'} flex flex-col lg:flex-row lg:items-center gap-2 shadow-xs`;
-        row.innerHTML = `
-          <label class="flex items-center gap-2.5 lg:w-64 shrink-0 cursor-pointer">
-            <input type="checkbox" ${st.done ? 'checked' : ''} onchange="updateStage('${c.id}', ${i}, 'done', this.checked)" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer" />
-            <span class="font-bold text-sm ${st.done ? 'text-emerald-950' : 'text-slate-900'}">${s.label}</span>
-          </label>
-          <input type="date" value="${st.date || ''}" onchange="updateStage('${c.id}', ${i}, 'date', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:border-blue-600 focus:outline-none" />
-          <input type="text" placeholder="Assigned Staff" value="${escapeAttr(st.staff || '')}" onchange="updateStage('${c.id}', ${i}, 'staff', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-900 bg-white lg:w-36 focus:border-blue-600 focus:outline-none" />
-          <input type="text" placeholder="Back office remarks..." value="${escapeAttr(st.remark || '')}" onchange="updateStage('${c.id}', ${i}, 'remark', this.value)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:border-blue-600 focus:outline-none" />
-        `;
-        stagesWrap.appendChild(row);
-      });
-
-      // Render docs
-      const docsWrap = document.getElementById('detail-docs');
-      docsWrap.innerHTML = '';
-      DOCS_DEF.forEach(d => {
-        const status = c.docs[d.key] || 'Pending';
-        const statusBg = status === 'Verified' ? 'bg-emerald-50 border-emerald-300' : status === 'Rejected' ? 'bg-rose-50 border-rose-300' : 'bg-white border-slate-200';
-        const item = document.createElement('div');
-        item.className = `p-3 rounded-xl border ${statusBg} flex items-center justify-between gap-2 shadow-xs`;
-        item.innerHTML = `
-          <span class="font-bold text-xs text-slate-900">${d.label}</span>
-          <select onchange="updateDoc('${c.id}', '${d.key}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-900 bg-white cursor-pointer focus:border-blue-600 focus:outline-none">
-            <option value="Pending" ${status === 'Pending' ? 'selected' : ''}>Pending</option>
-            <option value="Uploaded" ${status === 'Uploaded' ? 'selected' : ''}>Uploaded</option>
-            <option value="Verified" ${status === 'Verified' ? 'selected' : ''}>Verified</option>
-            <option value="Rejected" ${status === 'Rejected' ? 'selected' : ''}>Rejected</option>
-          </select>
-        `;
-        docsWrap.appendChild(item);
-      });
-
-      const modal = document.getElementById('modal-detail');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeDetailModal() {
-      const modal = document.getElementById('modal-detail');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      activeDetailId = null;
-    }
-
-    function updateStage(custId, stageIdx, field, value) {
-      const c = customers.find(x => x.id === custId);
-      if (!c) return;
-      c.stages[stageIdx][field] = value;
-      if (field === 'done' && value && !c.stages[stageIdx].date) {
-        c.stages[stageIdx].date = new Date().toISOString().split('T')[0];
-      }
-      saveData();
-      renderAll();
-      if (field === 'done') openDetailModal(custId);
-    }
-
-    function updateDoc(custId, docKey, value) {
-      const c = customers.find(x => x.id === custId);
-      if (!c) return;
-      c.docs[docKey] = value;
-      saveData();
-      renderAll();
-      openDetailModal(custId);
-      showToast('Document status updated');
-    }
-
-    function openWhatsAppQuick(id) {
-      const c = customers.find(x => x.id === id);
-      if (c) sendWhatsApp(c, 'en');
-    }
-
-    function sendWhatsApp(c, lang) {
-      const done = getCompletedStageCount(c);
-      const currIdx = getCurrentStageIndex(c);
-      const stageText = done === 8 ? 'Completed (Subsidy DBT Credited)' : STAGES_DEF[currIdx].label;
-      let phone = c.mobile.replace(/\D/g, '');
-      if (phone.length === 10) phone = '91' + phone;
-
-      const msg = lang === 'mr'
-        ? `नमस्कार ${c.name} जी, DIP URJA POWER SOLUTIONS तर्फे आपल्या ${c.projectType} Solar (${c.solarKw} kW ${c.brand}) अर्जाचे अपडेट: सद्यस्थिती - ${stageText} (${done}/8 टप्पे पूर्ण). ग्राहक क्र.: ${c.consumerNo}.`
-        : `Hello ${c.name}, update from DIP URJA POWER SOLUTIONS regarding your ${c.projectType} Solar (${c.solarKw} kW ${c.brand}) application (Consumer No: ${c.consumerNo}). Current Stage: ${stageText} (${done}/8 completed).`;
-
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
-    }
-
-    // Excel (.xlsx) Export
-    document.getElementById('btn-export-excel').addEventListener('click', () => {
-      if (customers.length === 0) {
-        showToast('No records to export', 'error');
-        return;
-      }
-
-      const dataRows = customers.map((c) => {
-        const doneCount = getCompletedStageCount(c);
-        const currIdx = getCurrentStageIndex(c);
-        const currentStageLabel = doneCount === 8 ? 'Completed' : STAGES_DEF[currIdx].label;
-        const alertInfo = getDelayAlertInfo(c);
-        const row = {
-          'Customer Name': c.name,
-          'Billing Name': c.billingName,
-          'Consumer Number': c.consumerNo,
-          'Sales Team Member': c.salesMember,
-          'Contact Number': c.mobile,
-          'Address': c.address,
-          'Project Type': c.projectType,
-          'Solar Capacity (kW)': c.solarKw,
-          'Panel Brand': c.brand,
-          'Payment Status': c.paymentStatus,
-          'Payment Received (INR)': c.paymentAmount || 0,
-          'Payment Date': c.paymentDate || '',
-          '3-Day Delay Alert': alertInfo.isOverdue ? `OVERDUE (${alertInfo.days} days)` : 'OK',
-          'BU Code': c.buCode,
-          'Back Office Procedure Note': c.backOfficeNote,
-          'Stages Completed': `${doneCount}/8`,
-          'Current Stage': currentStageLabel,
-          'Docs Uploaded/Verified': `${getDocStats(c)}/6`,
-        };
-        STAGES_DEF.forEach((s, i) => {
-          const st = c.stages[i];
-          row[s.label] = st.done ? `Done (${st.date || 'N/A'})` : 'Pending';
-        });
-        return row;
-      });
-
-      const worksheet = XLSX.utils.json_to_sheet(dataRows);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Liaisoning Tracker');
-      const fileName = `DUPS_Liaisoning_Sales_Tracker_${new Date().toISOString().split('T')[0]}.xlsx`;
-      XLSX.writeFile(workbook, fileName);
-      showToast('Excel (.xlsx) sheet exported');
-    });
-
-    // PDF Report Export
-    document.getElementById('btn-export-pdf').addEventListener('click', () => {
-      if (customers.length === 0) {
-        showToast('No records to export', 'error');
-        return;
-      }
-
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-
-      doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, 297, 22, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(15);
-      doc.setFont('helvetica', 'bold');
-      doc.text('DIP URJA POWER SOLUTIONS — PM Surya Ghar Liaisoning & Sales Report', 14, 10.5);
-      doc.setFontSize(9.5);
-      doc.setFont('helvetica', 'normal');
-      doc.text(`Nashik  |  Generated: ${new Date().toLocaleDateString('en-IN')}  |  Total Records: ${customers.length}`, 14, 17);
-
-      const tableHead = [['#', 'Customer', 'Consumer No.', 'Sales Member', 'Payment', 'Date', 'Type/kW', 'Alert', 'Stage']];
-      const tableBody = customers.map((c, idx) => {
-        const doneCount = getCompletedStageCount(c);
-        const currIdx = getCurrentStageIndex(c);
-        const stageText = doneCount === 8 ? 'Completed' : STAGES_DEF[currIdx].label;
-        const alertInfo = getDelayAlertInfo(c);
-        return [
-          idx + 1,
-          c.name,
-          c.consumerNo,
-          c.salesMember || '-',
-          `${c.paymentStatus} (Rs.${Number(c.paymentAmount || 0).toLocaleString('en-IN')})`,
-          c.paymentDate || '-',
-          `${c.projectType} / ${c.solarKw}kW`,
-          alertInfo.isOverdue ? `DELAY ${alertInfo.days}d` : 'OK',
-          stageText,
-        ];
-      });
-
-      doc.autoTable({
-        startY: 27,
-        head: tableHead,
-        body: tableBody,
-        theme: 'grid',
-        styles: { fontSize: 7.5, cellPadding: 2.2, textColor: [15, 23, 42] },
-        headStyles: { fillColor: [29, 78, 216], textColor: [255, 255, 255], fontStyle: 'bold' },
-        alternateRowStyles: { fillColor: [241, 245, 249] },
-      });
-
-      const fileName = `DUPS_Liaisoning_Sales_Report_${new Date().toISOString().split('T')[0]}.pdf`;
-      doc.save(fileName);
-      showToast('PDF report downloaded');
-    });
-
-    // Event listeners
-    document.getElementById('search-input').addEventListener('input', renderAll);
-    document.getElementById('filter-project-type').addEventListener('change', renderAll);
-    document.getElementById('filter-payment').addEventListener('change', renderAll);
-    document.getElementById('filter-stage').addEventListener('change', renderAll);
-
-    // Init
-    loadData();
-    renderAll();
-  </script>
-</body>
-</html>
