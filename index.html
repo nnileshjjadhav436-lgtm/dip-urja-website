@@ -3,95 +3,256 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f2c59" />
-  <title>DIP URJA — Field Staff Geo Tracker</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <title>DIP URJA — Solar AR Live Tracker</title>
   <style>
     :root {
-      --navy: #0f2c59;
-      --blue: #1d5b9b;
       --green: #16a34a;
-      --amber: #d97706;
-      --red: #dc2626;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
+      --green-dark: #14532d;
+      --amber: #f59e0b;
+      --bg: #0f172a;
+      --card: rgba(15, 23, 42, 0.82);
+      --border: rgba(34, 197, 94, 0.45);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; }
-    header {
-      background: linear-gradient(135deg, var(--navy), var(--blue));
-      color: #fff;
-      padding: 14px 16px;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+    }
+
+    /* Fullscreen camera / demo background */
+    #camera-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #1e3a8a, #0f172a 70%);
+    }
+
+    video, #demo-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #demo-bg {
+      display: none;
+      background:
+        linear-gradient(180deg, rgba(14,165,233,0.45) 0%, rgba(15,23,42,0.85) 100%),
+        repeating-linear-gradient(90deg, rgba(30,64,175,0.35) 0 48px, rgba(15,23,42,0.6) 48px 50px),
+        repeating-linear-gradient(0deg, rgba(30,64,175,0.35) 0 28px, rgba(15,23,42,0.6) 28px 30px);
+    }
+
+    /* HUD Overlays */
+    .hud-top {
+      position: absolute;
+      top: 10px; left: 10px; right: 10px;
+      display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+      gap: 8px;
+      z-index: 10;
     }
-    header h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.3px; }
-    .sub { font-size: 0.78rem; color: #dbeafe; margin-top: 2px; }
-    .mode-switch { display: flex; gap: 6px; }
-    .mode-btn {
-      border: 1.5px solid rgba(255,255,255,0.5);
-      background: transparent;
-      color: #fff;
-      padding: 7px 12px;
-      border-radius: 7px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    .mode-btn.active { background: #fff; color: var(--navy); border-color: #fff; }
-    .container { max-width: 1180px; margin: 12px auto; padding: 0 12px 24px; }
-    .card {
+
+    .brand {
       background: var(--card);
-      padding: 14px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    input {
-      flex: 1;
-      min-width: 150px;
-      padding: 12px;
-      border: 1.5px solid #cbd5e1;
+
+    .dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+    .dot.live {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .btn-row { display: flex; gap: 6px; }
+    button {
+      border: none;
       border-radius: 8px;
-      font-size: 1rem;
+      padding: 7px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--green);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    button.secondary { background: rgba(51,65,85,0.9); border: 1px solid rgba(255,255,255,0.2); }
+    button:active { transform: scale(0.97); }
+
+    /* AR Scanning Frame */
+    .ar-reticle {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -62%);
+      width: 78%;
+      max-width: 340px;
+      height: 170px;
+      border: 2px dashed rgba(34, 197, 94, 0.85);
+      border-radius: 14px;
+      pointer-events: none;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(22, 163, 74, 0.08);
+    }
+
+    .live-kw-big {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #4ade80;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.85);
+      line-height: 1;
+    }
+    .live-kw-sub {
+      font-size: 0.8rem;
+      color: #f8fafc;
+      margin-top: 4px;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
       font-weight: 600;
     }
-    input:focus { outline: none; border-color: var(--blue); }
-    .btn {
-      border: none;
-      padding: 12px 16px;
+
+    /* Live Metrics Grid on HUD */
+    .hud-stats {
+      position: absolute;
+      bottom: 8px; left: 10px; right: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      z-index: 10;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      border-radius: 10px;
+      padding: 6px;
+      text-align: center;
+    }
+    .stat-label { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 0.92rem; font-weight: 700; color: #fff; margin-top: 2px; }
+    .stat-val.green { color: #4ade80; }
+    .stat-val.amber { color: #fbbf24; }
+
+    /* Bottom Control Sheet */
+    .controls {
+      background: #111827;
+      border-top: 2px solid var(--green);
+      padding: 10px 12px 14px;
+      max-height: 46vh;
+      overflow-y: auto;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tab {
+      background: #1f2937;
+      color: var(--muted);
+      padding: 7px;
       border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      color: #fff;
-      transition: opacity 0.2s;
-    }
-    .btn:active { opacity: 0.85; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-green { background: var(--green); }
-    .btn-red { background: var(--red); }
-    .btn-blue { background: var(--blue); }
-    .btn-navy { background: var(--navy); }
-    .btn-amber { background: var(--amber); }
-    .btn-gray { background: #64748b; }
-    .badge {
-      padding: 5px 11px;
-      border-radius: 99px;
       font-size: 0.78rem;
-      font-weight: 800;
-      color: #fff;
-      letter-spacing: 0.3px;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid #374151;
     }
-    .bg-on { background: var(--green);
+    .tab.active {
+      background: var(--green-dark);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid #374151;
+      background: #1f2937;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .slider-box {
+      background: #1f2937;
+      border-radius: 8px;
+      padding: 7px 10px;
+      border: 1px solid #374151;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      margin-bottom: 4px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--amber); }
+
+    .note {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      margin-top: 6px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="camera-container">
+    <video id="video" autoplay playsinline muted></video>
+    <div id="demo-bg"></div>
+
+    <div class="hud-top">
+      <div class="brand">
+        <span class="dot" id="status-dot"></span>
+        <span>DIP URJA • AR TRACKER</span>
+      </div>
+      <div class="btn-row">
+        <button id="btn-camera" onclick="startCamera()">Start Camera</button>
+        <button class="secondary" onclick="startDemo()">Demo Mode</button>
+      </div>
+    </div>
+
+    <div class="ar-reticle">
+      <div class="live-kw-big" id="hud-kw">0.00 kW</div>
+      <div class="live-kw-sub" id="hud-cap-label">Capacity: 3.00 kWp •
