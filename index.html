@@ -10,45 +10,55 @@
       --green-dark: #14532d;
       --amber: #f59e0b;
       --bg: #0f172a;
-      --card: rgba(15, 23, 42, 0.85);
-      --border: rgba(34, 197, 94, 0.45);
+      --card: rgba(15, 23, 42, 0.88);
+      --border: rgba(34, 197, 94, 0.55);
       --text: #f8fafc;
       --muted: #cbd5e1;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
 
-    body {
+    html, body {
+      width: 100%;
+      height: 100%;
       background: var(--bg);
       color: var(--text);
-      height: 100vh;
       overflow: hidden;
+    }
+
+    .app-wrap {
       display: flex;
       flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      height: 100vh; /* fallback */
     }
 
     #camera-container {
       position: relative;
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 48vh;
       width: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 25%, #1e3a8a, #0f172a 70%);
+      background:
+        linear-gradient(180deg, rgba(14,165,233,0.35) 0%, rgba(15,23,42,0.92) 100%),
+        repeating-linear-gradient(90deg, rgba(30,64,175,0.28) 0 46px, rgba(15,23,42,0.5) 46px 48px),
+        repeating-linear-gradient(0deg, rgba(30,64,175,0.28) 0 26px, rgba(15,23,42,0.5) 26px 28px);
     }
 
-    video, #demo-bg {
+    #video {
       position: absolute;
-      inset: 0;
+      top: 0; left: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
     }
 
-    #demo-bg {
-      display: none;
-      background:
-        linear-gradient(180deg, rgba(14,165,233,0.45) 0%, rgba(15,23,42,0.85) 100%),
-        repeating-linear-gradient(90deg, rgba(30,64,175,0.35) 0 48px, rgba(15,23,42,0.6) 48px 50px),
-        repeating-linear-gradient(0deg, rgba(30,64,175,0.35) 0 28px, rgba(15,23,42,0.6) 28px 30px);
+    #video.active {
+      opacity: 1;
     }
 
     .hud-top {
@@ -57,17 +67,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      z-index: 10;
+      gap: 6px;
+      z-index: 20;
     }
 
     .brand {
       background: var(--card);
       border: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -78,63 +87,412 @@
       width: 9px; height: 9px;
       border-radius: 50%;
       background: #ef4444;
-      box-shadow: 0 0 8px #ef4444;
     }
     .dot.live {
       background: #22c55e;
       box-shadow: 0 0 8px #22c55e;
-      animation: pulse 1.4s infinite;
     }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
     .btn-row { display: flex; gap: 6px; }
     button {
       border: none;
       border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.76rem;
+      padding: 8px 10px;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
       color: #fff;
       background: var(--green);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
     }
-    button.secondary { background: rgba(51,65,85,0.9); border: 1px solid rgba(255,255,255,0.2); }
-    button:active { transform: scale(0.97); }
+    button.secondary {
+      background: rgba(51,65,85,0.95);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
 
-    #cam-error {
+    #status-banner {
       position: absolute;
-      top: 52px; left: 10px; right: 10px;
+      top: 50px; left: 10px; right: 10px;
       background: rgba(185, 28, 28, 0.92);
       color: #fff;
       font-size: 0.72rem;
       padding: 7px 10px;
       border-radius: 8px;
-      z-index: 15;
+      z-index: 25;
       display: none;
       text-align: center;
+      line-height: 1.3;
+    }
+    #status-banner.info {
+      background: rgba(21, 128, 61, 0.92);
     }
 
     .ar-reticle {
       position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -62%);
-      width: 78%;
-      max-width: 340px;
-      height: 170px;
-      border: 2px dashed rgba(34, 197, 94, 0.85);
+      top: 46%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80%;
+      max-width: 330px;
+      padding: 18px 12px;
+      border: 2px dashed rgba(34, 197, 94, 0.9);
       border-radius: 14px;
       pointer-events: none;
-      z-index: 5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: rgba(22, 163, 74, 0.08);
+      z-index: 10;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.35);
     }
 
     .live-kw-big {
-      font-size: 2.5rem;
+      font-size: 2.3rem;
       font-weight: 800;
       color: #4ade80;
-      text-shadow: 0 2px 12px rgba(0,0,0
+      text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+      line-height: 1.05;
+    }
+    .live-kw-sub {
+      font-size: 0.78rem;
+      color: #f8fafc;
+      margin-top: 4px;
+      font-weight: 600;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+    }
+
+    .hud-stats {
+      position: absolute;
+      bottom: 8px; left: 8px; right: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      z-index: 20;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .stat-label { font-size: 0.58rem; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 0.88rem; font-weight: 700; color: #fff; margin-top: 2px; }
+    .stat-val.green { color: #4ade80; }
+    .stat-val.amber { color: #fbbf24; }
+
+    .controls {
+      flex: 0 0 auto;
+      background: #111827;
+      border-top: 2px solid var(--green);
+      padding: 10px 12px 14px;
+      max-height: 48vh;
+      overflow-y: auto;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tab {
+      background: #1f2937;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid #374151;
+    }
+    .tab.active {
+      background: var(--green-dark);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 7px;
+      border: 1px solid #374151;
+      background: #1f2937;
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .slider-box {
+      background: #1f2937;
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid #374151;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      margin-bottom: 4px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--amber); }
+
+    .note {
+      font-size: 0.64rem;
+      color: #94a3b8;
+      margin-top: 6px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div id="camera-container">
+      <video id="video" autoplay playsinline muted></video>
+
+      <div class="hud-top">
+        <div class="brand">
+          <span class="dot" id="status-dot"></span>
+          <span>DIP URJA • AR TRACKER</span>
+        </div>
+        <div class="btn-row">
+          <button onclick="startCamera()">Start Camera</button>
+          <button class="secondary" onclick="stopCamera()">Grid Mode</button>
+        </div>
+      </div>
+
+      <div id="status-banner"></div>
+
+      <div class="ar-reticle">
+        <div class="live-kw-big" id="hud-kw">0.00 kW</div>
+        <div class="live-kw-sub" id="hud-cap-label">Capacity: 3.00 kWp • Estimated Live Output</div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat">
+          <div class="stat-label">Daily Yield</div>
+          <div class="stat-val green" id="hud-kwh">0.0 kWh</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Perf. Ratio</div>
+          <div class="stat-val" id="hud-pr">82%</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Savings/Day</div>
+          <div class="stat-val amber" id="hud-rs">₹0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Irradiance</div>
+          <div class="stat-val" id="hud-irr">850 W/m²</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="mode-tabs">
+        <button class="tab active" id="tab-total" onclick="setMode('total')">By Total kW</button>
+        <button class="tab" id="tab-panel" onclick="setMode('panel')">By Individual Panel</button>
+      </div>
+
+      <div id="mode-total" class="form-grid">
+        <div class="field">
+          <label>Total Project Capacity (kW)</label>
+          <input type="number" id="total-kw" value="3.0" min="0.1" step="0.1" oninput="updateCalc()" />
+        </div>
+        <div class="field">
+          <label>Electricity Rate (₹ / Unit)</label>
+          <input type="number" id="rate-rs" value="8.5" min="1" step="0.5" oninput="updateCalc()" />
+        </div>
+      </div>
+
+      <div id="mode-panel" class="form-grid" style="display:none;">
+        <div class="field">
+          <label>Number of Panels</label>
+          <input type="number" id="panel-count" value="6" min="1" step="1" oninput="updateCalc()" />
+        </div>
+        <div class="field">
+          <label>Each Panel Capacity (W)</label>
+          <input type="number" id="panel-watt" value="540" min="50" step="10" oninput="updateCalc()" />
+        </div>
+        <div class="field">
+          <label>Panel Brand</label>
+          <select id="panel-brand" onchange="updateCalc()">
+            <option value="Adani Solar">Adani Solar</option>
+            <option value="Waaree Solar">Waaree Solar</option>
+            <option value="Regular / Other">Regular / Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Electricity Rate (₹ / Unit)</label>
+          <input type="number" id="rate-rs-panel" value="8.5" min="1" step="0.5" oninput="updateCalc()" />
+        </div>
+      </div>
+
+      <div class="slider-box">
+        <div class="slider-head">
+          <span>Sunlight / Shading Level</span>
+          <strong id="sun-label" style="color:#fbbf24;">85% (Clear Sky)</strong>
+        </div>
+        <input type="range" id="sun-slider" min="0" max="100" value="85" oninput="updateCalc()" />
+      </div>
+
+      <div class="note">
+        Estimated output based on entered capacity, sunlight slider & ~82% PR.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'total';
+    let streamRef = null;
+    let isCameraLive = false;
+
+    function showBanner(msg, isInfo = false) {
+      const b = document.getElementById('status-banner');
+      b.textContent = msg;
+      b.className = isInfo ? 'info' : '';
+      b.style.display = 'block';
+    }
+
+    function hideBanner() {
+      document.getElementById('status-banner').style.display = 'none';
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-total').classList.toggle('active', mode === 'total');
+      document.getElementById('tab-panel').classList.toggle('active', mode === 'panel');
+      document.getElementById('mode-total').style.display = mode === 'total' ? 'grid' : 'none';
+      document.getElementById('mode-panel').style.display = mode === 'panel' ? 'grid' : 'none';
+      updateCalc();
+    }
+
+    async function startCamera() {
+      const video = document.getElementById('video');
+      hideBanner();
+
+      // Explicit mobile attributes
+      video.setAttribute('autoplay', '');
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      video.muted = true;
+
+      if (!window.isSecureContext && location.hostname !== 'localhost') {
+        showBanner('Camera blocked: This page must be opened via HTTPS (like GitHub Pages), not as a local file.');
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showBanner('Camera API is not supported in this browser. Open in Google Chrome.');
+        return;
+      }
+
+      try {
+        stopCamera(true);
+
+        // Try rear camera first, then fallback to default camera
+        try {
+          streamRef = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' },
+            audio: false
+          });
+        } catch (rearErr) {
+          streamRef = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+          });
+        }
+
+        video.srcObject = streamRef;
+
+        // Wait until real video dimensions arrive before fading out grid
+        video.onloadedmetadata = async () => {
+          try {
+            await video.play();
+            if (video.videoWidth > 0) {
+              video.classList.add('active');
+              document.getElementById('status-dot').classList.add('live');
+              isCameraLive = true;
+              showBanner('Live camera active', true);
+              setTimeout(hideBanner, 2000);
+            } else {
+              showBanner('Camera opened with empty frame (check if another app is using the camera).');
+            }
+          } catch (playErr) {
+            showBanner('Playback blocked: ' + playErr.message);
+          }
+        };
+      } catch (err) {
+        showBanner('Camera error (' + err.name + '): ' + err.message + '. Check Chrome Site Settings > Camera > Allow.');
+      }
+    }
+
+    function stopCamera(keepBanner = false) {
+      const video = document.getElementById('video');
+      if (streamRef) {
+        streamRef.getTracks().forEach(t => t.stop());
+        streamRef = null;
+      }
+      video.srcObject = null;
+      video.classList.remove('active');
+      document.getElementById('status-dot').classList.remove('live');
+      isCameraLive = false;
+      if (!keepBanner) hideBanner();
+    }
+
+    function getCapacityKw() {
+      if (currentMode === 'total') {
+        return Math.max(0.1, parseFloat(document.getElementById('total-kw').value) || 0);
+      } else {
+        const count = Math.max(1, parseInt(document.getElementById('panel-count').value) || 1);
+        const watt = Math.max(10, parseFloat(document.getElementById('panel-watt').value) || 0);
+        return (count * watt) / 1000;
+      }
+    }
+
+    function getRateRs() {
+      return currentMode === 'total'
+        ? (parseFloat(document.getElementById('rate-rs').value) || 8.5)
+        : (parseFloat(document.getElementById('rate-rs-panel').value) || 8.5);
+    }
+
+    function updateCalc() {
+      const capKw = getCapacityKw();
+      const rate = getRateRs();
+      const sunPct = parseInt(document.getElementById('sun-slider').value) || 0;
+
+      let cond = 'Night / Heavy Shade';
+      if (sunPct >= 75) cond = 'Clear Sky';
+      else if (sunPct >= 45) cond = 'Partly Cloudy';
+      else if (sunPct >= 15) cond = 'Shaded / Overcast';
+      document.getElementById('sun-label').textContent = `${sunPct}% (${cond})`;
+
+      const jitter = 0.985 + Math.random() * 0.03;
+      const pr = sunPct >= 70 ? 0.82 : (sunPct >= 40 ? 0.78 : 0.72);
+      const irradiance = Math.round(sunPct * 10);
+
+      const liveKw = capKw * (sunPct / 100) * pr * jitter;
+      const dailyKwh = capKw * 4.17 * (sunPct / 85);
+      const dailySavings = dailyKwh * rate;
+
+      document.getElementById('hud-kw').textContent = `${liveKw.toFixed(2)} kW`;
+      const brandInfo = currentMode === 'panel' ? ` • ${document.getElementById('panel-brand').value}` : '';
+      document.getElementById('hud-cap-label').textContent = `Capacity: ${capKw.toFixed(2)} kWp${brandInfo}`;
+      document.getElementById('hud-kwh').textContent = `${dailyKwh.toFixed(1)} kWh`;
+      document.getElementById('hud-pr').textContent = `${Math.round(pr * 100)}%`;
+      document.getElementById('hud-rs').textContent = `₹${Math.round(dailySavings)}`;
+      document.getElementById('hud-irr').textContent = `${irradiance} W/m²`;
+    }
+
+    setInterval(updateCalc, 1200);
+    updateCalc();
+  </script>
+</body>
+</html>
