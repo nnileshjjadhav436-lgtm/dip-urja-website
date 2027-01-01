@@ -10,7 +10,7 @@
       --green-dark: #14532d;
       --amber: #f59e0b;
       --bg: #0f172a;
-      --card: rgba(15, 23, 42, 0.82);
+      --card: rgba(15, 23, 42, 0.85);
       --border: rgba(34, 197, 94, 0.45);
       --text: #f8fafc;
       --muted: #cbd5e1;
@@ -27,7 +27,6 @@
       flex-direction: column;
     }
 
-    /* Fullscreen camera / demo background */
     #camera-container {
       position: relative;
       flex: 1;
@@ -52,7 +51,6 @@
         repeating-linear-gradient(0deg, rgba(30,64,175,0.35) 0 28px, rgba(15,23,42,0.6) 28px 30px);
     }
 
-    /* HUD Overlays */
     .hud-top {
       position: absolute;
       top: 10px; left: 10px; right: 10px;
@@ -104,7 +102,19 @@
     button.secondary { background: rgba(51,65,85,0.9); border: 1px solid rgba(255,255,255,0.2); }
     button:active { transform: scale(0.97); }
 
-    /* AR Scanning Frame */
+    #cam-error {
+      position: absolute;
+      top: 52px; left: 10px; right: 10px;
+      background: rgba(185, 28, 28, 0.92);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      z-index: 15;
+      display: none;
+      text-align: center;
+    }
+
     .ar-reticle {
       position: absolute;
       top: 50%; left: 50%;
@@ -127,132 +137,4 @@
       font-size: 2.5rem;
       font-weight: 800;
       color: #4ade80;
-      text-shadow: 0 2px 12px rgba(0,0,0,0.85);
-      line-height: 1;
-    }
-    .live-kw-sub {
-      font-size: 0.8rem;
-      color: #f8fafc;
-      margin-top: 4px;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
-      font-weight: 600;
-    }
-
-    /* Live Metrics Grid on HUD */
-    .hud-stats {
-      position: absolute;
-      bottom: 8px; left: 10px; right: 10px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      z-index: 10;
-    }
-    .stat {
-      background: var(--card);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-      border-radius: 10px;
-      padding: 6px;
-      text-align: center;
-    }
-    .stat-label { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; }
-    .stat-val { font-size: 0.92rem; font-weight: 700; color: #fff; margin-top: 2px; }
-    .stat-val.green { color: #4ade80; }
-    .stat-val.amber { color: #fbbf24; }
-
-    /* Bottom Control Sheet */
-    .controls {
-      background: #111827;
-      border-top: 2px solid var(--green);
-      padding: 10px 12px 14px;
-      max-height: 46vh;
-      overflow-y: auto;
-    }
-
-    .mode-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .tab {
-      background: #1f2937;
-      color: var(--muted);
-      padding: 7px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-align: center;
-      border: 1px solid #374151;
-    }
-    .tab.active {
-      background: var(--green-dark);
-      color: #fff;
-      border-color: var(--green);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .field label {
-      display: block;
-      font-size: 0.68rem;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-    .field input, .field select {
-      width: 100%;
-      padding: 7px 9px;
-      border-radius: 7px;
-      border: 1px solid #374151;
-      background: #1f2937;
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .slider-box {
-      background: #1f2937;
-      border-radius: 8px;
-      padding: 7px 10px;
-      border: 1px solid #374151;
-    }
-    .slider-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      margin-bottom: 4px;
-    }
-    input[type="range"] { width: 100%; accent-color: var(--amber); }
-
-    .note {
-      font-size: 0.65rem;
-      color: #94a3b8;
-      margin-top: 6px;
-      text-align: center;
-    }
-  </style>
-</head>
-<body>
-
-  <div id="camera-container">
-    <video id="video" autoplay playsinline muted></video>
-    <div id="demo-bg"></div>
-
-    <div class="hud-top">
-      <div class="brand">
-        <span class="dot" id="status-dot"></span>
-        <span>DIP URJA • AR TRACKER</span>
-      </div>
-      <div class="btn-row">
-        <button id="btn-camera" onclick="startCamera()">Start Camera</button>
-        <button class="secondary" onclick="startDemo()">Demo Mode</button>
-      </div>
-    </div>
-
-    <div class="ar-reticle">
-      <div class="live-kw-big" id="hud-kw">0.00 kW</div>
-      <div class="live-kw-sub" id="hud-cap-label">Capacity: 3.00 kWp •
+      text-shadow: 0 2px 12px rgba(0,0,0
